@@ -52,6 +52,8 @@ def predeterminados() -> dict:
 
 def para(clave, tipo) -> dict:
     """El estilo que le toca a algo guardado de ese tipo."""
+    if tipo == "metas":
+        tipo = "meta"
     usuario = estilos_aviso.cargar_estilos(paths.estilos_avisos())
     por_tipo = predeterminados()
     return estilos_aviso.buscar_para(clave, tipo, usuario, por_tipo)

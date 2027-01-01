@@ -123,7 +123,7 @@ class TestIniciar(Base):
         self.assertEqual((pieza.tipo, pieza.segundos), ("encuesta", 0))
         self.assertEqual(pieza.datos["estilo"], "clasico")
         self.assertIn("¿Qué pizza?", pieza.texto)
-        self.assertIn("1, muzzarella: 0 votos.", pieza.texto)
+        self.assertIn("1. muzzarella: 0 votos", pieza.texto)
         self.assertIn("Quedan 120 segundos.", pieza.texto)
 
 
@@ -162,8 +162,8 @@ class TestPonerAlDia(Base):
         self.reloj[0] = 2.0
         self._sesion()._latido()
         self.assertEqual(len(self.capa.al_dia), 1)
-        self.assertIn("1, muzzarella: 1 voto.", self.capa.al_dia[0].texto)
-        self.assertIn("2, napolitana: 1 voto.", self.capa.al_dia[0].texto)
+        self.assertIn("1. muzzarella: 1 voto", self.capa.al_dia[0].texto)
+        self.assertIn("2. napolitana: 1 voto", self.capa.al_dia[0].texto)
 
 
 class TestCerrar(Base):
@@ -177,7 +177,7 @@ class TestCerrar(Base):
         self.assertEqual(sonido, "encuesta_cerrada")
         self.assertIn("Cerrada.", texto)
         self.assertEqual(self.capa.quitadas, 1)
-        self.assertIn("Cerrada.", self.capa.agregadas[0].texto)
+        self.assertIn("Nadie votó.", self.capa.agregadas[0].texto)
 
     def test_cerrar_a_mano_reparte_el_resultado_al_video_y_no_al_chat(self):
         self._iniciar(destino="video")
@@ -188,8 +188,17 @@ class TestCerrar(Base):
         self.assertEqual(self.capa.quitadas, 1)
         pieza = self.capa.agregadas[0]
         self.assertEqual((pieza.tipo, pieza.segundos), ("encuesta", 10))
-        self.assertIn("Encuesta: ¿Qué pizza?", pieza.texto)
+        self.assertIn("¿Qué pizza?", pieza.texto)
+        self.assertIn("Nadie votó.", pieza.texto)
         self.assertEqual(self.enviados, [])
+
+    def test_el_resultado_lleva_al_video_la_barra_de_cada_opcion(self):
+        opciones = len(self._iniciar(destino="video")["opciones"])
+        self._votar("!1")
+        encuesta_en_vivo.cerrar(self.frame)
+        self.assertEqual(
+            self.capa.agregadas[0].datos["barras"],
+            [None, 1.0] + [0.0] * (opciones - 1) + [None])
 
     def test_cerrar_con_destino_chat_usa_el_mismo_envio(self):
         self._iniciar(destino="chat")

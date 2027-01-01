@@ -23779,3 +23779,34 @@ msgstr "A&lert for {evento}:"
 msgid "Vista previa:"
 msgstr "Preview:"
 
+#: guyrapu/interaction/encuestas.py
+#, python-brace-format
+msgid "{primeros} o {ultimo}"
+msgstr "{primeros} or {ultimo}"
+
+#. Traductores: una opción en la tarjeta de la encuesta; {numero} es su número,
+#. {opcion} su texto y {votos} cuántos votos tiene.
+#: guyrapu/interaction/encuestas.py
+#, python-brace-format
+msgid "{numero}. {opcion}: {votos}"
+msgstr "{numero}. {opcion}: {votos}"
+
+#: guyrapu/interaction/encuestas.py
+#, python-brace-format
+msgid "Escribe {opciones} en el chat."
+msgstr "Type {opciones} in the chat."
+
+#: guyrapu/interaction/encuestas.py
+msgid "Nadie votó."
+msgstr "No one voted."
+
+#: guyrapu/interaction/encuestas.py
+#, python-brace-format
+msgid "Ganó {opcion}."
+msgstr "Won by {opcion}."
+
+#: guyrapu/interaction/encuestas.py
+#, python-brace-format
+msgid "Empate entre {opciones}."
+msgstr "Tie between {opciones}."
+

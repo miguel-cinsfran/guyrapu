@@ -11,8 +11,8 @@ from collections import namedtuple
 from guyrapu.core import esperas, paths
 from guyrapu.core.tiempo import resolver_tiempo
 from guyrapu.interaction import zonas
+from guyrapu.obs import barras_tarjeta
 from guyrapu.obs import estilos_aviso, fondo_tarjeta, fuentes_windows
-from guyrapu.obs import luz_imagen
 from guyrapu.obs import obs_cliente
 from guyrapu.obs import tipos_obs
 from guyrapu.obs.fondo_guardado import borrar, guardar_fondo
@@ -58,31 +58,6 @@ def _ajustes_de_estilo(estilo, fuente, tamano, ancho, alto) -> dict:
             str(estilo.get("alineacion", "izquierda")), "left"),
         "valign": "top",
     }
-
-
-def _pixel_bmp(datos):
-    cabecera = luz_imagen._cabecera(datos)
-    if cabecera is None:
-        return None
-    ancho, alto, bits, inicio = cabecera
-    paso = ((ancho * (bits // 8) + 3) // 4) * 4
-    base = inicio + (alto // 2) * paso + (ancho // 2) * (bits // 8)
-    return (datos[base + 2], datos[base + 1], datos[base],
-            datos[base + 3] if bits == 32 else 255)
-
-
-def _parecido(pixel, objetivo) -> bool:
-    if abs(pixel[3] - objetivo[3]) > 8:
-        return False
-    if max(abs(uno - otro) for uno, otro in
-           zip(pixel[:3], objetivo[:3])) <= 8:
-        return True
-    if pixel[3]:
-        rectos = tuple(round(canal * 255 / pixel[3])
-                       for canal in pixel[:3])
-        return max(abs(uno - otro) for uno, otro in
-                   zip(rectos, objetivo[:3])) <= 8
-    return False
 
 
 class EscenaGuyrapu:
@@ -192,25 +167,20 @@ class EscenaGuyrapu:
             "sourceName": TARJETA, "filterName": OPACIDAD,
             "filterSettings": {"opacity": 1}}, parada)
 
-    def _esperar_fondo(self, estilo, parada, esperar) -> None:
+    def _esperar_fondo(self, estilo, parada, esperar, color_barra=None) -> None:
         entero = _color_obs(str(estilo.get("color_fondo", "#000000")))
         alfa = int(round(255 * float(estilo.get("opacidad_fondo", 0) or 0) / 100))
-        objetivo = (entero & 255, entero >> 8 & 255, entero >> 16 & 255, alfa)
+        objetivos = [(entero & 255, entero >> 8 & 255, entero >> 16 & 255,
+                      alfa)]
+        if color_barra is not None:
+            objetivos.append((*color_barra, alfa))
+        barras_tarjeta.esperar_fondo(
+            self._pedir, FONDO, objetivos, parada, esperar)
 
-        def consultar():
-            datos = self._pedir("GetSourceScreenshot", {
-                "sourceName": FONDO, "imageFormat": "bmp",
-                "imageWidth": 16}, parada)
-            return _pixel_bmp(base64.b64decode(
-                str(datos.get("imageData", "")).split(",")[-1]))
-
-        esperas.esperar(
-            consultar, lambda pixel: pixel is not None and _parecido(pixel, objetivo),
-            cadencia=esperas.Fija(0.03), plazo=2,
-            tolerar=(obs_cliente.ObsError,), tiempo=resolver_tiempo(None, esperar))
-
-    def armar(self, texto, estilo, parada=None, esperar=time.sleep) -> Tarjeta:
+    def armar(self, texto, estilo, parada=None, esperar=time.sleep,
+              barras=None) -> Tarjeta:
         """Deja la tarjeta lista en la escena propia, sin ponerla al frente."""
+        estilo = barras_tarjeta.estilo_con_barras(estilo, barras)
         lienzo = self._pedir("GetVideoSettings", parada=parada)
         ancho = int(lienzo.get("baseWidth") or 0)
         alto = int(lienzo.get("baseHeight") or 0)
@@ -221,33 +191,11 @@ class EscenaGuyrapu:
             "inputName": TEXTO,
             "inputSettings": _ajustes_de_estilo(
                 estilo, fuente, tamano, ancho, alto)}, parada)
-        ancho_texto, alto_texto = self._acomodar(
+        medida, limite, medir = self._acomodar(
             texto, estilo, fuente, tamano, ancho, alto, parada)
-        if float(estilo.get("opacidad_fondo", 0) or 0) > 0:
-            margen_x = int(round(0.6 * tamano))
-            margen_y = int(round(0.3 * tamano))
-            ancho_tarjeta = ancho_texto + 2 * margen_x
-            alto_tarjeta = alto_texto + 2 * margen_y
-            escala = min(ancho, alto) / 1080
-            fondo = fondo_tarjeta.fondo(
-                ancho_tarjeta, alto_tarjeta,
-                str(estilo.get("color_fondo", "#000000")),
-                float(estilo.get("opacidad_fondo", 0) or 0),
-                str(estilo.get("esquinas", "rectas")) == "redondeadas",
-                bool(estilo.get("sombra", False)), escala)
-            ruta = guardar_fondo(
-                fondo.png, ancho_tarjeta, alto_tarjeta, estilo, escala)
-            self._pedir("SetInputSettings", {
-                "inputName": FONDO,
-                "inputSettings": {"file": str(ruta)}}, parada)
-            self._habilitar(FONDO, True, parada)
-            self._esperar_fondo(estilo, parada, esperar)
-        else:
-            margen_x = margen_y = 0
-            ancho_tarjeta = ancho_texto
-            alto_tarjeta = alto_texto
-            fondo = None
-            self._habilitar(FONDO, False, parada)
+        margen_x, margen_y, ancho_tarjeta, alto_tarjeta, fondo = (
+            self._poner_fondo(estilo, texto, medida, limite, medir, tamano,
+                              ancho, alto, parada, esperar, barras))
         x, y = zonas.posicion(
             str(estilo.get("zona", "automatica")), ancho, alto,
             ancho_tarjeta, alto_tarjeta)
@@ -257,9 +205,42 @@ class EscenaGuyrapu:
                          y - fondo.y_tarjeta, parada)
         return Tarjeta(x, y, ancho_tarjeta, alto_tarjeta, "", aviso)
 
-    def mostrar(self, texto, estilo, parada=None, esperar=time.sleep) -> Tarjeta:
+    def _poner_fondo(self, estilo, texto, medida, limite, medir, tamano,
+                     ancho, alto, parada, esperar, barras):
+        ancho_texto, alto_texto = medida
+        if float(estilo.get("opacidad_fondo", 0) or 0) <= 0:
+            self._habilitar(FONDO, False, parada)
+            return 0, 0, ancho_texto, alto_texto, None
+        margen_x = int(round(0.6 * tamano))
+        margen_y = int(round(0.3 * tamano))
+        ancho_tarjeta = ancho_texto + 2 * margen_x
+        alto_tarjeta = alto_texto + 2 * margen_y
+        escala = min(ancho, alto) / 1080
+        dibujadas = barras_tarjeta.calculo(
+            estilo, barras, texto, limite, medir, alto_texto,
+            ancho_tarjeta, margen_y)
+        color_barras = dibujadas[0] if dibujadas is not None else None
+        fondo = fondo_tarjeta.fondo(
+            ancho_tarjeta, alto_tarjeta,
+            str(estilo.get("color_fondo", "#000000")),
+            float(estilo.get("opacidad_fondo", 0) or 0),
+            str(estilo.get("esquinas", "rectas")) == "redondeadas",
+            bool(estilo.get("sombra", False)), escala, dibujadas)
+        firma = (tuple(barras), dibujadas) if dibujadas else None
+        ruta = guardar_fondo(
+            fondo.png, ancho_tarjeta, alto_tarjeta, estilo, escala,
+            barras=firma)
+        self._pedir("SetInputSettings", {
+            "inputName": FONDO,
+            "inputSettings": {"file": str(ruta)}}, parada)
+        self._habilitar(FONDO, True, parada)
+        self._esperar_fondo(estilo, parada, esperar, color_barras)
+        return margen_x, margen_y, ancho_tarjeta, alto_tarjeta, fondo
+
+    def mostrar(self, texto, estilo, parada=None, esperar=time.sleep,
+                barras=None) -> Tarjeta:
         """Arma la tarjeta con el estilo y la pone encima de lo que está al aire."""
-        tarjeta = self.armar(texto, estilo, parada, esperar)
+        tarjeta = self.armar(texto, estilo, parada, esperar, barras)
         self._visible_tarjeta(True, parada)
         escena = self._al_frente(parada)
         self._escena = escena
@@ -287,7 +268,7 @@ class EscenaGuyrapu:
             if medida[0] <= cabe:
                 break
             limite = max(1, int(limite * 0.9))
-        return medida
+        return medida, limite, medir
 
     def _medir_texto(self, parada) -> tuple:
         item = self._item(TARJETA, TEXTO, parada)

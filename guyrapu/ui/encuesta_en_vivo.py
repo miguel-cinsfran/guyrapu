@@ -178,7 +178,7 @@ class SesionEncuesta:
             capa = _capa(self._frame)
             capa.quitar_encuesta()
             if ensayo.en_vivo_o_ensayo(self._frame):
-                capa.agregar_pieza(self._pieza_resultado(texto))
+                capa.agregar_pieza(self._pieza_resultado(encuesta))
         if destinos.va_al_chat(self._destino):
             _enviar_chat(self._frame, texto)
         return texto
@@ -245,13 +245,20 @@ class SesionEncuesta:
         self._ultima = ahora
 
     def _pieza(self, ahora):
-        return Pieza(tipo="encuesta", texto=self.encuesta.resumen(ahora),
-                     segundos=0, datos={"estilo": self._estilo})
+        return Pieza(
+            tipo="encuesta",
+            texto=encuestas.texto_en_video(self.encuesta, ahora),
+            segundos=0,
+            datos={"estilo": self._estilo,
+                   "barras": encuestas.barras_en_video(self.encuesta)})
 
-    def _pieza_resultado(self, texto):
-        return Pieza(tipo="encuesta", texto=texto,
-                     segundos=SEGUNDOS_RESULTADO,
-                     datos={"estilo": self._estilo})
+    def _pieza_resultado(self, encuesta):
+        return Pieza(
+            tipo="encuesta",
+            texto=encuestas.resultado_en_video(encuesta),
+            segundos=SEGUNDOS_RESULTADO,
+            datos={"estilo": self._estilo,
+                   "barras": encuestas.barras_en_video(encuesta)})
 
     def _arrancar_timer(self) -> None:
         if self._timer is None:

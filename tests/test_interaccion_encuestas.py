@@ -7,7 +7,9 @@ import unittest
 
 from guyrapu.core import plataformas
 from guyrapu.core.config import TIPO_TEXTO
-from guyrapu.interaction.encuestas import Encuesta, validar_encuesta
+from guyrapu.interaction.encuestas import (
+    Encuesta, barras_en_video, resultado_en_video, texto_en_video,
+    validar_encuesta)
 from guyrapu.interaction.evento import EventoDirecto
 
 
@@ -125,7 +127,7 @@ class TestResumen(unittest.TestCase):
             encuesta.votar(_evento("!1", autor_id), ahora)
         encuesta.votar(_evento("!2", "4"), 4)
         self.assertEqual(
-            "Encuesta: ¿Qué?. 1, pizza: 3 votos. 2, sushi: 1 voto. "
+            "Encuesta: ¿Qué? 1, pizza: 3 votos. 2, sushi: 1 voto. "
             "Total: 4 votos. Quedan 56 segundos.",
             encuesta.resumen(4))
 
@@ -134,14 +136,115 @@ class TestResumen(unittest.TestCase):
         encuesta.votar(_evento("!1", "1"), 1)
         encuesta.cerrar()
         self.assertEqual(
-            "Encuesta: ¿Qué?. 1, pizza: 1 voto. 2, sushi: 0 votos. "
+            "Encuesta: ¿Qué? 1, pizza: 1 voto. 2, sushi: 0 votos. "
             "Total: 1 voto. Cerrada.",
             encuesta.resumen(2))
+
+    def test_p6_sin_punto_despues_de_un_signo_de_cierre(self):
+        for pregunta, inicio in (("¿Qué?", "Encuesta: ¿Qué?"),
+                                 ("¡Vamos!", "Encuesta: ¡Vamos!"),
+                                 ("Hola", "Encuesta: Hola.")):
+            with self.subTest(pregunta=pregunta):
+                resumen = _encuesta(("pizza", "sushi"),
+                                    pregunta=pregunta).resumen(0)
+                self.assertTrue(resumen.startswith(inicio + " 1, pizza:"),
+                                resumen)
 
     def test_sin_tiempo_no_dice_cuanto_queda(self):
         resumen = _encuesta(("pizza", "sushi")).resumen(9999)
         self.assertNotIn("Quedan", resumen)
         self.assertTrue(resumen.endswith("Total: 0 votos."), resumen)
+
+
+class TestTextoEnVideo(unittest.TestCase):
+
+    def _con_votos(self):
+        encuesta = _encuesta(
+            ("Minecraft", "Fortnite", "Roblox"), segundos=45,
+            pregunta="¿Qué jugamos después?")
+        for autor_id, ahora in (("1", 0), ("2", 0), ("3", 0)):
+            encuesta.votar(_evento("!1", autor_id), ahora)
+        encuesta.votar(_evento("!2", "4"), 0)
+        return encuesta
+
+    def test_p1_abierta_muestra_renglones_votos_como_votar_y_tiempo(self):
+        self.assertEqual(
+            texto_en_video(self._con_votos(), 0),
+            "¿Qué jugamos después?\n"
+            "1. Minecraft: 3 votos\n"
+            "2. Fortnite: 1 voto\n"
+            "3. Roblox: 0 votos\n"
+            "Escribe !1, !2 o !3 en el chat. Quedan 45 segundos.")
+
+    def test_p1_con_el_tiempo_cumplido_no_dice_cuanto_queda(self):
+        self.assertTrue(texto_en_video(self._con_votos(), 45).endswith(
+            "Escribe !1, !2 o !3 en el chat."))
+
+    def test_p1_sin_duracion_la_ultima_linea_solo_dice_como_votar(self):
+        encuesta = _encuesta(("Minecraft", "Fortnite"),
+                             pregunta="¿Qué jugamos después?")
+        self.assertEqual(
+            texto_en_video(encuesta, 999),
+            "¿Qué jugamos después?\n"
+            "1. Minecraft: 0 votos\n"
+            "2. Fortnite: 0 votos\n"
+            "Escribe !1 o !2 en el chat.")
+
+
+class TestResultadoEnVideo(unittest.TestCase):
+
+    def test_p2_cierre_muestra_las_mismas_lineas_y_quien_gano(self):
+        encuesta = _encuesta(
+            ("Minecraft", "Fortnite", "Roblox"),
+            pregunta="¿Qué jugamos después?")
+        for autor_id in ("1", "2", "3"):
+            encuesta.votar(_evento("!1", autor_id), 0)
+        encuesta.votar(_evento("!2", "4"), 0)
+        encuesta.cerrar()
+        self.assertEqual(
+            resultado_en_video(encuesta),
+            "¿Qué jugamos después?\n"
+            "1. Minecraft: 3 votos\n"
+            "2. Fortnite: 1 voto\n"
+            "3. Roblox: 0 votos\n"
+            "Ganó Minecraft.")
+
+    def test_p2_empate_nombra_a_las_ganadoras(self):
+        encuesta = _encuesta(("Minecraft", "Fortnite"),
+                             pregunta="¿Qué jugamos?")
+        encuesta.votar(_evento("!1", "1"), 0)
+        encuesta.votar(_evento("!2", "2"), 0)
+        encuesta.cerrar()
+        self.assertTrue(
+            resultado_en_video(encuesta).endswith(
+                "\nEmpate entre Minecraft y Fortnite."))
+
+    def test_p2_sin_votos_lo_dice(self):
+        encuesta = _encuesta(("Minecraft", "Fortnite"),
+                             pregunta="¿Qué jugamos?")
+        encuesta.cerrar()
+        self.assertEqual(
+            resultado_en_video(encuesta),
+            "¿Qué jugamos?\n"
+            "1. Minecraft: 0 votos\n"
+            "2. Fortnite: 0 votos\n"
+            "Nadie votó.")
+
+
+class TestBarrasDeLaEncuesta(unittest.TestCase):
+
+    def test_p3_cada_opcion_lleva_sus_votos_sobre_el_total(self):
+        encuesta = _encuesta(("Minecraft", "Fortnite", "Roblox"))
+        for autor_id in ("1", "2", "3"):
+            encuesta.votar(_evento("!1", autor_id), 0)
+        encuesta.votar(_evento("!2", "4"), 0)
+        self.assertEqual(
+            barras_en_video(encuesta), [None, 0.75, 0.25, 0.0, None])
+
+    def test_p3_sin_votos_las_barras_quedan_en_cero(self):
+        self.assertEqual(
+            barras_en_video(_encuesta(("Minecraft", "Fortnite"))),
+            [None, 0.0, 0.0, None])
 
 
 class TestGanadoras(unittest.TestCase):

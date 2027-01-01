@@ -91,7 +91,12 @@ class Encuesta:
         """La encuesta en una frase, para F2 y para el cierre."""
         partes = []
         # Traductores: resumen de una encuesta; {pregunta} es su pregunta.
-        partes.append(_("Encuesta: {pregunta}.").format(pregunta=self.pregunta))
+        cabecera = _("Encuesta: {pregunta}.").format(pregunta=self.pregunta)
+        if self.pregunta.rstrip().endswith(("?", "!")):
+            cabecera = cabecera.rstrip()
+            if cabecera.endswith("."):
+                cabecera = cabecera[:-1]
+        partes.append(cabecera)
         for numero, (opcion, votos) in enumerate(
                 zip(self.opciones, self.votos()), 1):
             partes.append(
@@ -116,6 +121,79 @@ class Encuesta:
                 ngettext("Queda {n} segundo.", "Quedan {n} segundos.",
                          restante).format(n=restante))
         return " ".join(partes)
+
+
+def _unir_o(textos) -> str:
+    if len(textos) == 1:
+        return textos[0]
+    if len(textos) == 2:
+        return _("{uno} o {otro}").format(uno=textos[0], otro=textos[1])
+    return _("{primeros} o {ultimo}").format(
+        primeros=", ".join(textos[:-1]), ultimo=textos[-1])
+
+
+def _unir_y(textos) -> str:
+    if len(textos) == 1:
+        return textos[0]
+    if len(textos) == 2:
+        return _("{a} y {b}").format(a=textos[0], b=textos[1])
+    return _("{primeros} y {ultimo}").format(
+        primeros=", ".join(textos[:-1]), ultimo=textos[-1])
+
+
+def _lineas_opciones(encuesta) -> list[str]:
+    lineas = []
+    for numero, (opcion, votos) in enumerate(
+            zip(encuesta.opciones, encuesta.votos()), 1):
+        lineas.append(
+            # Traductores: una opción en la tarjeta de la encuesta; {numero} es su número, {opcion} su texto y {votos} cuántos votos tiene.
+            _("{numero}. {opcion}: {votos}").format(
+                numero=numero, opcion=opcion,
+                votos=ngettext("{n} voto", "{n} votos", votos).format(
+                    n=votos)))
+    return lineas
+
+
+def _texto_para_votar(encuesta) -> str:
+    numeros = [f"!{numero}"
+               for numero in range(1, len(encuesta.opciones) + 1)]
+    return _("Escribe {opciones} en el chat.").format(
+        opciones=_unir_o(numeros))
+
+
+def texto_en_video(encuesta, ahora) -> str:
+    """La encuesta abierta tal como se ve en el vídeo, en renglones."""
+    ultima = _texto_para_votar(encuesta)
+    if encuesta.abierta(ahora) and encuesta.segundos is not None:
+        restante = encuesta.segundos_restantes(ahora)
+        ultima += " " + ngettext(
+            "Queda {n} segundo.", "Quedan {n} segundos.",
+            restante).format(n=restante)
+    return "\n".join([encuesta.pregunta, *_lineas_opciones(encuesta),
+                      ultima])
+
+
+def resultado_en_video(encuesta) -> str:
+    """El resultado de la encuesta tal como se ve en el vídeo."""
+    ganadoras = encuesta.ganadoras()
+    if not ganadoras:
+        final = _("Nadie votó.")
+    elif len(ganadoras) == 1:
+        final = _("Ganó {opcion}.").format(
+            opcion=encuesta.opciones[ganadoras[0] - 1])
+    else:
+        nombres = [encuesta.opciones[numero - 1] for numero in ganadoras]
+        final = _("Empate entre {opciones}.").format(
+            opciones=_unir_y(nombres))
+    return "\n".join([encuesta.pregunta, *_lineas_opciones(encuesta), final])
+
+
+def barras_en_video(encuesta) -> list:
+    """La fracción de cada renglón de la encuesta en el vídeo."""
+    total = encuesta.total()
+    fracciones = [votos / total if total else 0.0
+                  for votos in encuesta.votos()]
+    return [None, *fracciones, None]
 
 
 def validar_encuesta(pregunta, opciones) -> str:

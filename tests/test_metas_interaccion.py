@@ -11,6 +11,7 @@ from guyrapu.core.tipos_mensaje import (
     TIPO_ME_GUSTA, TIPO_MIEMBRO, TIPO_SEGUIR, TIPO_SUPERCHAT, VARIANTE_REGALO)
 from guyrapu.interaction import metas
 from guyrapu.interaction.evento import desde_entrante
+from tests.dobles import en_ingles
 
 
 def _meta(**cambios):
@@ -122,8 +123,29 @@ class TestTexto(unittest.TestCase):
 
     def test_super_chat_lleva_dos_decimales(self):
         meta = _meta(nombre="Apoyo", que_cuenta="super_chat", objetivo=50)
-        self.assertEqual(metas.texto(meta, 12.5), "Apoyo: 12.50 de 50")
+        self.assertEqual(metas.texto(meta, 12.5), "Apoyo: 12,50 de 50")
         self.assertEqual(metas.texto(meta, 50), "Apoyo: meta cumplida")
+
+    def test_p5_importes_segun_el_idioma_y_sin_decimales_redondos(self):
+        meta = _meta(nombre="Apoyo", que_cuenta="super_chat", objetivo=200)
+        self.assertEqual(metas.texto(meta, 85.5), "Apoyo: 85,50 de 200")
+        self.assertEqual(metas.texto(meta, 85), "Apoyo: 85 de 200")
+        with en_ingles():
+            self.assertEqual(metas.texto(meta, 85.5), "Apoyo: 85.50 of 200")
+            self.assertEqual(metas.texto(meta, 85), "Apoyo: 85 of 200")
+
+    def test_p5_los_enteros_quedan_como_hoy(self):
+        meta = _meta(nombre="Mil seguidores", que_cuenta="seguidores",
+                     objetivo=1000)
+        self.assertEqual(
+            metas.texto(meta, 742), "Mil seguidores: 742 de 1000")
+
+    def test_p3_cada_meta_lleva_lo_logrado_sobre_el_objetivo(self):
+        risa = metas.Progreso(_meta(nombre="Risa", objetivo=10))
+        risa.sumar(_evento(TIPO_ME_GUSTA, "3"))
+        viaje = metas.Progreso(_meta(nombre="Viaje", objetivo=5))
+        viaje.sumar(_evento(TIPO_ME_GUSTA, "7"))
+        self.assertEqual(metas.barras_en_video([risa, viaje]), [0.3, 1.0])
 
     def test_el_texto_fijo_lleva_una_linea_por_meta_en_su_orden(self):
         risa = metas.Progreso(_meta(nombre="Risa", objetivo=10))

@@ -24,13 +24,16 @@ def _podar(carpeta, actual) -> None:
         archivos.remove(viejo)
 
 
-def guardar_fondo(png, ancho, alto, estilo, escala):
+def guardar_fondo(png, ancho, alto, estilo, escala, barras=None):
     carpeta = paths.fondos_de_avisos()
-    valores = "|".join(str(valor) for valor in (
+    partes = [
         ancho, alto, str(estilo.get("color_fondo", "#000000")),
         float(estilo.get("opacidad_fondo", 0) or 0),
         str(estilo.get("esquinas", "rectas")) == "redondeadas",
-        bool(estilo.get("sombra", False)), escala))
+        bool(estilo.get("sombra", False)), escala]
+    if barras is not None:
+        partes.append(barras)
+    valores = "|".join(str(valor) for valor in partes)
     resumen = hashlib.sha1(valores.encode("utf-8")).hexdigest()[:12]
     ruta = carpeta / f"fondo-{resumen}.png"
     if ruta.exists():

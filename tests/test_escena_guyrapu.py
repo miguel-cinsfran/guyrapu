@@ -12,7 +12,9 @@ from pathlib import Path
 from unittest import mock
 
 from guyrapu.core import paths
-from guyrapu.obs import escena_guyrapu, estilos_aviso, fondo_guardado, fondo_tarjeta
+from guyrapu.core.tiempo import TiempoDoble
+from guyrapu.obs import (barras_tarjeta, escena_guyrapu, estilos_aviso,
+                         fondo_guardado, fondo_tarjeta)
 from guyrapu.obs import fuentes_windows, medio_obs
 from guyrapu.obs.obs_cliente import ObsError
 
@@ -38,6 +40,7 @@ class ClienteFalso:
         self.ancho_por_caracter = 10
         self.alto_de_linea = 20
         self.fondo_pixel = (255, 255, 255, 230)
+        self.fondo_bits = 32
         self.fondo_consultas = 0
         self.fondo_falla = 0
         self._siguiente = 1
@@ -251,17 +254,21 @@ class ClienteFalso:
             if callable(pixel):
                 pixel = pixel(self.fondo_consultas)
             return {"imageData": "data:image/bmp;base64,"
-                    + base64.b64encode(_bmp(pixel)).decode("ascii")}
+                    + base64.b64encode(
+                        _bmp(pixel, self.fondo_bits)).decode("ascii")}
         return {"imageData": "data:image/png;base64,"
                 + base64.b64encode(b"PNG").decode("ascii")}
 
 
-def _bmp(pixel):
+def _bmp(pixel, bits=32):
     rojo, verde, azul, alfa = pixel
-    fila = bytes((azul, verde, rojo, alfa)) * 16
+    if bits == 32:
+        fila = bytes((azul, verde, rojo, alfa)) * 16
+    else:
+        fila = bytes((azul, verde, rojo)) * 16
     cuerpo = fila * 16
     cabecera = struct.pack("<2sIHHI", b"BM", 54 + len(cuerpo), 0, 0, 54)
-    informacion = struct.pack("<IiiHHIIiiII", 40, 16, 16, 1, 32, 0,
+    informacion = struct.pack("<IiiHHIIiiII", 40, 16, 16, 1, bits, 0,
                               len(cuerpo), 0, 0, 0, 0)
     return cabecera + informacion + cuerpo
 
@@ -669,6 +676,76 @@ class TestFondos(Base):
         self.assertEqual(len(actuales), 20)
         self.assertEqual(len(nuevos), 1)
         self.assertTrue(next(iter(nuevos)).exists())
+
+
+class TestBarras(Base):
+
+    def test_p4_dos_proporciones_distintas_no_comparten_archivo(self):
+        estilo = _estilo()
+        texto = ("¿Qué jugamos?\n1. Minecraft: 2 votos\n"
+                 "2. Fortnite: 0 votos\nEscribe !1 o !2 en el chat.")
+        self.capa.preparar()
+        self.capa.mostrar(texto, estilo, barras=[None, 1.0, 0.0, None])
+        primero = set(self.carpeta.glob("*.png"))
+        self.assertEqual(len(primero), 1)
+        self.capa.mostrar(texto.replace("2 votos", "0 votos"), estilo,
+                          barras=[None, 0.0, 0.0, None])
+        segundo = set(self.carpeta.glob("*.png"))
+        self.assertEqual(len(segundo), 2)
+        self.assertNotEqual(primero, segundo)
+
+    def test_p5_con_barras_acepta_el_color_de_la_barra_en_el_centro(self):
+        self.capa.preparar()
+        self.cliente.fondo_pixel = (200, 200, 200, 230)
+        esperas = []
+        self.capa.mostrar("Uno\nDos\nTres", _estilo(),
+                          barras=[None, 0.5, None], esperar=esperas.append)
+        self.assertEqual(self.cliente.fondo_consultas, 1)
+        self.assertEqual(esperas, [])
+
+    def test_p7_el_doble_de_obs_con_bmp_de_24_bits_espera_una_sola_vez(self):
+        self.capa.preparar()
+        self.cliente.fondo_bits = 24
+        self.cliente.fondo_pixel = (26, 26, 26, 0)
+        estilo = dict(estilos_aviso.FABRICA[1], zona="arriba_izquierda")
+        esperas = []
+        with mock.patch.object(barras_tarjeta, "resolver_tiempo",
+                               return_value=TiempoDoble()):
+            self.capa.mostrar("Hola", estilo, esperar=esperas.append)
+        self.assertEqual(self.cliente.fondo_consultas, 1)
+        self.assertEqual(esperas, [])
+
+    def _align(self):
+        ajustes = [
+            datos["inputSettings"]
+            for datos in self.cliente.pedidos("SetInputSettings")
+            if datos["inputName"] == TEXTO
+            and "align" in datos["inputSettings"]]
+        return ajustes[-1]["align"]
+
+    def test_p8_con_barras_en_tarjeta_alinea_el_texto_a_la_izquierda(self):
+        self.capa.preparar()
+        estilo = _estilo()
+        self.capa.mostrar("Uno\nDos\nTres", estilo,
+                          barras=[None, 0.5, None])
+        self.assertEqual(self._align(), "left")
+        self.capa.mostrar("Uno\nDos\nTres", estilo)
+        self.assertEqual(self._align(), "center")
+
+    def test_p8_con_clasico_sin_fondo_queda_la_alineacion_del_estilo(self):
+        self.capa.preparar()
+        estilo = dict(estilos_aviso.FABRICA[0], zona="arriba_izquierda",
+                      alineacion="derecha")
+        self.capa.mostrar("Uno\nDos\nTres", estilo,
+                          barras=[None, 0.5, None])
+        self.assertEqual(self._align(), "right")
+
+    def test_p8_con_todos_los_votos_en_cero_alinea_a_la_izquierda(self):
+        self.capa.preparar()
+        self.capa.mostrar(
+            "Pregunta\n1. A: 0 votos\n2. B: 0 votos\nEscribe !1 o !2 en el chat.",
+            _estilo(), barras=[None, 0.0, 0.0, None])
+        self.assertEqual(self._align(), "left")
 
 
 if __name__ == "__main__":

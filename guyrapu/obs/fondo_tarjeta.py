@@ -48,10 +48,12 @@ def _caida(distancia, difuminado) -> float:
     return proporcion * proporcion * (3.0 - 2.0 * proporcion)
 
 
-def _pixel(x, y, forma) -> bytes:
+def _pixel(x, y, forma, color=None) -> bytes:
     (rojo, verde, azul, alfa, izquierda, arriba, derecha, abajo,
      s_izquierda, s_arriba, s_derecha, s_abajo, radio, radio_sdf,
      difuminado, redondeadas, sombra) = forma
+    if color is not None:
+        rojo, verde, azul = color
     px, py = x + 0.5, y + 0.5
     if redondeadas:
         cobertura = _cobertura(_distancia(
@@ -77,15 +79,62 @@ def _pixel(x, y, forma) -> bytes:
     ))
 
 
-def _fila(y, ancho_imagen, forma, zona) -> bytes:
+def _fila(y, ancho_imagen, forma, zona, barra=None, color=None) -> bytes:
     """Una fila, calculando solo los tramos del borde y repitiendo el centro."""
+    if barra is None:
+        if ancho_imagen <= 2 * zona:
+            return b"".join(_pixel(x, y, forma) for x in range(ancho_imagen))
+        izquierda = b"".join(_pixel(x, y, forma) for x in range(zona))
+        medio = _pixel(ancho_imagen // 2, y, forma) * (
+            ancho_imagen - 2 * zona)
+        derecha = b"".join(_pixel(x, y, forma)
+                           for x in range(ancho_imagen - zona, ancho_imagen))
+        return izquierda + medio + derecha
+    return _fila_con_barra(y, ancho_imagen, forma, zona, barra, color)
+
+
+def _fila_con_barra(y, ancho_imagen, forma, zona, barra, color) -> bytes:
+    inicio, fin = barra
+
+    def pixel(x):
+        return _pixel(x, y, forma, color if inicio <= x < fin else None)
+
     if ancho_imagen <= 2 * zona:
-        return b"".join(_pixel(x, y, forma) for x in range(ancho_imagen))
-    izquierda = b"".join(_pixel(x, y, forma) for x in range(zona))
-    medio = _pixel(ancho_imagen // 2, y, forma) * (ancho_imagen - 2 * zona)
-    derecha = b"".join(_pixel(x, y, forma)
+        return b"".join(pixel(x) for x in range(ancho_imagen))
+    izquierda = b"".join(pixel(x) for x in range(zona))
+    derecha = b"".join(pixel(x)
                        for x in range(ancho_imagen - zona, ancho_imagen))
-    return izquierda + medio + derecha
+    borde = ancho_imagen - zona
+    cortes = {zona, borde}
+    for limite in (inicio, fin):
+        if zona < limite < borde:
+            cortes.add(limite)
+    puntos = sorted(cortes)
+    partes = []
+    for desde, hasta in zip(puntos, puntos[1:]):
+        if hasta <= desde:
+            continue
+        dentro = inicio <= desde < fin
+        muestra = _pixel(desde, y, forma, color if dentro else None)
+        partes.append(muestra * (hasta - desde))
+    return izquierda + b"".join(partes) + derecha
+
+
+def _preparar_barras(barras, margen, alto_imagen, alfa):
+    if not barras or alfa <= 0:
+        return None, {}
+    color, rectangulos = barras
+    por_fila = {}
+    for x0, x1, y0, y1 in rectangulos:
+        izquierda = x0 + margen
+        derecha = x1 + margen
+        if derecha <= izquierda:
+            continue
+        for y in range(max(0, y0 + margen), min(alto_imagen, y1 + margen)):
+            por_fila[y] = (izquierda, derecha)
+    if not por_fila:
+        return None, {}
+    return color, por_fila
 
 
 def _qy(py, arriba, abajo, radio) -> float:
@@ -117,7 +166,7 @@ def _png(ancho, alto, crudo) -> bytes:
 
 
 def fondo(ancho, alto, color, opacidad, redondeadas, sombra,
-          escala) -> Fondo:
+          escala, barras=None) -> Fondo:
     """El PNG de una tarjeta de `ancho` por `alto`, con sombra opcional.
 
     `color` es #RRGGBB y `opacidad` va de 0 a 100. `escala` es el lado menor
@@ -143,15 +192,25 @@ def fondo(ancho, alto, color, opacidad, redondeadas, sombra,
              abajo + desplazamiento, radio, radio_sdf, difuminado,
              redondeadas, sombra)
     zona = margen + int(round(radio + difuminado)) + 2
+    color_barra, barras_fila = _preparar_barras(
+        barras, margen, alto_imagen, alfa)
     filas = []
     fila_recta = None
+    rectas = {}
     for y in range(alto_imagen):
+        barra = barras_fila.get(y)
         if _es_recta(y, forma):
-            if fila_recta is None:
-                fila_recta = _fila(y, ancho_imagen, forma, zona)
-            fila = fila_recta
+            if barra is None:
+                if fila_recta is None:
+                    fila_recta = _fila(y, ancho_imagen, forma, zona)
+                fila = fila_recta
+            else:
+                if barra not in rectas:
+                    rectas[barra] = _fila(
+                        y, ancho_imagen, forma, zona, barra, color_barra)
+                fila = rectas[barra]
         else:
-            fila = _fila(y, ancho_imagen, forma, zona)
+            fila = _fila(y, ancho_imagen, forma, zona, barra, color_barra)
         filas.append(b"\x00" + fila)
     return Fondo(_png(ancho_imagen, alto_imagen, b"".join(filas)),
                  ancho_imagen, alto_imagen, margen, margen)

@@ -5,7 +5,9 @@
 import struct
 import unittest
 import zlib
+from unittest import mock
 
+from guyrapu.obs import fondo_tarjeta
 from guyrapu.obs.fondo_tarjeta import Fondo, fondo
 
 
@@ -115,6 +117,46 @@ class FondoTarjetaTest(unittest.TestCase):
         resultado = fondo(100, 60, "#FFFFFF", 90, True, True, 1)
         _, _, filas = self._decodificar(resultado.png)
         self.assertEqual(_pixel(filas, 66, 46), (255, 255, 255, 230))
+
+    def test_p3_la_barra_pinta_dentro_y_no_fuera(self):
+        resultado = fondo(40, 20, "#000000", 100, False, False, 1,
+                          barras=((255, 0, 0), ((0, 20, 0, 20),)))
+        _, _, filas = self._decodificar(resultado.png)
+        self.assertEqual(_pixel(filas, 5, 10), (255, 0, 0, 255))
+        self.assertEqual(_pixel(filas, 35, 10), (0, 0, 0, 255))
+
+    def test_p3_la_barra_no_sale_de_las_esquinas_redondeadas(self):
+        sin = fondo(80, 40, "#000000", 100, True, False, 1)
+        con = fondo(80, 40, "#000000", 100, True, False, 1,
+                    barras=((255, 0, 0), ((0, 80, 0, 40),)))
+        _, _, filas_sin = self._decodificar(sin.png)
+        _, _, filas_con = self._decodificar(con.png)
+        self.assertEqual(_pixel(filas_con, 0, 0)[3], 0)
+        for y in range(40):
+            for x in range(80):
+                self.assertEqual(_pixel(filas_con, x, y)[3],
+                                 _pixel(filas_sin, x, y)[3])
+        self.assertEqual(_pixel(filas_con, 40, 20), (255, 0, 0, 255))
+
+    def test_p3_sin_barras_el_png_es_igual_byte_a_byte(self):
+        primero = fondo(120, 60, "#3366CC", 90, True, True, 1)
+        segundo = fondo(120, 60, "#3366CC", 90, True, True, 1,
+                        barras=None)
+        self.assertEqual(primero.png, segundo.png)
+
+    def test_p3_sin_fondo_las_barras_no_cambian_nada(self):
+        sin = fondo(10, 5, "#FFFFFF", 0, False, False, 1)
+        con = fondo(10, 5, "#FFFFFF", 0, False, False, 1,
+                    barras=((255, 0, 0), ((0, 10, 0, 5),)))
+        self.assertEqual(sin.png, con.png)
+
+    def test_p6_las_filas_iguales_se_calculan_una_sola_vez(self):
+        with mock.patch.object(fondo_tarjeta, "_fila",
+                               wraps=fondo_tarjeta._fila) as fila:
+            fondo_tarjeta.fondo(
+                120, 40, "#000000", 100, False, False, 1,
+                barras=((255, 0, 0), ((0, 60, 10, 30),)))
+        self.assertLessEqual(fila.call_count, 2)
 
 
 if __name__ == "__main__":

@@ -293,7 +293,8 @@ class CapaVideo:
         if not self._animar(ordenes_animador.ocultar_antes(
                 self._elemento, self._ancho)):
             raise RuntimeError("OBS no ocultó la tarjeta antes de mostrarla")
-        self._escena.mostrar(pieza.texto, estilo)
+        self._escena.mostrar(pieza.texto, estilo,
+                             barras=pieza.datos.get("barras"))
         if not self._animar(ordenes_animador.entrada(
                 self._elemento, estilo, self._ancho, self._alto)):
             raise RuntimeError("OBS no terminó la entrada de la tarjeta")
@@ -301,7 +302,8 @@ class CapaVideo:
     def _actualizar(self, pieza):
         estilo = self._estilo(pieza)
         self._asegurar()
-        self._escena.mostrar(pieza.texto, estilo)
+        self._escena.mostrar(pieza.texto, estilo,
+                             barras=pieza.datos.get("barras"))
 
     def _ocultar(self, pieza):
         if not self._preparado:

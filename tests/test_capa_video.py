@@ -63,6 +63,7 @@ class _EscenaFalsa:
         self.eventos = eventos
         self.estilos = []
         self.textos = []
+        self.barras = []
         self.preparaciones = 0
         self.ocultaciones = 0
         self.en_programa = False
@@ -81,9 +82,11 @@ class _EscenaFalsa:
     def en_el_programa(self):
         return self.en_programa
 
-    def mostrar(self, texto, estilo):
+    def mostrar(self, texto, estilo, barras=None):
         self.eventos.append("mostrar")
         self.estilos.append(estilo)
+        self.textos.append(texto)
+        self.barras.append(barras)
         return Tarjeta(0, 0, 100, 50, "Juego", "")
 
     def mostrar_sin_tarjeta(self):
@@ -344,6 +347,13 @@ class TestEstiloDelDisenoDelChat(Base):
             with self.subTest(tipo=tipo):
                 self.capa._mostrar(self._pieza(tipo, "banda"))
                 self.assertEqual(self.escena.estilos[-1]["clave"], "banda")
+
+    def test_p4_las_metas_fijas_usan_el_predeterminado_de_metas(self):
+        paths.estilos_avisos().write_text(
+            '{"estilos": [], "por_tipo": {"meta": "banda"}}',
+            encoding="utf-8")
+        self.capa._mostrar(self._pieza("metas", ""))
+        self.assertEqual(self.escena.estilos[-1]["clave"], "banda")
 
 
 class TestRespuestaDeComando(Base):
@@ -657,6 +667,21 @@ class TestEncuestaFija(Base):
         self._atender()
         self.assertEqual(self.escena.ocultaciones, 1)
         self.assertEqual(self.capa.describir(), "No hay nada en el vídeo.")
+
+    def test_p3_pasa_las_barras_al_mostrar_y_al_poner_al_dia(self):
+        from guyrapu.interaction.cola_pantalla import Pieza
+        primera = Pieza(tipo="encuesta", texto="Uno\nDos", segundos=0,
+                        datos={"estilo": "clasico",
+                               "barras": [None, 0.5, None]})
+        self.capa.fijar_encuesta(primera)
+        self._atender()
+        self.assertEqual(self.escena.barras[-1], [None, 0.5, None])
+        segunda = Pieza(tipo="encuesta", texto="Uno\nDos", segundos=0,
+                        datos={"estilo": "clasico",
+                               "barras": [None, 1.0, None]})
+        self.assertTrue(self.capa.poner_al_dia_encuesta(segunda))
+        self._atender()
+        self.assertEqual(self.escena.barras[-1], [None, 1.0, None])
 
 
 class TestMetasFijas(Base):

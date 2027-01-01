@@ -12,6 +12,7 @@ from dataclasses import dataclass
 
 from guyrapu.core import avisos_tiktok, plataformas
 from guyrapu.core.idioma import N_, _
+from guyrapu.core.monto_hablado import _numero
 from guyrapu.interaction.disparadores import cantidad_de
 from guyrapu.interaction.evento import persona
 from guyrapu.interaction.texto import normalizar
@@ -107,20 +108,23 @@ def texto(meta: Meta, valor) -> str:
     if valor >= meta.objetivo:
         # Traductores: línea de la tarjeta de una meta cumplida.
         return _("{nombre}: meta cumplida").format(nombre=meta.nombre)
-    if meta.que_cuenta == "super_chat":
-        mostrado = f"{valor:.2f}"
-    else:
-        mostrado = f"{valor:.0f}"
     # Traductores: línea de la tarjeta de una meta en curso. {nombre} es la
     # meta, {valor} lo logrado y {objetivo} lo que hay que lograr.
     return _("{nombre}: {valor} de {objetivo}").format(
-        nombre=meta.nombre, valor=mostrado, objetivo=meta.objetivo)
+        nombre=meta.nombre, valor=_numero(valor),
+        objetivo=_numero(meta.objetivo))
 
 
 def texto_en_video(progresos) -> str:
     """Las líneas de la pieza fija en el vídeo, una por meta."""
     return "\n".join(texto(progreso.meta, progreso.valor)
                      for progreso in progresos)
+
+
+def barras_en_video(progresos) -> list:
+    """La fracción de cada renglón fijo de metas en el vídeo."""
+    return [min(1.0, progreso.valor / progreso.meta.objetivo)
+            for progreso in progresos]
 
 
 def validar(meta: Meta, otras) -> str:
