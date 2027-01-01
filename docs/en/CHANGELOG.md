@@ -1,4 +1,4 @@
-<!-- original: es/CHANGELOG.md 6bf6002faae813813cad576018cbc34ff197f251 -->
+<!-- original: es/CHANGELOG.md c4a461e242127548bf29634ea7a1f3cad554ab48 -->
 # What's new in Guyrapu
 
 This is a translation of the Spanish original, made with artificial intelligence. If you find an error, report it at https://github.com/miguel-cinsfran/guyrapu/issues. See the [original in Spanish](../es/CHANGELOG.md).
@@ -23,6 +23,7 @@ Guyrapu has a new look in all its windows and a wizard that gets everything read
 - A column in the main window brings together the buttons of the other windows and the voice buttons. It is a single `Tab` stop and is navigated with the arrow keys.
 - The notices that only the screen reader said also appear for a few seconds in the window. They are turned off in *Preferences*, *General* category.
 - The live stream video is shown or hidden with a button. In a new installation it is shown if no screen reader is open.
+- While it waits for a live stream to respond, the main window says "Connecting".
 - The windows remember their size and position.
 
 #### Guy
@@ -50,10 +51,12 @@ Guyrapu has a new look in all its windows and a wizard that gets everything read
 - The audience can see the chat in three layouts: *Cards*, *Subtitles* and *Bubbles*. Each one comes with a description of how it looks, and the change reaches OBS at once.
 - Custom layouts are chosen in the same list in *Preferences*, *OBS* category.
 - In a new installation, the notice style matches the chat layout.
+- Polls are shown with one option per line, a bar with the votes for each one and how to vote. Goals also have their bar.
 
 #### OBS
 
 - The *OBS panel* starts by saying whether it is broadcasting, where to and since when, with the scene, the microphone and the recording.
+- The *Broadcast* tab explains what each button is for.
 - A meter shows the microphone sound, and a written notice appears if five seconds pass in silence.
 - The *Status* list puts what needs attention first, such as little space to record.
 - If OBS has no microphone, *Choose a device…* offers to add the Windows one.
@@ -89,6 +92,7 @@ An AI application on the computer can do more things, and connects with a button
 - In *Music*, `Alt+S` goes to *Collections*.
 - The *Preferences* categories are grouped by topic, and the window does not change size when switching from one to another.
 - Guyrapu only installs updates signed by its author and never goes back to a previous version.
+- The manual has a table of contents and can also be read in dark mode.
 - The application and its windows open faster, and it uses less processor time when idle.
 
 ### Fixes
@@ -96,6 +100,9 @@ An AI application on the computer can do more things, and connects with a button
 - If a message cannot be sent, the text goes back to the box. If TikTok accepts it but does not show it, Guyrapu warns.
 - The chat of a TikTok live stream with an age restriction, or just started, is read from the first moment.
 - With a live stream connected, the link is reached with `Tab` to read or copy it.
+- With a Windows contrast theme, all text and buttons can be read.
+- The menu opened with the Applications key appears next to the selected row.
+- The *Save* button in *Preferences* also saves the YouTube and artificial intelligence keys just typed.
 - Messages that only have emojis show in the chat list.
 - If Windows blocks the camera or microphone, Guyrapu says so and explains where to allow it.
 - An invalid name is reported without closing the box or losing what was typed.

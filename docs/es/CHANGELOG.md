@@ -20,6 +20,7 @@ Guyrapu tiene un aspecto nuevo en todas sus ventanas y un asistente que deja tod
 - Una columna en la ventana principal reúne los botones de las demás ventanas y los de la voz. Es una sola parada de `Tab` y se recorre con las flechas.
 - Los avisos que solo decía el lector de pantalla se ven también unos segundos en la ventana. Se desactivan en *Preferencias*, categoría *General*.
 - El vídeo del directo se muestra u oculta con un botón. En una instalación nueva viene a la vista si no hay un lector de pantalla abierto.
+- Mientras espera la respuesta de un directo, la ventana principal dice «Conectando».
 - Las ventanas recuerdan su tamaño y su lugar.
 
 #### Guy
@@ -47,10 +48,12 @@ Guyrapu tiene un aspecto nuevo en todas sus ventanas y un asistente que deja tod
 - El público puede ver el chat con tres diseños: *Tarjetas*, *Subtítulos* y *Burbujas*. Cada uno trae una descripción de cómo se ve, y el cambio llega a OBS al momento.
 - Los diseños propios se eligen en la misma lista de *Preferencias*, categoría *OBS*.
 - En una instalación nueva, el estilo de los avisos combina con el diseño del chat.
+- Las encuestas se ven con una opción por renglón, una barra con los votos de cada una y cómo se vota. Las metas llevan también su barra.
 
 #### OBS
 
 - El *Panel de OBS* empieza por decir si se transmite, a dónde y desde cuándo, con la escena, el micrófono y la grabación.
+- La pestaña *Transmisión* explica para qué sirve cada botón.
 - Un medidor muestra el sonido del micrófono, y un aviso escrito aparece si pasan cinco segundos en silencio.
 - La lista *Estado* pone primero lo que pide atención, como el poco espacio para grabar.
 - Si OBS no tiene micrófono, *Elegir micrófono…* ofrece agregar el de Windows.
@@ -86,6 +89,7 @@ Una aplicación de IA del equipo puede hacer más cosas, y se conecta con un bot
 - En *Música*, `Alt+S` lleva a *Colecciones*.
 - Las categorías de *Preferencias* están agrupadas por tema, y la ventana no cambia de tamaño al pasar de una a otra.
 - Guyrapu solo instala actualizaciones firmadas por su autor y nunca vuelve a una versión anterior.
+- El manual trae un índice y también se lee en modo oscuro.
 - La aplicación y sus ventanas se abren más rápido, y gasta menos procesador en reposo.
 
 ### Arreglos
@@ -93,6 +97,9 @@ Una aplicación de IA del equipo puede hacer más cosas, y se conecta con un bot
 - Si un mensaje no se puede enviar, el texto vuelve al cuadro. Si TikTok lo acepta pero no lo muestra, Guyrapu avisa.
 - El chat de un directo de TikTok con restricción de edad, o recién empezado, se lee desde el primer momento.
 - Con un directo conectado, el enlace está en el recorrido con `Tab` para leerlo o copiarlo.
+- Con un tema de contraste de Windows se leen todos los textos y los botones.
+- El menú que abre la tecla Aplicaciones aparece junto a la fila elegida.
+- El botón *Guardar* de *Preferencias* guarda también las claves de YouTube y de inteligencia artificial recién escritas.
 - Los mensajes que solo tienen emojis se ven en la lista del chat.
 - Si Windows bloquea la cámara o el micrófono, Guyrapu lo dice y explica dónde permitirlo.
 - Un nombre que no sirve se avisa sin cerrar el cuadro ni perder lo escrito.

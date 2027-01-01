@@ -81,7 +81,7 @@ principal: `Alt+Tab` cambia de una a otra. Todas las ventanas recuerdan su tama�
 y su lugar.
 
 El aspecto claro u oscuro es el que tenga Windows. Si lo cambias, Guyrapu lo
-toma al abrirse de nuevo.
+toma al abrirse de nuevo. Con un tema de contraste, usa los colores de ese tema.
 
 ### La columna
 
@@ -1007,7 +1007,7 @@ YouTube bloquea los enlaces en el chat, así que conviene escribir el nombre de 
 
 ### <a id="encuestas"></a>Encuestas
 
-En una encuesta, el público vota desde el chat con `!1`, `!2` y los números que sigan. Tiene una pregunta, sus respuestas y una duración, y se inicia desde la página *Encuestas* con un directo conectado o en un ensayo. En el vídeo se ven los votos y el tiempo que queda.
+En una encuesta, el público vota desde el chat con `!1`, `!2` y los números que sigan. Tiene una pregunta, sus respuestas y una duración, y se inicia desde la página *Encuestas* con un directo conectado o en un ensayo. En el vídeo se ven cada opción con sus votos y una barra, cómo se vota y el tiempo que queda.
 
 `Ctrl+Alt+Mayús+I` lee cómo va y `Ctrl+Alt+Mayús+E` la cierra antes de tiempo. La voz avisa cuando quedan 10 segundos y cuando cambia quién gana.
 
@@ -1021,7 +1021,7 @@ El público deja preguntas con `!pregunta` o `!q`, una por persona, y la página
 
 ### <a id="metas"></a>Metas
 
-Una meta cuenta me gusta, seguidores, miembros, regalos o Super Chats hasta el objetivo que le pongas. El público puede ver el avance en el vídeo, como «Seguidores: 12 de 50», y una tarjeta cuando se cumple. La voz avisa a la mitad, cerca del objetivo y al cumplirla.
+Una meta cuenta me gusta, seguidores, miembros, regalos o Super Chats hasta el objetivo que le pongas. El público puede ver el avance en el vídeo, como «Seguidores: 12 de 50», con una barra, y una tarjeta cuando se cumple. La voz avisa a la mitad, cerca del objetivo y al cumplirla.
 
 Las de me gusta de TikTok cuentan también los que llegaron antes de conectar el chat.
 

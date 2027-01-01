@@ -1,4 +1,4 @@
-<!-- original: es/MANUAL.md 8ab34a1ec997efc03f9bc9e04b5bdfa328729528 -->
+<!-- original: es/MANUAL.md 195e3bd45fa64f9efd716024820293274bc9b452 -->
 # Guyrapu, user manual
 
 This is a translation of the Spanish original, made with artificial intelligence. If you find an error, report it at https://github.com/miguel-cinsfran/guyrapu/issues. See the [original in Spanish](../es/MANUAL.md).
@@ -60,7 +60,7 @@ The window has four regions: *Connection*, *Content*, *Player* and *Sections*, w
 
 *Music* and the *OBS panel* can stay open while you use the main window: `Alt+Tab` switches from one to the other. All windows remember their size and place.
 
-The light or dark appearance is the one Windows has. If you change it, Guyrapu takes it when it opens again.
+The light or dark appearance is the one Windows has. If you change it, Guyrapu takes it when it opens again. With a contrast theme, it uses the colors of that theme.
 
 ### The column
 
@@ -759,7 +759,7 @@ YouTube blocks links in the chat, so it is best to type the user name. If YouTub
 
 ### <a id="encuestas"></a>Polls
 
-In a poll, the audience votes from the chat with `!1`, `!2` and the numbers that follow. It has a question, its answers and a duration, and it is started from the *Polls* page with a connected live stream or in a rehearsal. The votes and the time left are shown on the video.
+In a poll, the audience votes from the chat with `!1`, `!2` and the numbers that follow. It has a question, its answers and a duration, and it is started from the *Polls* page with a connected live stream or in a rehearsal. The video shows each option with its votes and a bar, how to vote and the time left.
 
 `Ctrl+Alt+Shift+I` reads how it is going and `Ctrl+Alt+Shift+E` closes it early. The voice warns when 10 seconds remain and when the leader changes.
 
@@ -773,7 +773,7 @@ The audience leaves questions with `!pregunta` or `!q`, one per person, and the 
 
 ### <a id="metas"></a>Goals
 
-A goal counts likes, followers, members, gifts or Super Chats up to the target you set. The audience can see the progress on the video, such as «Followers: 12 of 50», and a card when it is reached. The voice warns at halfway, near the target and when it is reached.
+A goal counts likes, followers, members, gifts or Super Chats up to the target you set. The audience can see the progress on the video, such as «Followers: 12 of 50», with a bar, and a card when it is reached. The voice warns at halfway, near the target and when it is reached.
 
 The TikTok like ones also count the ones that arrived before connecting the chat.
 
