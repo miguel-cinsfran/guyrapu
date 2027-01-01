@@ -16,7 +16,7 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.downloads.busqueda_youtube import Filtros
 from guyrapu.ui import formulario
 from guyrapu.ui.desplegable import crear, llenar
-from guyrapu.ui.tema import _T, _tc
+from guyrapu.ui.tema import _T, _pintar, _tc
 
 _TIPOS = ((N_("Vídeos"), "videos"), (N_("Listas"), "listas"),
           (N_("Canales"), "canales"), (N_("En directo"), "directo"))
@@ -37,7 +37,7 @@ class FiltrosBusqueda:
         self._panel = panel
         self.chk_filtros = wx.CheckBox(panel, label=_("Mostrar fi&ltros"),
                                        name=_("Mostrar filtros"))
-        self.chk_filtros.SetForegroundColour(_T.text)
+        _pintar(self.chk_filtros, fg=_T.text)
         fila = wx.BoxSizer(wx.HORIZONTAL)
         self._controles_filtros = []
         pares = (
@@ -49,7 +49,7 @@ class FiltrosBusqueda:
         elecciones = []
         for texto, nombre, _opciones in pares:
             lbl = wx.StaticText(panel, label=texto)
-            lbl.SetForegroundColour(_T.text)
+            _pintar(lbl, fg=_T.text)
             cho = crear(panel, nombre)
             _tc(cho)
             formulario.agregar_en_renglon(fila, lbl, cho)

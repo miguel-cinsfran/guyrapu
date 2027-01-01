@@ -12,7 +12,7 @@ from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.desplegable import crear, llenar as llenar_lista
 from guyrapu.ui import formulario, tema
 from guyrapu.ui.skin import categorias, letra
-from guyrapu.ui.tema import _T
+from guyrapu.ui.tema import _T, _pintar
 
 logger = diagnostico.obtener_logger(__name__)
 
@@ -106,8 +106,7 @@ def crear_panel(parent, name):
     # alcance del ratón. El foco (Tab) desplaza solo hasta el control.
     p = wx.ScrolledWindow(parent, name=name, style=wx.TAB_TRAVERSAL | wx.VSCROLL)
     p.SetScrollRate(0, 20)
-    p.SetBackgroundColour(_T.bg)
-    p.SetForegroundColour(_T.text)
+    _pintar(p, bg=_T.bg, fg=_T.text)
     from guyrapu.ui import filas_ajuste
     filas_ajuste.declarar(p)
     return p
@@ -115,7 +114,7 @@ def crear_panel(parent, name):
 
 def fila_label(p, texto):
     lbl = wx.StaticText(p, label=texto)
-    lbl.SetForegroundColour(_T.text)
+    _pintar(lbl, fg=_T.text)
     return lbl
 
 

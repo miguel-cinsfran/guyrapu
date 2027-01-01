@@ -21,7 +21,7 @@ from guyrapu.ui import formulario, opciones_musica
 from guyrapu.ui.accesibilidad import ContadorAccesible, anunciar, nombre_accesible
 from guyrapu.ui.deslizador import deslizador_accesible
 from guyrapu.ui.desplegable import crear, llenar
-from guyrapu.ui.tema import _T, _tc
+from guyrapu.ui.tema import _T, _pintar, _tc
 from guyrapu.ui.preferencias_comun import (EleccionTexto, crear_panel,
                                            fila_label, nombrar_selector_carpeta)
 
@@ -127,7 +127,7 @@ class PaginaMusica:
                 (self.chk_musica_pedidos_responder,
                  "musica_pedidos_responder"),
                 (self.chk_musica_pedidos_bloquear, "musica_pedidos_bloquear")):
-            casilla.SetForegroundColour(_T.text)
+            _pintar(casilla, fg=_T.text)
             casilla.SetValue(bool(self._config.get(clave, True)))
         formulario.agregar_casillas(
             interior, (self.chk_musica_pedidos_responder,))
@@ -152,7 +152,7 @@ class PaginaMusica:
         self.chk_musica_aleatorio = wx.CheckBox(
             p, label=_("Orden &aleatorio"),
             name="MusicaAleatorio")
-        self.chk_musica_aleatorio.SetForegroundColour(_T.text)
+        _pintar(self.chk_musica_aleatorio, fg=_T.text)
         formulario.agregar_casillas(vs, (self.chk_musica_aleatorio,))
 
         rotulo = fila_label(p, _("&Repetir:"))
@@ -167,7 +167,7 @@ class PaginaMusica:
         self.chk_musica_retomar = wx.CheckBox(
             p, label=_("Recordar ú&ltima lista al abrir"),
             name="MusicaRetomar")
-        self.chk_musica_retomar.SetForegroundColour(_T.text)
+        _pintar(self.chk_musica_retomar, fg=_T.text)
         formulario.agregar_casillas(vs, (self.chk_musica_retomar,))
 
         rotulo = fila_label(p, _("&Fundido entre canciones, en segundos:"))
@@ -189,7 +189,7 @@ class PaginaMusica:
         self.chk_musica_decir_pausa = wx.CheckBox(
             p, label=_("A&nunciar pausa, reanudación y vuelta al comienzo"),
             name="MusicaDecirPausa")
-        self.chk_musica_decir_pausa.SetForegroundColour(_T.text)
+        _pintar(self.chk_musica_decir_pausa, fg=_T.text)
         formulario.agregar_casillas(vs, (self.chk_musica_decir_pausa,))
 
     def _musica_volumen(self, p, vs):
@@ -227,12 +227,12 @@ class PaginaMusica:
         self.chk_musica_normalizar = wx.CheckBox(
             p, label=_("&Igualar volumen de las canciones"),
             name=_("Igualar volumen de las canciones"))
-        self.chk_musica_normalizar.SetForegroundColour(_T.text)
+        _pintar(self.chk_musica_normalizar, fg=_T.text)
 
         self.chk_musica_preguntar_igualar = wx.CheckBox(
             p, label=_("Pr&eguntar al abrir Música si igualar el volumen"),
             name=_("Preguntar al abrir Música si igualar el volumen"))
-        self.chk_musica_preguntar_igualar.SetForegroundColour(_T.text)
+        _pintar(self.chk_musica_preguntar_igualar, fg=_T.text)
         formulario.agregar_casillas(vs, (
             self.chk_musica_normalizar, self.chk_musica_preguntar_igualar))
 
@@ -251,7 +251,7 @@ class PaginaMusica:
             nombre = _(fuente.rotulo)
             casilla = wx.CheckBox(
                 p, label=nombre, name=nombre.replace("&", ""))
-            casilla.SetForegroundColour(_T.text)
+            _pintar(casilla, fg=_T.text)
             setattr(self, f"chk_musica_atenuar_{fuente.id}", casilla)
             casillas.append(casilla)
         formulario.agregar_casillas(vs, casillas)
@@ -260,12 +260,12 @@ class PaginaMusica:
         self.chk_musica_atajos_globales = wx.CheckBox(
             p, label=_("Usar atajos de música en cualquier a&plicación"),
             name="MusicaAtajosGlobales")
-        self.chk_musica_atajos_globales.SetForegroundColour(_T.text)
+        _pintar(self.chk_musica_atajos_globales, fg=_T.text)
 
         self.chk_musica_teclas_multimedia = wx.CheckBox(
             p, label=_("Usar &teclas multimedia del teclado"),
             name=_("Usar teclas multimedia del teclado"))
-        self.chk_musica_teclas_multimedia.SetForegroundColour(_T.text)
+        _pintar(self.chk_musica_teclas_multimedia, fg=_T.text)
         formulario.agregar_casillas(vs, (
             self.chk_musica_atajos_globales,
             self.chk_musica_teclas_multimedia))

@@ -18,7 +18,7 @@ from guyrapu.ui import confirmar, tecla_escape, formulario
 from guyrapu.ui.atajos_captura import etiqueta_de_accion
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui import tema
-from guyrapu.ui.tema import _T
+from guyrapu.ui.tema import _T, _pintar
 from guyrapu.ui.preferencias_comun import ANCHO_NOTA, crear_panel
 from guyrapu.ui.skin import fila_atajo
 
@@ -74,8 +74,7 @@ class PaginaAtajos:
         btn_restablecer = wx.Button(
             p, label=_("&Restablecer atajos de fábrica"),
             name="RestablecerAtajos")
-        btn_restablecer.SetBackgroundColour(_T.btn)
-        btn_restablecer.SetForegroundColour(_T.btn_t)
+        _pintar(btn_restablecer, bg=_T.btn, fg=_T.btn_t)
         btn_restablecer.Bind(wx.EVT_BUTTON, self._restablecer_atajos)
         formulario.agregar_fila(vs, None, btn_restablecer, expandir=False)
 
@@ -112,7 +111,7 @@ class PaginaAtajos:
                 btn = wx.Button(
                     p, name=f"Atajo_{accion}",
                     label=_etiqueta_boton_atajo(accion, etiqueta, valor))
-                btn.SetBackgroundColour(_T.btn); btn.SetForegroundColour(_T.btn_t)
+                _pintar(btn, bg=_T.btn, fg=_T.btn_t)
                 if fija:
                     btn.Bind(wx.EVT_BUTTON, self._atajo_fijo)
                 else:

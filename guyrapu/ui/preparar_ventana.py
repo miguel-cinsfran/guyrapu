@@ -95,7 +95,7 @@ class VentanaPreparar(wx.Dialog):
     def _texto(self, texto, fuente, color):
         control = wx.StaticText(self._derecha, label=texto, name=texto)
         control.SetFont(fuente)
-        control.SetForegroundColour(color)
+        tema._pintar(control, fg=color)
         return control
 
     @staticmethod

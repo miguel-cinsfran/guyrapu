@@ -11,7 +11,7 @@ from guyrapu.ui import formulario, tema
 from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.guy import laminas
 from guyrapu.ui.skin import iconos_riel, letra, lienzo
-from guyrapu.ui.tema import _T
+from guyrapu.ui.tema import _T, _pintar
 
 logger = diagnostico.obtener_logger(__name__)
 
@@ -43,19 +43,17 @@ class Banda(wx.Panel):
         self._detalle_completo = ""
         self._rama_mapa = None
         self._rama_cargada = False
-        if not tema.ALTO_CONTRASTE:
-            self.SetBackgroundColour(_T.rail)
+        _pintar(self, bg=_T.rail)
         self._titular = wx.StaticText(
             self, style=wx.ST_NO_AUTORESIZE, name="")
         self._detalle = wx.StaticText(
             self, style=wx.ST_NO_AUTORESIZE, name="")
         self._titular.SetFont(letra.fuente(20, True))
         self._detalle.SetFont(letra.fuente(15))
-        if not tema.ALTO_CONTRASTE:
-            for texto in (self._titular, self._detalle):
-                texto.SetBackgroundColour(_T.rail)
-            self._titular.SetForegroundColour(_T.rail_t)
-            self._detalle.SetForegroundColour(_T.rail_dim)
+        for texto in (self._titular, self._detalle):
+            _pintar(texto, bg=_T.rail)
+        _pintar(self._titular, fg=_T.rail_t)
+        _pintar(self._detalle, fg=_T.rail_dim)
         self._crear_textos()
         self.Bind(wx.EVT_SIZE, self._al_redimensionar)
         lienzo.lienzo(self, self._pintar)

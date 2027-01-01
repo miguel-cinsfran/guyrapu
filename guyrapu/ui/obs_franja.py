@@ -11,9 +11,9 @@ import wx
 from guyrapu.core.idioma import _
 from guyrapu.core.tiempo import TIEMPO_REAL
 from guyrapu.obs import estado_panel, medidor_microfono
-from guyrapu.ui import banda, medidor_nivel, tema, temporizador
+from guyrapu.ui import banda, medidor_nivel, temporizador
 from guyrapu.ui.skin import letra
-from guyrapu.ui.tema import _T
+from guyrapu.ui.tema import _T, _pintar
 
 _INTERVALO = 1000
 _ROTULO_SEPARACION = 8
@@ -54,9 +54,7 @@ class FranjaEstado(banda.Banda):
             self, label=_("Micrófono"), style=wx.ST_NO_AUTORESIZE, name="")
         self._rotulo_medidor.SetFont(letra.fuente(13))
         self._rotulo_medidor.SetCanFocus(False)
-        if not tema.ALTO_CONTRASTE:
-            self._rotulo_medidor.SetBackgroundColour(_T.rail)
-            self._rotulo_medidor.SetForegroundColour(_T.rail_dim)
+        _pintar(self._rotulo_medidor, bg=_T.rail, fg=_T.rail_dim)
         self._rotulo_medidor.Hide()
         self._timer = temporizador.repetido(self, self._al_tiempo)
         self.Bind(wx.EVT_SHOW, self._al_mostrar_ocultar)

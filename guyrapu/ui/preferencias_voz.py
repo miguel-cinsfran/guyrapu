@@ -18,6 +18,7 @@ from guyrapu.ui import (aviso_motor, desplegable, formulario, opciones_musica,
                         voces_ventana)
 from guyrapu.ui.deslizador import deslizador_accesible
 from guyrapu.ui.gui import _T, _tc, anunciar, anunciar_con_sonido
+from guyrapu.ui.tema import _pintar
 from guyrapu.ui.preferencias_comun import (EleccionTexto, crear_panel,
                                            fila_label)
 from guyrapu.ui.preferencias_voz_eleven import BloqueElevenLabs
@@ -191,8 +192,7 @@ class PaginaVoz:
         formulario.agregar_fila(vs, rotulo, self.sp_tono, expandir=False)
 
         self.btn_probar_voz = wx.Button(p, label=_("&Probar voz"), name=_("Probar voz"))
-        self.btn_probar_voz.SetBackgroundColour(_T.btn)
-        self.btn_probar_voz.SetForegroundColour(_T.btn_t)
+        _pintar(self.btn_probar_voz, bg=_T.btn, fg=_T.btn_t)
         self.btn_probar_voz.Bind(wx.EVT_BUTTON, self._on_probar_voz)
         formulario.agregar_fila(vs, None, self.btn_probar_voz, expandir=False,
                                 dentro=True)

@@ -43,7 +43,7 @@ class FiltrosMusica:
     def _crear(self, parent):
         self.btn = wx.CheckBox(parent, label=_("Mostrar fi&ltros"),
                                name=_("Mostrar filtros"))
-        self.btn.SetForegroundColour(_T.text)
+        _pintar(self.btn, fg=_T.text)
         self.lb_mostrar = wx.StaticText(parent, label=_("&Mostrar:"))
         self.cb_mostrar = crear(parent, _("Mostrar"))
         _pintar(self.cb_mostrar, _T.field, _T.text)

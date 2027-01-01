@@ -14,8 +14,9 @@ from guyrapu.core import config as _cfg, diagnostico, paths
 from guyrapu.core.idioma import _
 from guyrapu.player.busqueda_video import _ESTADOS_FINALES
 from guyrapu.player.formatos_youtube import fuentes_de_vod
+from guyrapu.ui import tema
 from guyrapu.ui.accesibilidad import anunciar
-from guyrapu.ui.tema import _T
+from guyrapu.ui.tema import _T, _pintar
 
 logger = diagnostico.obtener_logger(__name__)
 
@@ -46,10 +47,47 @@ def rotular_video(boton, solo_audio):
     boton._rotulo_visible = texto
 
 
+def botones(rep):
+    return (rep.btn_play, rep.btn_retro, rep.btn_avanz,
+            rep.btn_stop, rep.btn_mute, rep.btn_fs)
+
+
+def _botones_con_texto(rep, sizer):
+    # El botón nativo suma el icono a su texto: de a dos por renglón se corta.
+    for boton in botones(rep):
+        boton.SetMinSize((-1, -1))
+        boton.SetMaxSize((-1, -1))
+        sizer.Add(boton, 0, wx.EXPAND | wx.BOTTOM, rep.FromDIP(4))
+
+
+def poner_botones(rep, estrecho):
+    d = rep.FromDIP
+    sizer = rep._fila_botones
+    for boton in botones(rep):
+        contenedor = boton.GetContainingSizer()
+        if contenedor is not None:
+            contenedor.Detach(boton)
+    sizer.Clear(False)
+    if tema.ALTO_CONTRASTE:
+        _botones_con_texto(rep, sizer)
+        return
+    if estrecho:
+        filas = (botones(rep)[:3], botones(rep)[3:])
+        for indice, fila in enumerate(filas):
+            horizontal = wx.BoxSizer(wx.HORIZONTAL)
+            for posicion, boton in enumerate(fila):
+                horizontal.Add(boton, 0, wx.LEFT if posicion else 0, d(8))
+            sizer.Add(horizontal, 0, wx.BOTTOM if indice == 0 else 0, d(8))
+        return
+    horizontal = wx.BoxSizer(wx.HORIZONTAL)
+    for posicion, boton in enumerate(botones(rep)):
+        horizontal.Add(boton, 0, wx.LEFT if posicion else 0, d(8))
+    sizer.Add(horizontal, 0)
+
+
 def _crear_boton(rep, etiqueta, nombre, tooltip):
     boton = wx.Button(rep, name=nombre, label=etiqueta)
-    boton.SetBackgroundColour(_T.btn)
-    boton.SetForegroundColour(_T.btn_t)
+    _pintar(boton, bg=_T.btn, fg=_T.btn_t)
     boton.SetToolTip(tooltip)
     return boton
 
@@ -92,7 +130,7 @@ def acomodar(rep, estrecho):
         if contenedor is not None:
             contenedor.Detach(boton)
     sizer.Clear(False)
-    if estrecho:
+    if estrecho or tema.ALTO_CONTRASTE:
         sizer.Add(video, 0, wx.BOTTOM, d(8))
         sizer.Add(botones, 0)
         return

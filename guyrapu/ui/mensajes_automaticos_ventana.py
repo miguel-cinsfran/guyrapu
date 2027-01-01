@@ -23,7 +23,7 @@ from guyrapu.ui.pagina_de_lista import (
     BORDE_LISTA, BORDE_ROTULO, ESPACIO_LISTA_BOTONES, en_margen)
 from guyrapu.ui.panel_de_coleccion import PanelDeColeccion
 from guyrapu.ui.preferencias_comun import ANCHO_NOTA
-from guyrapu.ui.tema import _T
+from guyrapu.ui.tema import _T, _pintar
 
 EXPLICACION = N_(
     "Los mensajes automáticos se muestran a intervalos en el chat del directo, "
@@ -78,7 +78,7 @@ class PanelMensajesAutomaticos(PanelDeColeccion):
     def _antes_de_lista(self, vs):
         nota = wx.StaticText(
             self, name="ExplicacionMensajes", label=_(EXPLICACION))
-        nota.SetForegroundColour(_T.dim)
+        _pintar(nota, fg=_T.dim)
         nota.Wrap(ANCHO_NOTA)
         vs.Add(en_margen(nota), 0, wx.EXPAND | wx.TOP, BORDE_ROTULO)
         vs.AddSpacer(ESPACIO_LISTA_BOTONES)

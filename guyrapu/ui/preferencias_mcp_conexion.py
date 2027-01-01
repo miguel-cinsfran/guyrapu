@@ -22,7 +22,7 @@ from guyrapu.ui.accesibilidad import anunciar_con_sonido, nombre_accesible
 from guyrapu.ui.gui import copiar_al_portapapeles
 from guyrapu.ui.preferencias_comun import (
     fila_botones, fila_label, lista_con_nombre, nombre_de_etiqueta)
-from guyrapu.ui.tema import _T, _tc
+from guyrapu.ui.tema import _T, _pintar, _tc
 from guyrapu.voice import sound_player as _snd
 
 
@@ -51,7 +51,7 @@ class ConexionMCP:
         formulario.agregar_fila(vs, rotulo, self.cho_mcp_cliente)
 
         self.lbl_estado = wx.StaticText(p, name="EstadoAplicacionIA", label="")
-        self.lbl_estado.SetForegroundColour(_T.text)
+        _pintar(self.lbl_estado, fg=_T.text)
         formulario.agregar_nota(vs, self.lbl_estado)
 
         self.btn_accion = wx.Button(

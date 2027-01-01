@@ -19,7 +19,7 @@ from guyrapu.ui.accesibilidad import ContadorAccesible, nombre_accesible
 from guyrapu.ui.desplegable import crear
 from guyrapu.ui.preferencias_comun import (crear_panel, fila_label,
                                            nombrar_selector_carpeta)
-from guyrapu.ui.tema import _T, _tc
+from guyrapu.ui.tema import _T, _pintar, _tc
 
 
 class PaginaDescargasPreferencias:
@@ -76,15 +76,15 @@ class PaginaDescargasPreferencias:
         self.chk_descargas_numerar = wx.CheckBox(
             p, label=_("&Numerar archivos de listas"),
             name="DescargasNumerar")
-        self.chk_descargas_numerar.SetForegroundColour(_T.text)
+        _pintar(self.chk_descargas_numerar, fg=_T.text)
         self.chk_descargas_carpeta_lista = wx.CheckBox(
             p, label=_("Carpeta propia para cada &lista"),
             name="DescargasCarpetaLista")
-        self.chk_descargas_carpeta_lista.SetForegroundColour(_T.text)
+        _pintar(self.chk_descargas_carpeta_lista, fg=_T.text)
         self.chk_descargas_preguntar = wx.CheckBox(
             p, label=_("Pr&eguntar si se abre la carpeta al terminar la cola"),
             name="DescargasPreguntarAlTerminar")
-        self.chk_descargas_preguntar.SetForegroundColour(_T.text)
+        _pintar(self.chk_descargas_preguntar, fg=_T.text)
         formulario.agregar_casillas(vs, (
             self.chk_descargas_numerar, self.chk_descargas_carpeta_lista,
             self.chk_descargas_preguntar))
@@ -93,7 +93,7 @@ class PaginaDescargasPreferencias:
         self.chk_descargas_anunciar_progreso = wx.CheckBox(
             p, label=_("Anunciar &progreso de las descargas"),
             name="DescargasAnunciarProgreso")
-        self.chk_descargas_anunciar_progreso.SetForegroundColour(_T.text)
+        _pintar(self.chk_descargas_anunciar_progreso, fg=_T.text)
         formulario.agregar_casillas(vs, (self.chk_descargas_anunciar_progreso,))
 
     def _descargas_topes(self, p, vs):

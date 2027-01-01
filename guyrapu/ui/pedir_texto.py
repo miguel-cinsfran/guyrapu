@@ -54,7 +54,7 @@ class DialogoPedirTexto(wx.Dialog):
                 self._panel, label=nota, name=nota)
             formulario.agregar_nota(self._caja, self.nota)
         self.txt_error = wx.StaticText(self._panel, label="")
-        self.txt_error.SetForegroundColour(tema._T.red)
+        tema._pintar(self.txt_error, fg=tema._T.red)
         formulario.agregar_fila(self._caja, None, self.txt_error)
         self.txt_error.Show(False)
         self._caja.Show(self.txt_error, False)

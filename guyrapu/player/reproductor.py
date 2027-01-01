@@ -278,8 +278,7 @@ class ReproductorPanel(wx.Panel):
         self._recargas_apertura = 0
         self._vigilancia = vigilancia_relevo.conectar(self, anunciar, wx.CallAfter)
 
-        self.SetBackgroundColour(_T.bg)
-        self.SetForegroundColour(_T.text)
+        _pintar(self, bg=_T.bg, fg=_T.text)
         if self._listo:
             self._build_ui()
         else:
@@ -579,7 +578,7 @@ class ReproductorPanel(wx.Panel):
         else:
             txt = _("Reproductor no disponible: falta yt-dlp (pip install yt-dlp).")
         lbl = wx.StaticText(self, label=txt, name="AvisoReproductor")
-        lbl.SetForegroundColour(_T.dim)
+        _pintar(lbl, fg=_T.dim)
         interior.Add(lbl, 1, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         self.SetSizer(box)
 
@@ -627,7 +626,7 @@ class ReproductorPanel(wx.Panel):
         self.sld_pos.SetAccessible(_PosAccesible(self))
         # Traductores: nombre accesible del rótulo con el tiempo transcurrido y el total.
         self.lbl_tiempo = wx.StaticText(self, label="0:00 / 0:00", name=_("Tiempo"))
-        self.lbl_tiempo.SetForegroundColour(_T.text)
+        _pintar(self.lbl_tiempo, fg=_T.text)
 
         # Traductores: etiqueta del deslizador de volumen.
         lbl = wx.StaticText(self, label=_("Volumen:"), name="EtiquetaVolumenReproductor")
@@ -642,7 +641,7 @@ class ReproductorPanel(wx.Panel):
         # Traductores: estado inicial, sin nada cargado.
         self.lbl_estado = wx.StaticText(self, label=_("Sin reproducir."), name="EstadoReproductor")
         self._texto_estado = _("Sin reproducir.")
-        self.lbl_estado.SetForegroundColour(_T.dim)
+        _pintar(self.lbl_estado, fg=_T.dim)
         reproductor_alternadores.armar(self)
         acomodo_principal.armar_columna(self)
 

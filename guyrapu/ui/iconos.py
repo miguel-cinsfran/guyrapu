@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import wx
 
+from guyrapu.ui import tema
+
 
 def _play(gc, s):
     p = s * 0.24
@@ -110,6 +112,8 @@ _DIBUJOS = {
 
 def icono(nombre, color: wx.Colour, lado: int = 18) -> wx.Bitmap:
     """Devuelve el icono `nombre` dibujado en `color` sobre fondo transparente."""
+    if tema.ALTO_CONTRASTE:
+        color = wx.SystemSettings.GetColour(wx.SYS_COLOUR_BTNTEXT)
     bmp = wx.Bitmap.FromRGBA(lado, lado, 0, 0, 0, 0)
     dc = wx.MemoryDC(bmp)
     gc = wx.GraphicsContext.Create(dc)

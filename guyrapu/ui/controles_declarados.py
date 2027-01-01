@@ -16,7 +16,7 @@ from guyrapu.ui.deslizador import deslizador_accesible
 from guyrapu.ui.desplegable import crear
 from guyrapu.ui.preferencias_comun import (
     EleccionTexto, fila_label, nombre_de_etiqueta)
-from guyrapu.ui.tema import _T, _tc
+from guyrapu.ui.tema import _T, _pintar, _tc
 
 
 # El rango del contador va en el rótulo entre paréntesis; el nombre accesible
@@ -133,8 +133,7 @@ def armar_grupo(panel, sizer, fila):
         panel, opciones, por_defecto=fabrica, label=plantilla,
         majorDimension=1, style=wx.RA_SPECIFY_COLS,
         name=_nombre(fila, plantilla))
-    control.SetForegroundColour(_T.text)
-    control.SetBackgroundColour(_T.bg)
+    _pintar(control, bg=_T.bg, fg=_T.text)
     control.SetValue(fabrica)
     formulario.agregar_bloque(sizer, control)
     return control, None

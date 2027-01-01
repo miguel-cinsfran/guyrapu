@@ -21,6 +21,7 @@ from guyrapu.ui import formulario
 from guyrapu.ui.descargas_acciones import AccionesDescarga
 from guyrapu.ui.desplegable import crear
 from guyrapu.ui.gui import nombre_accesible, _T, _tc
+from guyrapu.ui.tema import _pintar
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
 from guyrapu.ui.skin import tablas
 
@@ -171,7 +172,7 @@ class PaginaDescargas(wx.Panel):
     def _seccion_filtro(self):
         fila = wx.BoxSizer(wx.HORIZONTAL)
         lbl = wx.StaticText(self, label=_("&Mostrar:"), name="EtiquetaMostrar")
-        lbl.SetForegroundColour(_T.text)
+        _pintar(lbl, fg=_T.text)
         self.cho_mostrar = crear(
             self, _("Mostrar"),
             [_texto_filtro(f, 0) for f in _FILTROS_ORDEN], 0)
@@ -215,8 +216,7 @@ class PaginaDescargas(wx.Panel):
         self.btn_vaciar.Bind(wx.EVT_BUTTON, self._on_vaciar)
         fila.Add(self.btn_vaciar, 0)
         for boton in (self.btn_cancelar, self.btn_vaciar):
-            boton.SetBackgroundColour(_T.btn)
-            boton.SetForegroundColour(_T.btn_t)
+            _pintar(boton, bg=_T.btn, fg=_T.btn_t)
         return fila
 
     def _on_filtro(self, _event):

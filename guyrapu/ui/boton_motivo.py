@@ -9,20 +9,25 @@ queda la acción sola, más apagada, y el motivo aparece en la ayuda del ratón.
 import wx
 
 from guyrapu.capture import redaccion
-from guyrapu.ui import tema
+from guyrapu.ui import accesibilidad, tema
 
 MARGEN = 14
 
 
 def poner(boton, base, motivo):
     """Rotula el botón; con el dibujo propio, mide lo que mide la acción."""
-    boton.SetLabel(redaccion.etiqueta_con_motivo(base, motivo))
+    etiqueta = redaccion.etiqueta_con_motivo(base, motivo)
     if not isinstance(boton, wx.Button):
+        boton.SetLabel(etiqueta)
         return
     boton._con_motivo = bool(motivo)
-    if tema.ALTO_CONTRASTE:
-        return
     boton._rotulo_visible = base if motivo else ""
+    if tema.ALTO_CONTRASTE:
+        boton.SetLabel(base)
+        accesibilidad.nombre_accesible(
+            boton, wx.Control.RemoveMnemonics(etiqueta))
+    else:
+        boton.SetLabel(etiqueta)
     if motivo:
         boton.SetToolTip(motivo)
     else:

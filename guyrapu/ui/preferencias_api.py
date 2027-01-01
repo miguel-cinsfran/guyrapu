@@ -18,7 +18,7 @@ from guyrapu.ui import boton_motivo, formulario
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.aviso_importante import avisar
 from guyrapu.ui.sesion_youtube import SesionYouTube, motivo_iniciar_sesion
-from guyrapu.ui.tema import _T, _tc
+from guyrapu.ui.tema import _T, _pintar, _tc
 from guyrapu.ui.preferencias_comun import ANCHO_NOTA, crear_panel, fila_label
 from guyrapu.youtube import credenciales
 from guyrapu.youtube import youtube_api
@@ -48,7 +48,7 @@ class PaginaApi:
         intro = wx.StaticText(p, name="IntroApi", label=_(
             "La clave de API permite leer comentarios sin iniciar sesión. Con la sesión "
             "iniciada también se puede moderar el chat, enviar mensajes y comentar."))
-        intro.SetForegroundColour(_T.dim)
+        _pintar(intro, fg=_T.dim)
         intro.Wrap(ANCHO_NOTA)
         formulario.agregar_bloque(vs, intro)
 
@@ -57,7 +57,7 @@ class PaginaApi:
             aviso = wx.StaticText(p, name="AvisoLibreriasApi", label=_(
                 "AVISO: faltan las bibliotecas de la API. Instálalas con:\n"
                 "pip install google-api-python-client google-auth-oauthlib"))
-            aviso.SetForegroundColour(_T.red)
+            _pintar(aviso, fg=_T.red)
             formulario.agregar_bloque(vs, aviso)
 
         datos = credenciales.cargar()
@@ -70,7 +70,7 @@ class PaginaApi:
                                           datos.get("oauth_client_secret", ""), password=True)
 
         self.lbl_estado_api = wx.StaticText(p, name="EstadoSesion", label="")
-        self.lbl_estado_api.SetForegroundColour(_T.accent)
+        _pintar(self.lbl_estado_api, fg=_T.accent)
         formulario.agregar_nota(vs, self.lbl_estado_api)
 
         self._botones(p, vs)
@@ -87,8 +87,7 @@ class PaginaApi:
         botones = (self.btn_api_guardar, self.btn_api_login,
                    self.btn_api_logout, self.btn_api_guia)
         for indice, b in enumerate(botones):
-            b.SetBackgroundColour(_T.btn)
-            b.SetForegroundColour(_T.btn_t)
+            _pintar(b, bg=_T.btn, fg=_T.btn_t)
             separacion = (formulario.ENTRE_BOTONES
                           if indice < len(botones) - 1 else 0)
             row.Add(b, 0, wx.RIGHT, separacion)

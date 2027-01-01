@@ -140,8 +140,6 @@ class Riel:
         sizer.Add(self._textos, 0, wx.EXPAND)
         sizer.AddSpacer(self._d(8))
         panel.SetSizer(sizer)
-        panel.SetMinSize(
-            (self._d(ANCHO), self._d(ALTO_GUY_MIN) + self._alto_textos()))
 
     def registrar_mensaje(self, registro):
         if self._guy_app is not None:
@@ -279,9 +277,12 @@ class Riel:
         restante = alto_panel - secciones - textos
         alto_guy = max(self._d(ALTO_GUY_MIN),
                        min(self._d(ALTO_GUY_MAX), restante))
+        if tema.ALTO_CONTRASTE:
+            alto_guy = self.botones[0].GetEffectiveMinSize().height
         nuevo = wx.Size(self._d(ANCHO), alto_guy + self._alto_textos())
         if self.panel_guy.GetMinSize() != nuevo:
             self.panel_guy.SetMinSize(nuevo)
+            self.guy.SetMinSize((self._d(ANCHO), alto_guy))
             self._panel.Layout()
 
     def _ancho_tira(self):

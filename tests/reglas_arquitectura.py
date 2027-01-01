@@ -29,6 +29,7 @@ from tests.reglas_diseno import (
     _ui,
     detectar_bordes,
     detectar_colores,
+    detectar_colores_de_paleta,
     detectar_fuentes,
     detectar_tamanos,
 )
@@ -707,6 +708,14 @@ REGLAS = (
         detectar=detectar_popup_menu,
         pendientes={},
         duenos=("guyrapu/ui/menu_de_fila.py",),
+        ambito=_paquete,
+    ),
+    Regla(
+        id="R38",
+        prohibido="los colores de _T se ponen solo con tema._pintar, que se apaga con el alto contraste",
+        detectar=detectar_colores_de_paleta,
+        pendientes={},
+        duenos=("guyrapu/ui/tema.py", "guyrapu/ui/skin/"),
         ambito=_paquete,
     ),
 )

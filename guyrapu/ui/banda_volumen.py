@@ -11,7 +11,7 @@ from guyrapu.ui import riel_foco, tema
 from guyrapu.ui.deslizador import (
     ALTO_BANDA, ANCHO_BANDA, deslizador_banda)
 from guyrapu.ui.skin import iconos_fila, lienzo
-from guyrapu.ui.tema import _T
+from guyrapu.ui.tema import _T, _pintar
 
 ANCHO_ALTAVOZ = 20
 SEPARACION = 8
@@ -39,8 +39,8 @@ class BandaVolumen(riel_foco.PanelSinFoco):
             wx.EVT_SLIDER,
             lambda _evento: al_cambiar(self.deslizador.GetValue()))
         self.SetMinSize((self.FromDIP(ANCHO), self.FromDIP(ALTO)))
+        _pintar(self, bg=_T.rail)
         if not tema.ALTO_CONTRASTE:
-            self.SetBackgroundColour(_T.rail)
             lienzo.lienzo(self, self._pintar)
 
     def poner_silenciada(self, silenciada):

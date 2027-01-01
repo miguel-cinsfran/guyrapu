@@ -13,7 +13,7 @@ import wx
 from guyrapu.core.idioma import _
 from guyrapu.ui import formulario
 from guyrapu.ui.preferencias_comun import ANCHO_NOTA, crear_panel, fila_label
-from guyrapu.ui.tema import _T
+from guyrapu.ui.tema import _T, _pintar
 
 
 class PaginaFiltros:
@@ -42,7 +42,7 @@ class PaginaFiltros:
             "Estos filtros ocultan y no leen los mensajes que contengan esas "
             "palabras o de esos usuarios. Se aplican a partir del próximo mensaje."),
             name="NotaFiltros")
-        nota.SetForegroundColour(_T.dim)
+        _pintar(nota, fg=_T.dim)
         nota.Wrap(ANCHO_NOTA)
         formulario.agregar_nota(vs, nota)
 

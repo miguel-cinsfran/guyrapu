@@ -138,6 +138,19 @@ class TestColores(unittest.TestCase):
         self.assertEqual([1, 2, 3, 4],
                          _lineas(_hallazgos(diseno.detectar_colores, codigo)))
 
+    def test_un_color_de_la_paleta_directo_salta(self):
+        codigo = """\
+            control.SetForegroundColour(_T.text)
+            control.SetBackgroundColour(tema._T.bg)
+            control.SetForegroundColour(color)
+            tema._pintar(control, fg=_T.text)
+            # control.SetForegroundColour(_T.text)
+            control.SetBackgroundColour(otro.color)
+            """
+        self.assertEqual([1, 2],
+                         _lineas(_hallazgos(diseno.detectar_colores_de_paleta,
+                                            codigo)))
+
     def test_un_color_de_pieza_no_salta(self):
         codigo = """\
             color = __WX__.Colour(paleta.ROJO)

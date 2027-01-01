@@ -151,17 +151,22 @@ class TestBotonMotivo(unittest.TestCase):
         self.assertEqual(boton.GetSize().width, ancho_antes)
         self.assertFalse(_tiene_color(_capturar(boton), _T.dim))
 
-    def test_alto_contraste_no_acorta_nada(self):
+    def test_alto_contraste_muestra_la_accion_y_mide_como_sin_motivo(self):
         boton = self._boton()
-        minimo_antes = boton.GetMinSize()
+        solo = self._boton()
         with mock.patch.object(tema, "ALTO_CONTRASTE", True):
+            boton_motivo.poner(solo, self.base, "")
             boton_motivo.poner(boton, self.base, self.motivo)
+        self.assertEqual(boton.GetLabel(), self.base)
+        self.assertEqual(getattr(boton, "_rotulo_visible", ""), self.base)
+        self.assertEqual(boton.GetMinSize().width, solo.GetMinSize().width)
+        self.assertEqual(boton.GetMaxSize().width, solo.GetMaxSize().width)
+        self.assertEqual(boton.GetToolTipText(), self.motivo)
         self.assertEqual(
-            boton.GetLabel(),
-            "&Recargar comentarios (falta la clave de API para leer comentarios. "
+            boton.GetName(),
+            "Recargar comentarios (falta la clave de API para leer comentarios. "
             "Escríbela en Preferencias, categoría YouTube)")
-        self.assertEqual(getattr(boton, "_rotulo_visible", ""), "")
-        self.assertEqual(boton.GetMinSize(), minimo_antes)
+        self.assertTrue(boton.IsEnabled())
 
 
 if __name__ == "__main__":

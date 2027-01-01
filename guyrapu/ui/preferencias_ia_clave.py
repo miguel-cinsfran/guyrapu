@@ -21,7 +21,7 @@ from guyrapu.ui import confirmar, formulario, tema, texto_a_medida
 from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.aviso_importante import avisar
-from guyrapu.ui.tema import _T, _tc
+from guyrapu.ui.tema import _T, _pintar, _tc
 from guyrapu.voice import sound_player as _snd
 
 logger = diagnostico.obtener_logger(__name__)
@@ -47,7 +47,7 @@ class SeccionClaveIA:
         self._panel = panel
         # Traductores: rótulo de la clave de IA del proveedor elegido.
         etiqueta = wx.StaticText(panel, label=_("Cla&ve:"))
-        etiqueta.SetForegroundColour(_T.text)
+        _pintar(etiqueta, fg=_T.text)
         self.txt_estado = wx.TextCtrl(
             panel, style=wx.TE_MULTILINE | wx.TE_READONLY,
             name="EstadoClaveIA")

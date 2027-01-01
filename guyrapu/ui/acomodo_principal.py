@@ -12,7 +12,7 @@ from __future__ import annotations
 import wx
 
 from guyrapu.core import diagnostico, nombre_msaa
-from guyrapu.ui import reproductor_alternadores
+from guyrapu.ui import reproductor_alternadores, tema
 from guyrapu.ui import texto_partido
 from guyrapu.ui.reproductor_alternadores import rotular_alternador
 from guyrapu.ui import titulo_directo
@@ -285,33 +285,6 @@ class Acomodo:
         acomodar_columna(self._reproductor, estrecho)
 
 
-def _botones(rep):
-    return (rep.btn_play, rep.btn_retro, rep.btn_avanz,
-            rep.btn_stop, rep.btn_mute, rep.btn_fs)
-
-
-def _poner_botones(rep, estrecho):
-    d = rep.FromDIP
-    sizer = rep._fila_botones
-    for boton in _botones(rep):
-        contenedor = boton.GetContainingSizer()
-        if contenedor is not None:
-            contenedor.Detach(boton)
-    sizer.Clear(False)
-    if estrecho:
-        filas = (_botones(rep)[:3], _botones(rep)[3:])
-        for indice, fila in enumerate(filas):
-            horizontal = wx.BoxSizer(wx.HORIZONTAL)
-            for posicion, boton in enumerate(fila):
-                horizontal.Add(boton, 0, wx.LEFT if posicion else 0, d(8))
-            sizer.Add(horizontal, 0, wx.BOTTOM if indice == 0 else 0, d(8))
-        return
-    horizontal = wx.BoxSizer(wx.HORIZONTAL)
-    for posicion, boton in enumerate(_botones(rep)):
-        horizontal.Add(boton, 0, wx.LEFT if posicion else 0, d(8))
-    sizer.Add(horizontal, 0)
-
-
 def acomodar_columna(rep, estrecho):
     """Ajusta la columna del reproductor al ancho de la ventana."""
     if getattr(rep, "_columna_estrecha", None) == estrecho:
@@ -322,7 +295,7 @@ def acomodar_columna(rep, estrecho):
     alto = ALTO_VIDEO_ESTRECHO if estrecho else ALTO_VIDEO
     rep._video.SetMinSize((d(ancho), d(alto)))
     rep.SetMinSize((d(ancho), -1))
-    _poner_botones(rep, estrecho)
+    reproductor_alternadores.poner_botones(rep, estrecho)
     reproductor_alternadores.acomodar(rep, estrecho)
     rep._aplicar_visibilidad_botones()
 
@@ -375,12 +348,11 @@ def armar_columna(rep):
     """Arma la columna del reproductor y deja sus controles en su lugar."""
     d = rep.FromDIP
     rep._fila_botones = wx.BoxSizer(wx.VERTICAL)
-    for boton in _botones(rep):
+    for boton in reproductor_alternadores.botones(rep):
         boton._solo_icono = True
-        boton.SetMinSize((d(ANCHO_BOTON_REPRODUCTOR),
-                          d(ANCHO_BOTON_REPRODUCTOR)))
-        boton.SetMaxSize((d(ANCHO_BOTON_REPRODUCTOR),
-                          d(ANCHO_BOTON_REPRODUCTOR)))
+        lado = -1 if tema.ALTO_CONTRASTE else d(ANCHO_BOTON_REPRODUCTOR)
+        boton.SetMinSize((lado, lado))
+        boton.SetMaxSize((lado, lado))
     columna = wx.BoxSizer(wx.VERTICAL)
     columna.Add(rep._titulo_seccion, 0, wx.BOTTOM, d(8))
     columna.Add(rep._video, 0, wx.EXPAND | wx.BOTTOM, d(12))

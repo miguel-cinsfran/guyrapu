@@ -16,7 +16,7 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.ui import aviso_motor, desplegable, formulario
 from guyrapu.ui.deslizador import deslizador_accesible
 from guyrapu.ui.preferencias_comun import fila_label
-from guyrapu.ui.tema import _T, _tc
+from guyrapu.ui.tema import _T, _pintar, _tc
 from guyrapu.voice import escala_voz
 from guyrapu.voice import motores
 from guyrapu.voice import proveedores
@@ -141,8 +141,7 @@ class BloqueVozSecundaria:
         self.btn_probar = wx.Button(
             padre, label=_("Proba&r voz secundaria"),
             name=_("Probar voz secundaria"))
-        self.btn_probar.SetBackgroundColour(_T.btn)
-        self.btn_probar.SetForegroundColour(_T.btn_t)
+        _pintar(self.btn_probar, bg=_T.btn, fg=_T.btn_t)
         self.btn_probar.Bind(wx.EVT_BUTTON, lambda _evento: self._al_probar())
         formulario.agregar_fila(sizer, None, self.btn_probar, expandir=False,
                                 dentro=True)

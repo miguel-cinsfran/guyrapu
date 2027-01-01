@@ -186,6 +186,29 @@ def detectar_colores(archivo: str, arbol: ast.Module) -> list[Hallazgo]:
     return _unicos(hallazgos)
 
 
+def _usa_paleta(nodo: ast.expr) -> bool:
+    return any(
+        (isinstance(hijo, ast.Name) and hijo.id == "_T")
+        or (isinstance(hijo, ast.Attribute) and hijo.attr == "_T")
+        for hijo in ast.walk(nodo))
+
+
+def detectar_colores_de_paleta(archivo: str,
+                               arbol: ast.Module) -> list[Hallazgo]:
+    """Un color de _T puesto directo en un control esquivaría el alto contraste."""
+    hallazgos = []
+    for nodo in ast.walk(arbol):
+        if not isinstance(nodo, ast.Call):
+            continue
+        if _destino(nodo.func) not in ("SetForegroundColour",
+                                       "SetBackgroundColour"):
+            continue
+        argumentos = [*nodo.args, *(kw.value for kw in nodo.keywords)]
+        if any(_usa_paleta(argumento) for argumento in argumentos):
+            hallazgos.append(Hallazgo(archivo, nodo.lineno))
+    return _unicos(hallazgos)
+
+
 PENDIENTES_BORDES: dict[str, tuple[int, str]] = {
     "guyrapu/ui/gui_preferencias.py": (1, MOTIVO),
     "guyrapu/ui/descargas_buscador.py": (8, MOTIVO),

@@ -16,6 +16,7 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.ui import boton_motivo, clave_elevenlabs, formulario
 from guyrapu.ui.espera_sonora import EsperaSonora
 from guyrapu.ui.gui import ContadorAccesible, _T, _tc
+from guyrapu.ui.tema import _pintar
 from guyrapu.ui.desplegable import crear
 from guyrapu.ui.preferencias_comun import fila_label
 from guyrapu.voice import escala_voz
@@ -51,8 +52,7 @@ class BloqueElevenLabs:
         formulario.agregar_fila(vs, rotulo, self.txt_clave_eleven)
         self.btn_comprobar_clave = wx.Button(
             p, label=_("Compro&bar clave"), name=_("Comprobar clave"))
-        self.btn_comprobar_clave.SetBackgroundColour(_T.btn)
-        self.btn_comprobar_clave.SetForegroundColour(_T.btn_t)
+        _pintar(self.btn_comprobar_clave, bg=_T.btn, fg=_T.btn_t)
         self.btn_comprobar_clave.Bind(wx.EVT_BUTTON, self._on_comprobar_clave)
         formulario.agregar_fila(vs, None, self.btn_comprobar_clave,
                                 expandir=False, dentro=True)
@@ -74,7 +74,7 @@ class BloqueElevenLabs:
             p, name=_("Solo lo importante con ElevenLabs"),
             label=_("U&sar ElevenLabs solo con Super Chats, miembros, cofres, "
                     "propietario y moderadores"))
-        self.chk_solo_importantes.SetForegroundColour(_T.text)
+        _pintar(self.chk_solo_importantes, fg=_T.text)
         self.chk_solo_importantes.SetValue(
             bool(self._config.get("elevenlabs_solo_importantes", False)))
         formulario.agregar_casillas(vs, (self.chk_solo_importantes,))

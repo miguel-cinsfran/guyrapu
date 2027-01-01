@@ -41,12 +41,12 @@ class PaginaEstado:
             "Elige qué dice la tecla F2 (estado de sesión). Marca lo que quieras "
             "oír; por defecto, los datos del vídeo y del chat. El orden en que se "
             "dice es fijo."))
-        nota.SetForegroundColour(_T.dim)
+        _pintar(nota, fg=_T.dim)
         nota.Wrap(ANCHO_NOTA)
         formulario.agregar_fila(vs, None, nota, expandir=False)
 
         rotulo = wx.StaticText(p, label=_("&Lo que dice F2:"))
-        rotulo.SetForegroundColour(_T.text)
+        _pintar(rotulo, fg=_T.text)
 
         self._lista = wx.ListCtrl(
             p, style=wx.LC_REPORT | wx.LC_NO_HEADER | wx.LC_SINGLE_SEL,

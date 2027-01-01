@@ -84,8 +84,7 @@ class PaginaSonidos:
         self._crear_lista(vs, rotulo)
         self._btn_oir = wx.Button(
             self._panel, label=_("&Reproducir sonido elegido"), name="OirSonido")
-        self._btn_oir.SetBackgroundColour(_T.btn)
-        self._btn_oir.SetForegroundColour(_T.btn_t)
+        _pintar(self._btn_oir, bg=_T.btn, fg=_T.btn_t)
         self._btn_oir.Bind(wx.EVT_BUTTON, self._on_oir)
         formulario.agregar_fila(vs, None, self._btn_oir, expandir=False)
         formulario.armar_pagina(self._panel, vs)

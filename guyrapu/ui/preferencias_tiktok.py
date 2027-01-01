@@ -20,7 +20,7 @@ from guyrapu.ui.aviso_importante import avisar
 from guyrapu.ui.preferencias_comun import (
     ANCHO_NOTA, crear_panel, nombre_de_etiqueta)
 from guyrapu.ui.sesion_tiktok import SesionTikTok, motivo_iniciar_sesion
-from guyrapu.ui.tema import _T
+from guyrapu.ui.tema import _T, _pintar
 
 logger = diagnostico.obtener_logger(__name__)
 
@@ -47,12 +47,12 @@ class PaginaTikTok:
             "Con la sesión iniciada puedes escribir en el chat de los "
             "directos de TikTok. Se inicia una vez, en una ventana de "
             "Microsoft Edge que usa solo Guyrapu."))
-        intro.SetForegroundColour(_T.dim)
+        _pintar(intro, fg=_T.dim)
         intro.Wrap(ANCHO_NOTA)
         formulario.agregar_bloque(vs, intro)
 
         self.lbl_estado = wx.StaticText(p, name="EstadoSesionTikTok", label="")
-        self.lbl_estado.SetForegroundColour(_T.accent)
+        _pintar(self.lbl_estado, fg=_T.accent)
         fila_de_botones = self._botones(p)
         formulario.agregar_fila(vs, self.lbl_estado, fila_de_botones)
         formulario.armar_pagina(p, vs)
@@ -69,8 +69,7 @@ class PaginaTikTok:
             name=nombre_de_etiqueta(_("Cerrar s&esión")))
         botones = (self.btn_login, self.btn_logout)
         for indice, b in enumerate(botones):
-            b.SetBackgroundColour(_T.btn)
-            b.SetForegroundColour(_T.btn_t)
+            _pintar(b, bg=_T.btn, fg=_T.btn_t)
             separacion = (formulario.ENTRE_BOTONES
                           if indice < len(botones) - 1 else 0)
             row.Add(b, 0, wx.RIGHT, separacion)
