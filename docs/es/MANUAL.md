@@ -957,7 +957,7 @@ Los comandos responden a lo que escribe el público con una tarjeta en el vídeo
 | *Ubicación* | El lugar de la palabra: *Al principio del mensaje* o *En cualquier parte del mensaje*. |  |
 | *Alias* | Otras palabras que también lo activan, separadas por comas. |  |
 | *Permiso* | Las personas que lo activan: *Todos*, *Solo moderadores*, *Una lista de nombres* o *Solo con el atajo*. |  |
-| *Espera entre usos (segundos):* | El tiempo mínimo entre una respuesta y otra. |  |
+| *Espera general (segundos):* | El tiempo mínimo entre una respuesta y otra. |  |
 | *Espera por persona (segundos):* | El tiempo que espera la misma persona para volver a usarlo. |  |
 | *Atajo* | Lo activas tú desde cualquier aplicación, con `Ctrl+Alt+Mayús` y un número del 1 al 9. | *Ninguno* |
 

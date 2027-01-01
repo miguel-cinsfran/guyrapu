@@ -1,4 +1,4 @@
-<!-- original: es/MANUAL.md ec59572a77196e1953c184ba5698950417b2ef05 -->
+<!-- original: es/MANUAL.md 78d4cff5f918ac9a1f24d60ad608f9530bbbcb72 -->
 # Guyrapu, user manual
 
 This is a translation of the Spanish original, made with artificial intelligence. If you find an error, report it at https://github.com/miguel-cinsfran/guyrapu/issues. See the [original in Spanish](../es/MANUAL.md).
@@ -709,7 +709,7 @@ Commands respond to what the audience types with a card on the video and a text 
 | *Location* | The place of the word: *At the beginning of the message* or *Anywhere in the message*. |  |
 | *Alias* | Other words that also trigger it, separated by commas. |  |
 | *Permission* | The people who trigger it: *All*, *Moderators only*, *A list of names* or *Shortcut only*. |  |
-| *Wait between uses (seconds):* | The minimum time between one reply and another. |  |
+| *General wait (seconds):* | The minimum time between one reply and another. |  |
 | *Wait per person (seconds):* | The time the same person waits to use it again. |  |
 | *Shortcut* | You activate it from any application, with `Ctrl+Alt+Shift` and a number from 1 to 9. | *None* |
 
