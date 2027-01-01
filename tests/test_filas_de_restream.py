@@ -22,7 +22,7 @@ from guyrapu.ui import (
     fila_restream, paleta, restream_pagina_destinos,
     restream_pagina_eventos, restream_pagina_perfiles, tema)
 from guyrapu.ui.skin import filas
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 
 def _segundos(anio, mes, dia, hora, minuto):
@@ -112,6 +112,17 @@ class BaseRestream(unittest.TestCase):
             esta_conectada=lambda: True)
         self.addCleanup(destruir, pagina)
         return pagina
+
+    def _hueco_lista_botones(self, pagina, lista, boton):
+        pagina.SetSize((700, 600))
+        pendientes = [pagina]
+        while pendientes:
+            actual = pendientes.pop()
+            if actual.GetSizer() is not None:
+                actual.Layout()
+            pendientes.extend(actual.GetChildren())
+        return (rect_visible(boton).y
+                - (rect_visible(lista).y + rect_visible(lista).height))
 
 
 class TestFilasDibujadas(BaseRestream):
@@ -241,6 +252,29 @@ class TestFilasDibujadas(BaseRestream):
         for pagina in paginas:
             self.assertFalse(
                 _lista(pagina).GetWindowStyleFlag() & wx.LB_HSCROLL)
+
+    def test_p4_al_llenarse_muestra_el_detalle_del_primero(self):
+        primero = _evento(titulo="Primero")
+        segundo = _evento(
+            id="0b6b1f7e-2f34-4d0a-9c11-4c3f7d2a5e10", titulo="Segundo")
+        pagina = self._eventos((primero, segundo))
+        self.assertIs(pagina.seleccionado(), primero)
+        self.assertEqual(
+            pagina.detalle.GetValue(),
+            eventos_restream.detalle(primero, {}))
+
+    def test_p5_hueco_de_doce_entre_la_lista_y_sus_botones(self):
+        casos = (
+            ("Destinos", self._destinos((_canal(),)), "btn_agregar"),
+            ("Perfiles", self._perfiles((_perfil(),)), "btn_nuevo"),
+        )
+        for nombre, pagina, atributo in casos:
+            with self.subTest(pagina=nombre):
+                lista = _lista(pagina)
+                self.assertEqual(
+                    self._hueco_lista_botones(
+                        pagina, lista, getattr(pagina, atributo)),
+                    lista.FromDIP(12))
 
     def test_lista_vacia_y_fuera_de_rango_devuelven_none(self):
         paginas = (

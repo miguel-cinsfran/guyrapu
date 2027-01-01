@@ -79,7 +79,7 @@ class PaginaDestinos(wx.Panel):
         self.lista.Bind(wx.EVT_KEY_DOWN, self._al_tecla)
         self.lista.Bind(wx.EVT_CONTEXT_MENU, self._menu_contextual)
         self.lista.Bind(wx.EVT_LISTBOX, self._al_elegir_destino)
-        vs.Add(self.lista, 1, wx.EXPAND | wx.TOP | wx.BOTTOM, 8)
+        vs.Add(self.lista, 1, wx.EXPAND | wx.TOP, 8)
 
     def _crear_botones(self, vs):
         self.btn_agregar = wx.Button(
@@ -91,8 +91,9 @@ class PaginaDestinos(wx.Panel):
         self.btn_agregar.Bind(wx.EVT_BUTTON, self._abrir_menu_agregar)
         self.btn_actualizar.Bind(
             wx.EVT_BUTTON, lambda evento: self._al_actualizar())
+        vs.AddSpacer(12)
         vs.Add(formulario.fila_de_botones(
-            (self.btn_agregar, self.btn_actualizar)), 0, wx.TOP | wx.BOTTOM, 10)
+            (self.btn_agregar, self.btn_actualizar)), 0, wx.BOTTOM, 10)
 
     def mostrar(self, destinos, elegido=None):
         self.destinos = list(destinos)

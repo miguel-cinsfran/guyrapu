@@ -30,7 +30,7 @@ from guyrapu.ui import obs_ventana
 from guyrapu.ui import operaciones_obs
 from guyrapu.ui import tema
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 from tests.dobles import HiloInmediato, avisar_de as _avisar_de
 
 try:
@@ -307,7 +307,6 @@ class TestPanelTransmision(unittest.TestCase):
         "test_el_panel_ya_no_tiene_los_controles_que_salieron",
         "test_letras_de_atajo_unicas_y_ascii",
         "test_los_botones_tienen_sus_nombres_accesibles",
-        "test_grupo_antes_de_transmitir_con_los_dos_botones_en_un_renglon",
         "test_botones_de_prueba_llaman_a_su_callback",
     })
 
@@ -550,7 +549,8 @@ class TestPanelTransmision(unittest.TestCase):
     def test_titulo_y_grupos(self):
         self.assertEqual(self.ventana.GetTitle(), "Panel de OBS")
         titulos = [caja.GetLabel() for caja in self._titulos(self.dialogo)]
-        self.assertEqual(titulos, ["Directo", "Antes de transmitir"])
+        self.assertEqual(
+            titulos, ["Directo", "Antes de transmitir", "Varias plataformas"])
 
     def test_el_panel_abre_en_general_y_general_es_la_pagina_cero(self):
         ventana = self._crear(pestana=obs_ventana.PESTANA_GENERAL)
@@ -884,30 +884,113 @@ class TestPanelTransmision(unittest.TestCase):
                          "Probar conexión…")
         self.assertEqual(self.dialogo.btn_restream.GetName(), "Restream…")
 
-    def test_grupo_antes_de_transmitir_con_los_dos_botones_en_un_renglon(self):
-        pagina = self.dialogo
+    def _estaticas(self, ventana):
+        estaticas = []
+        for hijo in ventana.GetChildren():
+            if isinstance(hijo, wx.StaticText):
+                estaticas.append(hijo)
+            estaticas.extend(self._estaticas(hijo))
+        return estaticas
+
+    def _acomodar(self, control):
+        if control.GetSizer() is not None:
+            control.Layout()
+        for hijo in control.GetChildren():
+            self._acomodar(hijo)
+
+    def _filas_de_transmision(self, pagina):
+        return (
+            ("Pregunta a dónde transmitir antes de empezar.",
+             pagina.btn_directo),
+            ("Graba unos segundos para comprobar si el perfil en uso "
+             "funciona bien en este equipo.", pagina.btn_probar_equipo),
+            ("Hace un directo privado en YouTube, que nadie ve, para medir "
+             "la conexión.", pagina.btn_probar_conexion),
+            ("Transmite a varias plataformas a la vez con una cuenta de "
+             "Restream.", pagina.btn_restream),
+        )
+
+    def test_cada_boton_va_en_una_fila_con_su_frase_a_la_izquierda(self):
+        ventana = self._crear()
+        pagina = ventana._pagina_transmision
+        self._acomodar(pagina)
         self.assertEqual(
             pagina.acciones,
             (pagina.btn_directo, pagina.btn_probar_equipo,
              pagina.btn_probar_conexion, pagina.btn_restream))
-        caja = pagina.GetSizer().GetItem(0).GetSizer()
-        hijos = caja.GetChildren()
-        self.assertEqual(hijos[1].GetSpacer().GetHeight(), 20)
-        self.assertEqual(hijos[3].GetSpacer().GetHeight(), 20)
-        self.assertIs(hijos[2].GetSizer().GetItem(0).GetWindow(),
-                      self._titulo_por_texto(pagina, "Antes de transmitir"))
-        interior = hijos[2].GetSizer().GetItem(1).GetSizer()
-        fila = interior.GetItem(0).GetSizer()
-        self.assertIs(fila.GetItem(0).GetWindow(), pagina.btn_probar_equipo)
-        self.assertEqual(fila.GetItem(1).GetSpacer().GetWidth(), 8)
-        self.assertIs(fila.GetItem(2).GetWindow(), pagina.btn_probar_conexion)
-        self.assertIs(hijos[4].GetWindow(), pagina.btn_restream)
+        etiquetas = {h.GetLabel(): h for h in self._estaticas(pagina)}
+        for frase, control in self._filas_de_transmision(pagina):
+            with self.subTest(frase=frase):
+                etiqueta = etiquetas.get(frase)
+                self.assertIsNotNone(etiqueta)
+                self.assertFalse(etiqueta.AcceptsFocusFromKeyboard())
+                rect_frase = rect_visible(etiqueta)
+                rect_boton = rect_visible(control)
+                self.assertLessEqual(
+                    rect_frase.x + rect_frase.width, rect_boton.x)
+                self.assertLessEqual(
+                    abs((rect_frase.y + rect_frase.height / 2)
+                        - (rect_boton.y + rect_boton.height / 2)), 2)
 
-    def _titulo_por_texto(self, pagina, texto):
-        for titulo in self._titulos(pagina):
-            if titulo.GetLabel() == texto:
-                return titulo
-        return None
+    def test_entre_un_grupo_y_el_titulo_siguiente_hay_aire(self):
+        pagina = self._crear()._pagina_transmision
+        self._acomodar(pagina)
+        titulos = {h.GetLabel(): h for h in self._estaticas(pagina)}
+        for boton, titulo in (
+                (pagina.btn_directo, "Antes de transmitir"),
+                (pagina.btn_probar_conexion, "Varias plataformas")):
+            with self.subTest(titulo=titulo):
+                self.assertGreaterEqual(
+                    titulos[titulo].GetRect().y
+                    - boton.GetRect().GetBottom(), pagina.FromDIP(24))
+
+    def test_frases_en_dos_renglones_sin_cortar_ni_empujar_el_boton(
+            self):
+        ventana = self._crear()
+        pagina = ventana._pagina_transmision
+        pagina.SetSize((712, 600))
+        self._acomodar(pagina)
+        etiquetas = {h.GetLabel(): h for h in self._estaticas(pagina)}
+        for frase, control in self._filas_de_transmision(pagina):
+            with self.subTest(frase=frase):
+                etiqueta = etiquetas[frase]
+                self.assertEqual(etiqueta.GetLabel(), frase)
+                self.assertNotIn("\n", etiqueta.GetLabel())
+                dc = wx.ClientDC(etiqueta)
+                try:
+                    dc.SetFont(etiqueta.GetFont())
+                    alto_linea = max(
+                        etiqueta.GetCharHeight(),
+                        dc.GetTextExtent("Ag").height)
+                finally:
+                    del dc
+                self.assertLessEqual(
+                    etiqueta.GetSize().height, 2 * alto_linea)
+                rect_boton = rect_visible(control)
+                self.assertGreaterEqual(rect_boton.x, 0)
+                self.assertLessEqual(
+                    rect_boton.x + rect_boton.width,
+                    pagina.GetClientSize().width)
+
+    def test_el_rotulo_cambiado_del_boton_directo_se_ve_entero(self):
+        self.gestor.transmitiendo = True
+        ventana = self._crear()
+        pagina = ventana._pagina_transmision
+        self._acomodar(pagina)
+        for transmitiendo, deteniendo in ((True, False), (True, True)):
+            with self.subTest(deteniendo=deteniendo):
+                pagina._directo.sincronizar(transmitiendo, deteniendo)
+                self._acomodar(pagina)
+                boton_ = pagina.btn_directo
+                rect_boton = rect_visible(boton_)
+                self.assertEqual(
+                    rect_boton.width, boton_.GetBestSize().width)
+                frase = next(
+                    h for h in self._estaticas(pagina)
+                    if h.GetLabel().startswith("Pregunta a dónde"))
+                self.assertLessEqual(
+                    rect_visible(frase).x + rect_visible(frase).width,
+                    rect_boton.x)
 
     def test_botones_de_prueba_llaman_a_su_callback(self):
         pagina = self.dialogo

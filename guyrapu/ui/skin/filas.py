@@ -23,11 +23,12 @@ class Fila(NamedTuple):
     nota: str = ""
 
 
-def poner(lista, funcion, negrita=False, compacta=False) -> None:
+def poner(lista, funcion, negrita=False, compacta=False, columna=0) -> None:
     """Guarda en la lista o tabla la función que arma la fila de cada índice."""
     setattr(lista, "_fila_skin", funcion)
     setattr(lista, "_fila_negrita", bool(negrita))
     setattr(lista, "_fila_compacta", bool(compacta))
+    setattr(lista, "_fila_columna", int(columna or 0))
 
 
 def funcion(lista):
@@ -236,8 +237,44 @@ def _detalle(w, dc, fila, y, linea, tamano, fin=None) -> None:
                  wx.ALIGN_CENTER_VERTICAL)
 
 
+def _pintar_en_columna(w, dc, gc, fila, x, fin, y, linea, tinta,
+                       indice, columna) -> None:
+    d = w.FromDIP
+    inicio = x
+    _marca(w, dc, gc, fila, x, y, linea, tinta, indice)
+    x_nombre = inicio + d(16) + d(6)
+    x_columna = d(columna)
+    dc.SetFont(_fuente(w, 1, True))
+    nombre = _acortar(dc, fila.principal, max(0, fin - x_nombre))
+    ancho_nombre = dc.GetTextExtent(nombre).x if nombre else 0
+    dc.SetTextForeground(_T.text)
+    if nombre:
+        dc.DrawLabel(nombre, wx.Rect(x_nombre, y, ancho_nombre + 2, linea),
+                     wx.ALIGN_CENTER_VERTICAL)
+    if not fila.detalle:
+        return
+    if x_nombre + ancho_nombre <= x_columna:
+        x_detalle = x_columna
+    else:
+        x_detalle = x_nombre + ancho_nombre + d(12)
+    dc.SetFont(_fuente(w, 1, False))
+    detalle = _acortar(dc, fila.detalle, max(0, fin - x_detalle))
+    if not detalle:
+        return
+    dc.SetTextForeground(_T.text)
+    dc.DrawLabel(
+        detalle,
+        wx.Rect(x_detalle, y, dc.GetTextExtent(detalle).x + 2, linea),
+        wx.ALIGN_CENTER_VERTICAL)
+
+
 def _pintar_compacta(w, dc, gc, fila, x, fin, y, linea, tinta,
                      indice) -> None:
+    columna = getattr(w, "_fila_columna", 0)
+    if columna:
+        _pintar_en_columna(w, dc, gc, fila, x, fin, y, linea, tinta,
+                           indice, columna)
+        return
     d = w.FromDIP
     x = _marca(w, dc, gc, fila, x, y, linea, tinta, indice)
     disponible = max(0, fin - x)

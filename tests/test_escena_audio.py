@@ -686,7 +686,7 @@ class TestDisenoAudio(BaseAudio):
         lista = rect_visible(pagina.lst_audio)
         self.assertEqual(
             min(control.GetPosition().y for control in controles)
-            - (lista.y + lista.height), 8)
+            - (lista.y + lista.height), 12)
         for anterior, siguiente in zip(controles, controles[1:]):
             self.assertEqual(
                 siguiente.GetPosition().x

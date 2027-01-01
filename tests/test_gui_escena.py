@@ -2361,7 +2361,7 @@ class TestVentanaObs(unittest.TestCase):
                     botones[0].GetPosition().y, botones[-1].GetPosition().y)
                 self.assertEqual(
                     botones[0].GetPosition().y
-                    - (rect_lista.y + rect_lista.height), 8)
+                    - (rect_lista.y + rect_lista.height), 12)
                 for anterior, siguiente in zip(botones, botones[1:]):
                     self.assertEqual(
                         siguiente.GetPosition().x

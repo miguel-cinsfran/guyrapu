@@ -247,7 +247,7 @@ class TestP2Superficies(BasePreferencias):
         panel.Layout()
         _mostrar(panel)
         imagen = _imagen_panel(panel)
-        margen = panel.FromDIP(16)
+        margen = panel.FromDIP(formulario.BORDE_LISTBOOK)
         y = rect_visible(dialogo.sp_fuente).y
         self.assertEqual(
             _pixel(imagen, margen + panel.FromDIP(8), y), _rgb(_T.field))
@@ -277,11 +277,14 @@ class TestP3Casillas(BasePreferencias):
         _mostrar(panel)
         casilla = dialogo.chk_total_sc
         rect = rect_visible(casilla)
-        izquierda = panel.FromDIP(16) + panel.FromDIP(16)
+        izquierda = panel.FromDIP(formulario.BORDE_LISTBOOK
+                                  + filas_ajuste_fila.MARGEN)
         self.assertEqual(rect.x, izquierda)
-        ancho_util = panel.GetClientSize().width - 2 * panel.FromDIP(16)
+        ancho_util = panel.GetClientSize().width - 2 * panel.FromDIP(
+            formulario.BORDE_LISTBOOK)
         self.assertGreaterEqual(
-            rect.width, ancho_util - 2 * panel.FromDIP(16) - panel.FromDIP(20))
+            rect.width, ancho_util - 2 * panel.FromDIP(filas_ajuste_fila.MARGEN)
+            - panel.FromDIP(20))
 
 
 class TestP4Escondidos(BasePreferencias):
@@ -601,7 +604,7 @@ class TestNuevoP3Alternativas(unittest.TestCase):
         filas_ajuste.actualizar(panel)
         panel.Layout()
         imagen = _imagen_panel(panel)
-        margen = panel.FromDIP(16)
+        margen = panel.FromDIP(formulario.MARGEN)
         y = estado.GetRect().y + estado.GetRect().height // 2
         self.assertEqual(_pixel(imagen, margen + panel.FromDIP(8), y),
                          _rgb(_T.field))
@@ -642,7 +645,7 @@ class TestP2BotonesSueltosEnElBorde(BasePreferencias):
         general.Layout()
         _mostrar(general)
         borde = rect_visible(dialogo.pagina_general.btn_abrir_datos).x
-        self.assertEqual(borde, general.FromDIP(formulario.MARGEN))
+        self.assertEqual(borde, general.FromDIP(formulario.BORDE_LISTBOOK))
         botones = (
             ("Sonidos", dialogo.pagina_sonidos._btn_oir),
             ("Inteligencia artificial",
@@ -900,7 +903,7 @@ class TestRadioBoxEnSuperficie(BasePreferencias):
                 self.assertEqual(titulo.GetPosition().x,
                                  titulo_musica.GetPosition().x)
                 self.assertEqual(titulo.GetPosition().x,
-                                 panel.FromDIP(formulario.MARGEN))
+                                 panel.FromDIP(formulario.BORDE_LISTBOOK))
                 self.assertEqual(rb.GetLabel(), etiqueta)
                 fila = next(f for f in panel._filas_ajuste.filas
                             if f.control is rb)
@@ -917,7 +920,7 @@ class TestRadioBoxEnSuperficie(BasePreferencias):
                             if isinstance(h, wx.RadioButton)]
                 self.assertTrue(opciones)
                 esperado_x = panel.FromDIP(
-                    formulario.MARGEN + filas_ajuste_fila.MARGEN)
+                    formulario.BORDE_LISTBOOK + filas_ajuste_fila.MARGEN)
                 for opcion in opciones:
                     self.assertEqual(
                         rb.GetPosition().x + opcion.GetPosition().x,

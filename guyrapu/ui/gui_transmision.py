@@ -13,11 +13,15 @@ from guyrapu.obs import (chat_en_video, consultas_transmision,
                           transmision_directa)
 from guyrapu.obs.estado_panel import resumir
 from guyrapu.restream import ganchos, transmitir
-from guyrapu.ui import formulario, gui_microfono, menu_transmision, tema
+from guyrapu.ui import (
+    filas_ajuste, formulario, gui_microfono, menu_transmision, tema)
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.directo_panel import DirectoPanel
 from guyrapu.ui.preferencias_comun import boton
 from guyrapu.voice import sound_player
+
+
+ANCHO_FRASE = 460
 
 
 class PaginaTransmision(wx.Panel):
@@ -50,44 +54,61 @@ class PaginaTransmision(wx.Panel):
         self._destino_guardado = config.get("transmision_destino", "") or ""
 
     def _crear_controles(self):
+        filas_ajuste.declarar(self, margen=0, ancho_rotulo=ANCHO_FRASE)
         exterior = wx.BoxSizer(wx.VERTICAL)
         caja = wx.BoxSizer(wx.VERTICAL)
         self._crear_grupo_directo(caja)
-        caja.AddSpacer(20)
         self._crear_grupo_antes_de_transmitir(caja)
-        caja.AddSpacer(20)
-        self.btn_restream = boton(
-            self, pgettext("pestaña Transmisión", "Re&stream…"),
-            _("Restream…"))
-        caja.Add(self.btn_restream, 0)
+        self._crear_grupo_restream(caja)
         exterior.Add(caja, 1, wx.EXPAND | wx.TOP | wx.BOTTOM, 12)
         self.SetSizer(exterior)
         self.acciones = (self.btn_directo, self.btn_probar_equipo,
                          self.btn_probar_conexion, self.btn_restream)
 
+    def _agregar_fila(self, caja, texto, control):
+        frase = wx.StaticText(self, label=texto)
+        formulario.agregar_fila(caja, frase, control)
+
     def _crear_grupo_directo(self, contenido):
-        grupo = wx.BoxSizer(wx.VERTICAL)
-        interior = formulario.agregar_seccion(grupo, self, _("Directo"))
+        interior = formulario.agregar_seccion(
+            contenido, self, _("Directo"))
         etiqueta, nombre = transmision_directa.etiqueta(False)
         self.btn_directo = boton(self, etiqueta, nombre)
+        self._agregar_fila(
+            interior,
+            _("Pregunta a dónde transmitir antes de empezar."),
+            self.btn_directo)
         tema.boton_principal(self.btn_directo)
-        interior.Add(self.btn_directo, 0)
-        contenido.Add(grupo, 0, wx.EXPAND)
 
     def _crear_grupo_antes_de_transmitir(self, contenido):
-        grupo = wx.BoxSizer(wx.VERTICAL)
         interior = formulario.agregar_seccion(
-            grupo, self, _("Antes de transmitir"))
+            contenido, self, _("Antes de transmitir"))
         self.btn_probar_equipo = boton(
             self, _("Probar e&quipo…"), _("Probar equipo…"))
         self.btn_probar_conexion = boton(
             self, _("Probar co&nexión…"), _("Probar conexión…"))
-        fila = wx.BoxSizer(wx.HORIZONTAL)
-        fila.Add(self.btn_probar_equipo, 0)
-        fila.AddSpacer(8)
-        fila.Add(self.btn_probar_conexion, 0)
-        interior.Add(fila, 0)
-        contenido.Add(grupo, 0, wx.EXPAND)
+        self._agregar_fila(
+            interior,
+            _("Graba unos segundos para comprobar si el perfil en uso "
+              "funciona bien en este equipo."),
+            self.btn_probar_equipo)
+        self._agregar_fila(
+            interior,
+            _("Hace un directo privado en YouTube, que nadie ve, para "
+              "medir la conexión."),
+            self.btn_probar_conexion)
+
+    def _crear_grupo_restream(self, contenido):
+        interior = formulario.agregar_seccion(
+            contenido, self, _("Varias plataformas"))
+        self.btn_restream = boton(
+            self, pgettext("pestaña Transmisión", "Re&stream…"),
+            _("Restream…"))
+        self._agregar_fila(
+            interior,
+            _("Transmite a varias plataformas a la vez con una cuenta de "
+              "Restream."),
+            self.btn_restream)
 
     def _enlazar_eventos(self):
         self.btn_probar_equipo.Bind(wx.EVT_BUTTON, self._probar_equipo)

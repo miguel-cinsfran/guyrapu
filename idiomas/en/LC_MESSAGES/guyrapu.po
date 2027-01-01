@@ -23746,3 +23746,25 @@ msgstr "Playback queue:"
 msgid "Estilo"
 msgstr "Style"
 
+#: guyrapu/ui/gui_transmision.py
+msgid "Pregunta a dónde transmitir antes de empezar."
+msgstr "Asks where to broadcast before starting."
+
+#: guyrapu/ui/gui_transmision.py
+msgid "Transmite a varias plataformas a la vez con una cuenta de Restream."
+msgstr "Broadcasts to several platforms at once with a Restream account."
+
+#: guyrapu/ui/gui_transmision.py
+msgid ""
+"Graba unos segundos para comprobar si el perfil en uso funciona bien en "
+"este equipo."
+msgstr ""
+"Records a few seconds to check whether the profile in use works well on "
+"this computer."
+
+#: guyrapu/ui/gui_transmision.py
+msgid "Hace un directo privado en YouTube, que nadie ve, para medir la conexión."
+msgstr ""
+"Runs a private live stream on YouTube, which nobody sees, to measure the "
+"connection."
+

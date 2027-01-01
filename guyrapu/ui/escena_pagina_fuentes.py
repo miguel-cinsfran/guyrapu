@@ -90,7 +90,7 @@ class PaginaFuentes(wx.Panel):
             if indice:
                 fila.AddSpacer(8)
             fila.Add(control, 0)
-        caja.AddSpacer(8)
+        caja.AddSpacer(12)
         caja.Add(fila, 0, wx.EXPAND)
 
     def _enlazar_eventos(self):

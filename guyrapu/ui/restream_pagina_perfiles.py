@@ -50,10 +50,11 @@ class PaginaPerfiles(wx.Panel):
         filas.poner(self.lista_perfiles, self._fila_dibujada, negrita=True)
         etiquetas = self._etiquetas()
         self._lista_acciones = self._crear_lista_acciones(etiquetas)
-        vs.Add(self.lista_perfiles, 1, wx.EXPAND | wx.TOP | wx.BOTTOM, 8)
+        vs.Add(self.lista_perfiles, 1, wx.EXPAND | wx.TOP, 8)
         self._crear_botones(etiquetas)
+        vs.AddSpacer(12)
         vs.Add(formulario.fila_de_botones(self._botones), 0,
-               wx.TOP | wx.BOTTOM, 10)
+               wx.BOTTOM, 10)
         self.SetSizer(vs)
 
     def _etiquetas(self):

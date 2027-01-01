@@ -1411,6 +1411,56 @@ class PruebaPaginaEventos(unittest.TestCase):
         self.assertFalse(hasattr(pagina, "btn_copiar"))
         self.assertFalse(hasattr(pagina, "btn_estadisticas"))
 
+    def test_p4_el_detalle_sigue_al_evento_al_mostrar_cambiar_y_actualizar(
+            self):
+        proximo = self._evento(titulo="Próximo")
+        directo = self._evento(
+            id="0b6b1f7e-2f34-4d0a-9c11-4c3f7d2a5e10",
+            estado="live", titulo="En directo", programado=None,
+            empezado=1000.0)
+        nuevo = self._evento(
+            id="9a1d7c56-1a2b-4c3d-8e9f-0a1b2c3d4e5f",
+            titulo="Nuevo", programado=2000.0)
+        actualizar = [False]
+
+        def leer(tipo):
+            if (tipo == eventos_restream.TIPO_PROXIMOS and actualizar[0]):
+                return [nuevo]
+            return {
+                eventos_restream.TIPO_PROXIMOS: [proximo],
+                eventos_restream.TIPO_EN_DIRECTO: [directo],
+            }.get(tipo, [])
+
+        pagina = self._pagina(leer_eventos=leer)
+        with mock.patch.object(
+                restream_pagina_eventos, "anunciar") as anunciar, \
+                mock.patch.object(pagina.detalle, "SetFocus") as foco:
+            pagina.al_mostrarse()
+            self.assertTrue(_esperar(lambda: pagina._eventos == [proximo]))
+            self.assertEqual(
+                pagina.detalle.GetValue(),
+                eventos_restream.detalle(proximo, {}))
+            pagina.cho_mostrar.SetSelection(1)
+            pagina._al_cambiar_mostrar(None)
+            self.assertTrue(_esperar(lambda: pagina._eventos == [directo]))
+            self.assertEqual(
+                pagina.detalle.GetValue(),
+                eventos_restream.detalle(directo, {}))
+            pagina.cho_mostrar.SetSelection(0)
+            pagina._al_cambiar_mostrar(None)
+            self.assertTrue(_esperar(lambda: pagina._eventos == [proximo]))
+            self.assertEqual(
+                pagina.detalle.GetValue(),
+                eventos_restream.detalle(proximo, {}))
+            actualizar[0] = True
+            pagina.actualizar()
+            self.assertTrue(_esperar(lambda: pagina._eventos == [nuevo]))
+            self.assertEqual(
+                pagina.detalle.GetValue(),
+                eventos_restream.detalle(nuevo, {}))
+        anunciar.assert_not_called()
+        foco.assert_not_called()
+
     def test_p2_mostrar_en_eventos_usa_el_renglon_comun_y_su_orden(self):
         pagina = self._pagina()
         marco = pagina.GetParent()

@@ -61,7 +61,7 @@ class PaginaPerfiles(wx.Panel):
             self, self._acciones, self._lista_acciones,
             ("usar", "editar", "nuevo"))
         self._crear_botones(fila)
-        caja.AddSpacer(8)
+        caja.AddSpacer(12)
         caja.Add(fila, 0, wx.EXPAND)
         exterior.Add(caja, 1, wx.EXPAND | wx.TOP | wx.BOTTOM, 12)
         self.SetSizer(exterior)

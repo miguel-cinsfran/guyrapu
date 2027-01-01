@@ -111,7 +111,7 @@ class _Base(unittest.TestCase):
 
     def _dialogo_lista(self, textos, funcion=None, estilo=wx.LB_SINGLE,
                        tamano=(420, 260), puntos=12, negrita=False,
-                       compacta=False):
+                       compacta=False, columna=None):
         dialogo = wx.Dialog(None, title="Lista", size=tamano,
                             name="DialogoListaFilas")
         self.addCleanup(destruir, dialogo)
@@ -121,7 +121,12 @@ class _Base(unittest.TestCase):
                            name="Lista")
         tema.poner_fuente_de_lista(lista, puntos)
         if funcion is not None:
-            filas.poner(lista, funcion, negrita=negrita, compacta=compacta)
+            if columna is not None:
+                filas.poner(lista, funcion, negrita=negrita,
+                            compacta=compacta, columna=columna)
+            else:
+                filas.poner(lista, funcion, negrita=negrita,
+                            compacta=compacta)
         vs.Add(lista, 1, wx.EXPAND | wx.ALL, 8)
         panel.SetSizer(vs)
         marco = wx.BoxSizer(wx.VERTICAL)
@@ -999,6 +1004,91 @@ class TestFilasCompactas(_Base):
                     self.assertNotEqual(resultado_principal, principal)
                 else:
                     self.assertEqual(resultado_principal, principal)
+
+    def test_columna_alinea_nombre_y_valor_con_y_sin_icono(self):
+        dibujadas = (
+            Fila("Uno", "Valor", "", "warning"),
+            Fila("Uno", "Valor"),
+        )
+        dialogo, _panel, lista = self._dialogo_lista(
+            ["uno", "dos"], lambda indice: dibujadas[indice],
+            tamano=(420, 220), compacta=True, columna=220)
+        self._vestir(dialogo)
+        lista.SetSelection(wx.NOT_FOUND)
+        imagen = _capturar(lista)
+        alto = _alto_item(lista)
+        d = lista.FromDIP
+        cajas = []
+        for indice in range(2):
+            y0 = indice * alto
+            y1 = y0 + alto
+            nombre = _caja_color(imagen, _T.text, 40, (0, y0, d(200), y1))
+            valor = _caja_color(
+                imagen, _T.text, 40, (d(200), y0, imagen.GetWidth(), y1))
+            self.assertIsNotNone(nombre)
+            self.assertIsNotNone(valor)
+            cajas.append((nombre, valor))
+        for indice in (0, 1):
+            y0 = indice * alto
+            for caja, referencia in zip(cajas[indice], cajas[0]):
+                self.assertEqual(caja[0], referencia[0])
+                self.assertEqual(caja[1] - y0, referencia[1])
+        self.assertLessEqual(abs(cajas[0][0][0] - d(36)), d(6))
+        self.assertLessEqual(abs(cajas[0][1][0] - d(220)), d(6))
+
+    def test_columna_nombre_largo_corre_el_valor_doce_y_corta_el_detalle(
+            self):
+        nombre = "Nombre larguísimo que no entra antes de la columna"
+        detalle = "Valor que tampoco entra entero en lo que queda"
+        dialogo, _panel, lista = self._dialogo_lista(
+            ["texto"], lambda indice: Fila(nombre, detalle),
+            tamano=(520, 220), compacta=True, columna=220)
+        self._vestir(dialogo)
+        original = filas._acortar
+        llamadas = []
+
+        def acortar(dc, texto, espacio):
+            resultado = original(dc, texto, espacio)
+            llamadas.append((texto, espacio, resultado))
+            return resultado
+
+        with mock.patch.object(filas, "_acortar", acortar):
+            _capturar(lista)
+        self.assertEqual([llamada[0] for llamada in llamadas],
+                         [nombre, detalle])
+        d = lista.FromDIP
+        dc = wx.ClientDC(lista)
+        try:
+            dc.SetFont(filas._fuente(lista, 1, True))
+            ancho_nombre = dc.GetTextExtent(nombre).x
+        finally:
+            del dc
+        nacimiento = d(14) + d(16) + d(6)
+        x_detalle = nacimiento + ancho_nombre + d(12)
+        fin = lista.GetClientSize().width - d(12)
+        self.assertEqual(llamadas[1][1], fin - x_detalle)
+        self.assertNotEqual(llamadas[1][2], detalle)
+        self.assertTrue(llamadas[1][2].endswith(("...", "…")))
+
+    def test_sin_columna_el_dibujo_es_el_mismo_byte_a_byte(self):
+        dibujada = Fila("Uno", "detalle", "12:00", "", "acento", "nota")
+        dialogo, _panel, lista = self._dialogo_lista(
+            ["texto"], lambda indice: dibujada, tamano=(520, 220),
+            compacta=True)
+        self._vestir(dialogo)
+        lista.SetSelection(wx.NOT_FOUND)
+        with mock.patch.object(
+                filas, "_pintar_en_columna",
+                side_effect=AssertionError("no debe usar columna")) as en_columna:
+            imagen = _capturar(lista)
+        en_columna.assert_not_called()
+        dialogo2, _panel2, lista2 = self._dialogo_lista(
+            ["texto"], lambda indice: dibujada, tamano=(520, 220),
+            compacta=True, columna=0)
+        self._vestir(dialogo2)
+        lista2.SetSelection(wx.NOT_FOUND)
+        imagen2 = _capturar(lista2)
+        self.assertEqual(bytes(imagen.GetData()), bytes(imagen2.GetData()))
 
     def test_sin_compacta_la_lista_conserva_su_alto(self):
         dialogo, _panel, lista = self._dialogo_lista(

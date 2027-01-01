@@ -264,7 +264,7 @@ class PaginaEventos(wx.Panel):
             [eventos_restream.fila(evento, tipo)
              for evento in self._eventos],
             vacio=_(VACIO))
-        self._mostrar_detalle(None)
+        self._mostrar_detalle(self.seleccionado())
 
     def _fallo_lectura(self, error):
         if isinstance(error, ErrorApi):

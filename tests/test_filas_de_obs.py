@@ -15,10 +15,10 @@ from guyrapu.obs import filtros_microfono, nombres_escena, usos_perfil
 from guyrapu.obs.obs_escena import FilaFuente
 from guyrapu.ui import (
     escena_pagina_audio, escena_pagina_escena, fila_audio, gui_microfono,
-    obs_pagina_perfiles, paleta, tema)
+    obs_pagina_general, obs_pagina_perfiles, paleta, tema)
 from guyrapu.ui.skin import filas
 from guyrapu.ui.skin.filas import Fila
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 
 ESCENAS = (("Principal", 3), ("Juego", 1), ("Charla", 0),
@@ -172,6 +172,23 @@ class BasePaginas(unittest.TestCase):
         self.addCleanup(destruir, pagina)
         pagina.fijar(list(perfiles), actual)
         return pagina
+
+    def _pagina_general(self):
+        pagina = obs_pagina_general.PaginaGeneral(
+            self.marco, lambda: None, lambda: None, lambda: None)
+        self.addCleanup(destruir, pagina)
+        return pagina
+
+    def _hueco_lista_botones(self, pagina, lista, boton):
+        pagina.SetSize((700, 600))
+        pendientes = [pagina]
+        while pendientes:
+            actual = pendientes.pop()
+            if actual.GetSizer() is not None:
+                actual.Layout()
+            pendientes.extend(actual.GetChildren())
+        return (rect_visible(boton).y
+                - (rect_visible(lista).y + rect_visible(lista).height))
 
 
 class TestFilasDeObs(BasePaginas):
@@ -334,6 +351,25 @@ class TestFilasDeObs(BasePaginas):
             [nombres_escena.texto_de_fila(
                 nombre, cantidad, nombre == "Principal")
              for nombre, cantidad in ESCENAS])
+
+    def test_p5_hueco_de_doce_entre_la_lista_y_sus_botones(self):
+        escena = self._pagina_escena()
+        fuentes = escena.pagina_fuentes
+        audio = self._pagina_audio()
+        perfiles = self._pagina_perfiles()
+        general = self._pagina_general()
+        casos = (
+            ("General", general, general.lista, general.btn_actualizar),
+            ("Escena", escena, escena.lst_escenas, escena.btn_cambiar),
+            ("Fuentes", escena, fuentes.lst_fuentes, fuentes.btn_diseno),
+            ("Audio", audio, audio.lst_audio, audio.btn_microfono),
+            ("Perfiles", perfiles, perfiles.lista, perfiles.btn_usar),
+        )
+        for nombre, pagina, lista, boton in casos:
+            with self.subTest(pagina=nombre):
+                self.assertEqual(
+                    self._hueco_lista_botones(pagina, lista, boton),
+                    lista.FromDIP(12))
 
     def test_lista_vacia_y_fuera_de_rango_devuelven_none(self):
         pagina_escena = self._pagina_escena()

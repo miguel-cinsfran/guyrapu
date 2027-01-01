@@ -78,7 +78,7 @@ class PaginaEscena(wx.Panel):
         fila.Add(self.btn_cambiar, 0)
         fila.AddSpacer(8)
         fila.Add(self.btn_agregar, 0)
-        caja.AddSpacer(8)
+        caja.AddSpacer(12)
         caja.Add(fila, 0, wx.EXPAND)
 
     def _enlazar_eventos(self):
