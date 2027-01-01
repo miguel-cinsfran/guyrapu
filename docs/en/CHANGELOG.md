@@ -1,7 +1,110 @@
-<!-- original: es/CHANGELOG.md cfb00cf9df9ac1726103d80109a882fff2834a02 -->
+<!-- original: es/CHANGELOG.md 944aa0473041cad79abbf72405f36be1264bc4c4 -->
 # What's new in Guyrapu
 
 This is a translation of the Spanish original, made with artificial intelligence. If you find an error, report it at https://github.com/miguel-cinsfran/guyrapu/issues. See the [original in Spanish](../es/CHANGELOG.md).
+
+## 3.0.0 beta 12, unreleased
+
+Guyrapu has a new look in all its windows and a wizard that gets everything ready the first time. It can also write in the TikTok chat and install OBS.
+
+### New
+
+#### First steps
+
+- The *Initial setup wizard* opens the first time and sets up the voice, reading, accounts and OBS. Each step can be skipped, and it is also in *Help*.
+- The *Recommended* path lets Guyrapu choose almost everything, and *Step by step* asks about each thing.
+- The wizard installs the natural voice recommended for the computer with one button, reads a sample message and tests the microphone.
+- *Install OBS…*, in the *OBS* menu, downloads OBS, installs it and leaves it configured to broadcast.
+- The final summary says what is missing, with a button that takes you to fix it, and the keys to get started.
+
+#### Appearance
+
+- All windows have a new look, with a font designed for low vision. Light or dark mode follows Windows.
+- A column in the main window brings together the buttons of the other windows and the voice buttons. It is a single `Tab` stop and is navigated with the arrow keys.
+- The notices that only the screen reader said also appear for a few seconds in the window. They are turned off in *Preferences*, *General* category.
+- The live stream video is shown or hidden with a button. In a new installation it is shown if no screen reader is open.
+- The windows remember their size and position.
+
+#### Guy
+
+- Guy, a bellbird, lives in the column and is also the Guyrapu icon. It shows how the live stream is going and reacts to gifts, followers and goals.
+- It never makes a sound on its own while broadcasting or recording. The *Guy* category in *Preferences* decides whether it is shown, how it moves and how it sounds.
+
+#### Search and move around
+
+- *Search Guyrapu*, with `Ctrl+Shift+B`, finds any command or option with a few letters and says its shortcut.
+- *Search for an option…*, with `Ctrl+F`, does the same inside *Preferences*.
+- *Recent notifications*, with `Ctrl+Shift+N`, keeps the latest notices so they can be read or copied again.
+- `F6` also reaches the column and, in *Music*, moves between collections, songs, the queue and the buttons.
+- *Music* and the *OBS panel* can stay open while the main window is used. You switch from one window to another with `Alt+Tab`.
+
+#### Chat
+
+- The *Message* box also writes in TikTok live streams. You sign in only once, in the *TikTok* category of *Preferences*.
+- With YouTube and TikTok connected, *Send to* chooses one network or all of them.
+- *Reply to*, in the menu of each message, writes the mention and chooses that person's network.
+- The voice reads payments with the currency name, such as "20000 guaraníes".
+
+#### Chat on video
+
+- The audience can see the chat in three layouts: *Cards*, *Subtitles* and *Bubbles*. Each one comes with a description of how it looks, and the change reaches OBS at once.
+- Custom layouts are chosen in the same list in *Preferences*, *OBS* category.
+- In a new installation, the notice style matches the chat layout.
+
+#### OBS
+
+- The *OBS panel* starts by saying whether it is broadcasting, where to and since when, with the scene, the microphone and the recording.
+- A meter shows the microphone sound, and a written notice appears if five seconds pass in silence.
+- The *Status* list puts what needs attention first, such as little space to record.
+- If OBS has no microphone, *Choose a device…* offers to add the Windows one.
+
+#### Music
+
+- The *Music* window shows what song is playing and how far along it is, with buttons to pause, change song, repeat, shuffle and adjust the volume.
+
+#### Voices
+
+- Windows natural voices (Dalia, Jorge, Elvira and Álvaro) are installed from *Manage voices*, on Windows 10 and 11.
+- *Use this voice* makes the chosen voice the main voice, also when installation finishes.
+
+#### AI applications
+
+An AI application on the computer can do more things, and connects with a button in Claude Code, Codex, opencode, Claude Desktop and Cursor:
+
+- Know what is happening in the session and control the music.
+- Create, change and delete commands, alerts, scheduled messages, polls and goals.
+- Start and close a poll, and read the votes.
+- Look at, create and test layouts of the chat on the video, and describe how they look.
+- Turn off sounds and choose what `F2` says.
+
+### Changes
+
+- The menu bar is hidden and appears with `Alt`. The *Always show the menu bar* option, in *Preferences*, *Interface* category, keeps it fixed.
+- The *View* menu is called *Navigate* and only takes you from one part of the window to another. Shortcuts do not change.
+- The announcements moved to the *Voice* menu, *Describe OBS scene* to the *OBS* menu and *Recent notifications* to *Tools*. Artificial intelligence has its own menu.
+- *Test computer…* and *Test connection…* are on the *Broadcast* tab of the *OBS panel*.
+- In the *Download manager*, *Add to the queue* is called *Download*, with format and quality next to it.
+- Each *Interaction* page shows five buttons at most. The other commands are in *More actions* and in the Applications key menu.
+- The menus of lists show only what works for the selected item, with *Delete* always at the end.
+- In *Music*, `Alt+S` goes to *Collections*.
+- The *Preferences* categories are grouped by topic, and the window does not change size when switching from one to another.
+- Guyrapu only installs updates signed by its author and never goes back to a previous version.
+- The application and its windows open faster, and it uses less processor time when idle.
+
+### Fixes
+
+- If a message cannot be sent, the text goes back to the box. If TikTok accepts it but does not show it, Guyrapu warns.
+- The chat of a TikTok live stream with an age restriction, or just started, is read from the first moment.
+- With a live stream connected, the link is reached with `Tab` to read or copy it.
+- Messages that only have emojis show in the chat list.
+- If Windows blocks the camera or microphone, Guyrapu says so and explains where to allow it.
+- An invalid name is reported without closing the box or losing what was typed.
+- A request to OBS does not interrupt another one that has not finished yet.
+- When a media item is renamed, the commands, alerts and goals that use it keep it. When it is deleted, Guyrapu says how many use it.
+- Songs in a YouTube playlist go from one to another without silence in between.
+- Guyrapu warns before downloading a Phonon voice that the processor does not support.
+- When a box opens, the screen reader starts with the first field, without reading all the labels first.
+- In *Restream*, `Shift+F10` opens the menu of a destination or an event only once.
 
 ## 3.0.0 beta 11, December 2026
 

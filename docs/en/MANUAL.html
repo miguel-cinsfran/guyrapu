@@ -216,7 +216,7 @@
   </style>
 </head>
 <body>
-<!-- original: es/MANUAL.md 6ed14f8bc7dd443eeac481f0b46646bf8542251a -->
+<!-- original: es/MANUAL.md 8ab34a1ec997efc03f9bc9e04b5bdfa328729528 -->
 
 <h1 id="guyrapu-user-manual">Guyrapu, user manual</h1>
 <p>This is a translation of the Spanish original, made with artificial
@@ -240,9 +240,87 @@ controls OBS Studio and Restream from the keyboard.</p>
 <p>You need Windows 10 or 11, an internet connection and at least one
 Windows voice, which is added in <em>Settings, Time &amp; language,
 Speech</em>. ElevenLabs is optional and requires your own account.</p>
+<p>OBS Studio is needed to broadcast. If it is not on the computer,
+Guyrapu installs it: <a href="#instalar-obs">Install OBS</a>.</p>
+<h2 id="initial-setup-wizard">Initial setup wizard</h2>
+<p>The <em>Initial setup wizard</em> prepares the basics to read the
+chat or broadcast. It opens only the first time, and later from
+<em>Initial setup wizard…</em>, in the <em>Help</em> menu.</p>
+<p>The first step offers two paths. In <em>Recommended: Guyrapu chooses
+for you</em>, the wizard asks the minimum. In <em>Step by step</em>, it
+asks each thing. Any step can be skipped with <em>Skip</em>, and if you
+close the wizard, when you return it continues where it left off.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What it decides</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Usage</em></td>
+<td>Whether you only read the chat or also broadcast, and which path to
+follow.</td>
+</tr>
+<tr>
+<td><em>Accounts</em></td>
+<td>Whether you sign in to YouTube and TikTok, which lets you write in
+the chat and, on YouTube, moderate.</td>
+</tr>
+<tr>
+<td><em>Voice</em></td>
+<td>The voice that reads the chat, its speed and the recommended natural
+voice, which is installed with a button.</td>
+</tr>
+<tr>
+<td><em>Reading</em></td>
+<td>Whether the name is read and whether emojis and links are skipped,
+with a sample message to listen to.</td>
+</tr>
+<tr>
+<td><em>AI descriptions</em></td>
+<td>The provider, the model and the key. <em>Get key</em> opens the page
+where it is obtained and <em>Check key</em> tests it.</td>
+</tr>
+<tr>
+<td><em>Sounds and appearance</em></td>
+<td>The sound theme, the start sound, Guy, whether he plays on his own
+and the chat font size.</td>
+</tr>
+<tr>
+<td><em>Chat on video</em></td>
+<td>The chat appearance for the audience and its description.</td>
+</tr>
+<tr>
+<td><em>OBS and profiles</em></td>
+<td>What you use OBS for: broadcasting horizontally, vertically or
+recording. The profiles can be tested on the computer.</td>
+</tr>
+<tr>
+<td><em>Camera and microphone</em></td>
+<td>Whether you use camera and microphone, which are added to OBS.
+<em>Test microphone</em> says whether it receives sound.</td>
+</tr>
+<tr>
+<td><em>AI application</em></td>
+<td>Whether you allow an AI application on the computer to use
+Guyrapu.</td>
+</tr>
+<tr>
+<td><em>Summary</em></td>
+<td>What was chosen, what is missing and the keys to start.</td>
+</tr>
+</tbody>
+</table>
+<p>When it finishes, Guyrapu installs OBS if it is missing and prepares
+the chosen profiles, the microphone and the camera, without asking
+again. If something is left pending, such as the voice or an account,
+the <em>Summary</em> has a <em>Go to …</em> button that takes you to
+resolve it.</p>
 <h2 id="the-main-window">The main window</h2>
 <p>The main window brings together the connection, the content and the
-player of the live stream.</p>
+player.</p>
 <ol type="1">
 <li>Type the link of a live stream or a video in <em>Link or
 ID</em>.</li>
@@ -269,22 +347,118 @@ opened.</p>
 </tr>
 </tbody>
 </table>
-<p>The window has three regions: <em>Connection</em>, <em>Content</em>
-and <em>Player</em>. In <em>Content</em> are the <em>Live chat</em>,
-<em>Comments</em> and <em>Information</em> tabs. Every change of region
-or tab is announced.</p>
-<p>With a chat connected, the <em>Link or ID</em> field can be read and
-stays in the Tab order; to change it you have to disconnect.</p>
+<p>With a live stream connected, the window starts with its title, with
+<em>Disconnect</em> next to it. <em>Link or ID</em> stays in the Tab
+order to read or copy it, and to change it you have to disconnect.</p>
+<p>The window has four regions: <em>Connection</em>, <em>Content</em>,
+<em>Player</em> and <em>Sections</em>, which is the column on the left.
+<code>F6</code> and <code>Shift+F6</code> move from one to another and
+announce their name. Without a connection only <em>Connection</em> and
+<em>Sections</em> are there. In <em>Content</em> are the <em>Live
+chat</em>, <em>Comments</em> and <em>Information</em> tabs.</p>
+<p><em>Music</em> and the <em>OBS panel</em> can stay open while you use
+the main window: <code>Alt+Tab</code> switches from one to the other.
+All windows remember their size and place.</p>
+<p>The light or dark appearance is the one Windows has. If you change
+it, Guyrapu takes it when it opens again.</p>
+<h3 id="the-column">The column</h3>
+<p>The column on the left shows Guy, the live stream status and the
+voice in use. Below it has the <em>Search</em>, <em>Music</em>,
+<em>OBS</em>, <em>Interaction</em>, <em>Downloads</em>, <em>Artificial
+intelligence</em>, <em>Preferences</em> and <em>Menu</em> buttons;
+<em>Menu</em> opens all the menus of the application.</p>
+<p>Another row of buttons controls the voice: mute reading, pause it,
+and lower or raise the volume. They do the same as <code>F4</code>,
+<code>F5</code>, <code>F11</code> and <code>F12</code>.</p>
+<p>The whole column is a single Tab stop. Inside it, the arrows move
+from one button to another and <code>Enter</code> activates it.</p>
+<h3 id="the-menu-bar">The menu bar</h3>
+<p>The menu bar is hidden. It appears when you press <code>Alt</code> or
+<code>F10</code>, and hides again when you leave it. To keep it visible,
+use this option in <em>Preferences</em>, <em>Interface</em>
+category:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Always show the menu bar</em></td>
+<td>Keeps the bar visible. The <em>Menu</em> button disappears from the
+column.</td>
+<td>Cleared</td>
+</tr>
+</tbody>
+</table>
+<h3 id="guy">Guy</h3>
+<p>Guy is Guyrapu's bellbird and lives in the column. With his posture
+he shows whether the live stream is disconnected, reading the chat,
+paused or on air. He also reacts to gifts, followers and completed
+goals.</p>
+<p>He sings and moves on his own when it does not bother, and never
+plays on his own while you broadcast or record. His options are in
+<em>Preferences</em>, <em>Guy</em> category:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Show Guy</em></td>
+<td>Shows Guy in the column.</td>
+<td>Selected</td>
+</tr>
+<tr>
+<td><em>Movements:</em></td>
+<td><em>On his own and when activated</em>, <em>Only when activated</em>
+or <em>None</em>.</td>
+<td><em>On his own and when activated</em></td>
+</tr>
+<tr>
+<td><em>Sounds:</em></td>
+<td><em>On his own and when activated</em>, <em>Only when activated</em>
+or <em>None</em>.</td>
+<td><em>On his own and when activated</em></td>
+</tr>
+<tr>
+<td><em>Announce what he does on his own</em></td>
+<td>The screen reader says what he does.</td>
+<td>Cleared</td>
+</tr>
+<tr>
+<td><em>Ambient sound of the hills</em></td>
+<td>Plays a background of hills with birds.</td>
+<td>Cleared</td>
+</tr>
+<tr>
+<td><em>Ambient volume:</em></td>
+<td>Volume of that background, from 0 to 100.</td>
+<td>50</td>
+</tr>
+</tbody>
+</table>
 <h3 id="search-in-guyrapu">Search in Guyrapu</h3>
-<p><em>Search in Guyrapu…</em> in the <em>Tools</em> menu, the
-<em>Search</em> button in the column or <code>Ctrl+Shift+B</code> opens
-the panel to search commands and options. Type a few letters and choose
-with the arrows; <code>Page Up</code> and <code>Page Down</code> jump by
-seven. <code>Enter</code> runs the selected item or opens the option in
-<em>Preferences</em>. <code>Esc</code> closes. With the field empty it
-shows recently used items or the ones to get started;
-<code>Delete</code> removes the selected one from recently used. An
-unavailable command says so and does not close the panel.</p>
+<p><em>Search Guyrapu…</em> finds any command or option by its name. It
+is in the <em>Tools</em> menu, in the <em>Search</em> button of the
+column and in <code>Ctrl+Shift+B</code>.</p>
+<ol type="1">
+<li>Type a few letters of the command or option.</li>
+<li>Choose a result with the arrows, or with <code>Page Up</code> and
+<code>Page Down</code>.</li>
+<li>Press <code>Enter</code>: it runs the command or opens the option in
+<em>Preferences</em>.</li>
+</ol>
+<p>With the field empty, the list shows recently used items, and
+<code>Delete</code> removes the chosen item from it. If a command is not
+available, the panel says so and stays open.</p>
 <h2 id="recent-notifications">Recent notifications</h2>
 <p><em>Recent notifications</em> shows the latest Guyrapu notifications
 since the app was opened, with their time, newest first. Open it from
@@ -307,20 +481,49 @@ first item that starts with those letters. In multiple-selection lists,
 <code>Shift</code> with the arrows extends the selection,
 <code>Ctrl+Space</code> adds or removes the current row and
 <code>Ctrl+A</code> selects all.</p>
-<p>The context menu opens with <code>Shift+F10</code> or the
-Applications key. The menu shows the key of each action, and an action
-that cannot be used stays in the menu and says why. An empty list says
-what appears in it and how to add the first item.</p>
+<p>The context menu opens with <code>Shift+F10</code>, with the
+Applications key or with the right mouse button on an item. It shows
+only what is useful for the chosen item, with the key of each action,
+and leaves delete at the end. If several are chosen, the actions for one
+only say <em>Choose one</em>.</p>
+<p>Some windows have the <em>More actions</em> button, which opens the
+same actions as the context menu that do not have their own button. An
+empty list says what appears in it and how to add the first item.</p>
 <h3 id="dialogs">Dialogs</h3>
 <p><code>Esc</code> closes the dialog or the open window. When a window
 opens, the focus is on the first useful control, and <code>F1</code>
 opens the manual at the section for the open window.</p>
+<h3 id="access-keys">Access keys</h3>
+<p>Many buttons and fields have an access key: <code>Alt</code> with
+that letter takes you to them. The letters are underlined when you press
+<code>Alt</code>.</p>
 <h3 id="loading-and-waiting">Loading and waiting</h3>
 <p>Controls that are loading or waiting stay in the Tab order and say
 their status, and while they last a wait sound plays. When they finish,
 a done or error sound plays. OBS actions without a connection stay in
 the Tab order, say «no connection with OBS» and warn when you press
 them.</p>
+<h3 id="notices">Notices</h3>
+<p>What the screen reader says when an action finishes is also shown for
+a few seconds in the window, without moving the focus. With the mouse
+over it, the notice stays, and a click closes it. It is decided in
+<em>Preferences</em>, <em>General</em> category:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Show notifications on screen</em></td>
+<td>Shows the notices in the window for a few seconds.</td>
+<td>Selected</td>
+</tr>
+</tbody>
+</table>
 <h3 id="sounds">Sounds</h3>
 <p>Sounds play by families: wait, done, error, on and off, disconnection
 and reconnection, and warning. Each one can be silenced separately in
@@ -330,11 +533,12 @@ and reconnection, and warning. Each one can be silenced separately in
 <p>The chat reads the messages with the chosen voice and lets you
 moderate, translate and write. Each message sounds according to the
 author (channel owner, moderator, verified account or member) and the
-type (Super Chat, membership or TikTok gift).</p>
+type (Super Chat, membership or TikTok gift). The voice reads payments
+with the name of the currency: «20000 guaranis».</p>
 <p>YouTube Super Chats and stickers sound according to their amount,
-like TikTok gifts: small, medium and large. If it is interrupted on its
-own, it sounds like a disconnection, and when it comes back, like a
-reconnection; connecting or disconnecting it by hand is different.</p>
+like TikTok gifts: small, medium or large. If the chat is interrupted on
+its own, the disconnection sound plays, and when it comes back, the
+reconnection sound plays.</p>
 <table>
 <thead>
 <tr>
@@ -352,9 +556,11 @@ translates and shows the original at the end.</td>
 </tr>
 </tbody>
 </table>
-<p>The context menu copies, mutes the author for the session and assigns
-an alias. With the Google session started, it puts the author in timeout
-or hides them from the channel.</p>
+<p>The context menu of a message lets you copy it, mute its author for
+the session and assign them an alias. With the Google session, it also
+lets you put them in timeout or hide them from the channel. With the
+mouse, when you hover over a message a button with that menu appears,
+and long text is shown in full.</p>
 <p><em>Search chat…</em> (in the <em>Chat</em> menu) finds a text and
 jumps to the message. <em>Chat participation…</em> counts messages per
 person, adds up gifts and Super Chats, sorts by gifts and saves a text
@@ -377,19 +583,18 @@ summary.</p>
 </tr>
 </tbody>
 </table>
-<p>On TikTok, Guyrapu only reads: there is no official way to comment or
-moderate. Decorative names are read as plain text; each follower is
-announced once per live stream and is not repeated when the chat
-reconnects.</p>
-<p>With a Restream profile for YouTube and TikTok, both chats share the
-list and each row says its platform. When it starts, it waits up to 3
-minutes for the TikTok chat and warns once if it still does not let the
-chat be read.</p>
+<p>On TikTok you cannot moderate from Guyrapu. Names written with
+decorative letters are read as plain text, and each follower is
+announced only once per live stream, even if the chat reconnects.</p>
+<p>With a Restream profile that sends to YouTube and TikTok, both chats
+share the list and each row says its platform. When it starts, Guyrapu
+waits up to 3 minutes for the TikTok chat and warns once if it still
+cannot be read.</p>
 <h3 id="live-events">Live events</h3>
-<p>TikTok events (joins, likes, followers, gifts, polls, goals, battles)
-are in <em>Preferences</em>, <em>Live events</em>. The <em>Events</em>
-list reads each event and its notice with the arrows; the <em>Alert</em>
-dialog changes it.</p>
+<p>TikTok events are joins, likes, followers, gifts, polls, goals and
+battles. In <em>Preferences</em>, <em>Live events</em> category, the
+<em>Events</em> list says how each one is announced, and <em>Alert</em>
+changes it.</p>
 <table>
 <thead>
 <tr>
@@ -519,9 +724,18 @@ the list; <code>F10</code> raises the voice speed to keep up.</p>
 <p>It applies to previous messages; moderation still acts on the real
 account.</p>
 <h3 id="writing-in-the-chat">Writing in the chat</h3>
-<p>The <em>Message</em> box comes after the list; it requires the Google
-session and a YouTube live stream with the chat open. If something is
-missing, <em>Send</em> says so in its name. Up to 200 characters.</p>
+<p>The <em>Message</em> box comes after the chat list. To write on
+YouTube, the <a href="#sesion-google">Google session</a> is needed, and
+to write on TikTok, the <a href="#sesion-tiktok">TikTok session</a>. If
+something is missing, the <em>Send</em> button says what it is. A
+message allows up to 200 characters on YouTube and 150 on TikTok.</p>
+<p>With YouTube and TikTok connected, <em>Send to</em> chooses <em>All
+networks</em> or a single one. In the context menu of a message,
+<em>Reply to <author></em> writes the mention in the box and chooses
+that person's network.</p>
+<p>If a message cannot be sent, the text returns to the box to try it
+again. If TikTok accepts it but does not show it in the live stream
+chat, Guyrapu warns that others may not see it.</p>
 <table>
 <thead>
 <tr>
@@ -546,25 +760,28 @@ the Google session, lets you comment and reply. <em>Load more</em> and
 say why they cannot be used. Without a session, <em>Reply…</em> always
 appears and says why it cannot be used.</p>
 <h2 id="voices-and-sounds"><a id="voces"></a>Voices and sounds</h2>
-<p>Guyrapu reads with SAPI 5 and OneCore, from Windows, and with
-ElevenLabs, which requires an account. The engine and the voice are
-chosen in <em>Preferences</em>, <em>Voices</em> category, where speed,
-volume and pitch are adjusted. <em>Test voice</em> plays a sample with
-any engine. Local voices say their language; the secondary voice can use
-another engine.</p>
+<p>Guyrapu can read with Windows voices (SAPI 5 and OneCore), with
+Phonon, with Piper and with ElevenLabs, which requires an account. The
+engine and the voice are chosen in <em>Preferences</em>, <em>Voices</em>
+category, together with the speed, the volume and the pitch. <em>Test
+voice</em> plays a sample, and the secondary voice can use another
+engine. If the chosen engine does not work on the computer, that same
+page warns about it.</p>
 <p>Phonon and Piper voices are installed from <em>Manage voices</em>, in
-the <em>Voice</em> menu or with the <em>Manage voices…</em> button in
-<em>Preferences</em>, <em>Voices</em> category, and appear there. With
-Phonon or Piper you also choose the audio output of the chat voice, for
-example headphones, so it does not go into the live stream.</p>
+the <em>Voice</em> menu or with its button in <em>Preferences</em>,
+<em>Voices</em> category, and appear there. With Phonon or Piper you
+also choose the audio output of the chat voice, for example headphones,
+so it does not go into the live stream.</p>
 <p>If a local voice fails, or ElevenLabs fails because of the network or
-lack of balance, Guyrapu reads with the <em>Backup Windows voice</em>
-and warns once. <em>Voice licenses</em>, in the <em>Help</em> menu,
-opens the license of each downloadable pack in the browser.</p>
+the balance, Guyrapu reads with the <em>Backup Windows voice</em> and
+warns once. <em>Voice licenses</em>, in the <em>Help</em> menu, opens
+the license of each downloadable pack in the browser.</p>
 <h3 id="manage-voices">Manage voices</h3>
-<p><em>Manage voices…</em>, in the <em>Voice</em> menu or in the button
-of the same name in <em>Preferences</em>, <em>Voices</em> category,
-opens that window.</p>
+<p>The <em>Manage voices</em> window installs, tests and removes voices.
+It opens from the <em>Voice</em> menu or from <em>Preferences</em>,
+<em>Voices</em> category. When you choose <em>Language</em> and
+<em>Voice engine</em>, the <em>Voices</em> list shows those of that
+engine.</p>
 <table>
 <thead>
 <tr>
@@ -576,9 +793,9 @@ opens that window.</p>
 <tr>
 <td><code>Tab</code></td>
 <td>Move through <em>Language</em>, <em>Voice engine</em>, <em>Search
-voice</em>, <em>Voices</em>, <em>Details</em>, <em>Install</em>,
-<em>Update</em>, <em>Remove</em>, <em>Preview voice</em> and
-<em>Close</em></td>
+voice</em>, <em>Voices</em>, <em>Details</em>, <em>Use this voice</em>,
+<em>Install</em>, <em>Update</em>, <em>Preview voice</em>,
+<em>Remove</em> and <em>Close</em></td>
 </tr>
 <tr>
 <td><code>Down Arrow</code></td>
@@ -603,20 +820,25 @@ wait you can cancel.</li>
 <em>Remove</em> asks for confirmation.</li>
 </ol>
 <p>With Phonon, the pack is the whole language and all its voices are
-installed together.</p>
-<p>Each row in <em>Voices</em> says the name, the gender, the language,
-the quality or age that the engine publishes, its status and a notice if
-the license limits use. <em>Details</em> shows the pack, the engine, the
-quality of each Piper voice, the age of each Phonon voice, the language,
-the number of voices, the size, the status, the license and the use.</p>
+installed together. If the processor does not support Phonon voices,
+Guyrapu warns before downloading them. The natural Windows voices are
+Dalia, Jorge, Elvira and Álvaro, and after installing them they are used
+with the <em>Windows SAPI 5</em> engine. If the pack list does not load,
+press <em>Retry</em>.</p>
+<p><em>Use this voice</em> sets the chosen voice as the main voice. The
+same button appears when you finish installing a pack.</p>
+<p>Each row in <em>Voices</em> says name, gender, language, quality,
+status and a notice if the license limits use. <em>Details</em> shows
+size, status, quality or age, license and use; in the natural ones,
+origin and engine.</p>
 <p>Piper quality is very low, low, medium or high; Phonon age is young,
 young adult, adult, middle-aged or older adult.</p>
-<p>The use appears in the row as a notice and in <em>Details</em> with a
-sentence: «Use: free, commercial use allowed.», «Use: non-commercial
-only. A live stream with income is commercial use.», «Use: research
-only. The voice comes from data with a research license.» or «Use: not
-confirmed. The voice's model card does not state its license or the data
-it comes from.». The license is in <em>Details</em>, with a link, and in
+<p>The use appears in the row and in <em>Details</em> with a sentence:
+«Use: free, commercial use allowed.», «Use: non-commercial only. A live
+stream with income is commercial use.», «Use: research only. The voice
+comes from data with a research license.» or «Use: not confirmed. The
+voice's model card does not state its license or the data it comes
+from.». The license is in <em>Details</em>, with a link, and in
 <em>Voice licenses</em>.</p>
 <p><em>Preview voice</em> plays the chosen sample, the same as
 <code>Enter</code> in the list. With Phonon it uses the longest one of
@@ -1027,7 +1249,9 @@ because of an error, Guyrapu reopens playback automatically.</p>
 <code>9</code> move the position slider to 0, 10, 20 percent and so on
 up to 90 percent of the video, as on YouTube. Guyrapu announces the
 position it moved to.</p>
-<p>It is chosen in <em>Preferences</em>, <em>Player</em> category:</p>
+<p>The <em>Show video</em> button, which is also in the <em>Player</em>
+menu, shows or hides the picture. What it starts with is chosen in
+<em>Preferences</em>, <em>Player</em> category:</p>
 <table>
 <thead>
 <tr>
@@ -1039,8 +1263,9 @@ position it moved to.</p>
 <tbody>
 <tr>
 <td><em>Play sound only, without the picture</em></td>
-<td>Without the picture, jumps are almost immediate.</td>
-<td>Selected</td>
+<td>Hides the picture, and jumps are almost immediate.</td>
+<td>Selected, except in a new installation without a screen reader
+open</td>
 </tr>
 </tbody>
 </table>
@@ -1048,18 +1273,18 @@ position it moved to.</p>
 <p>Guyrapu plays music while you stream. The commands are in the
 <em>Music</em> menu; <em>Choose music…</em> opens its window.</p>
 <h3 id="the-music-window">The Music window</h3>
-<p><em>Collections</em>: <em>Library</em> (your folder) and playlists.
-<em>Search</em> filters as you type, without accents. <em>Songs</em>:
-<em>Play now</em>, <em>Play next</em>, <em>Play all from here</em>,
-<em>Add to the queue</em> or <em>Add to a playlist</em>. <em>Show the
-queue</em>: what is going to play. <em>Open link…</em>: adds YouTube
-videos or playlists to the queue.</p>
-<p>In <em>Songs</em>, the queue and the search results let you select
-several songs with <code>Shift</code> and the arrows or
-<code>Ctrl+Space</code>. <em>Play</em>, <em>Add to the queue</em>,
+<p><em>Collections</em> has the <em>Library</em>, which is your music
+folder, and your playlists. When you choose one, <em>Songs</em> shows
+what it contains, and <em>Search</em> filters as you type, with or
+without accents. Each song can be played now or next, and added to the
+queue or to a playlist. <em>Show the queue</em> shows what is going to
+play, and <em>Open link…</em> adds YouTube videos or playlists.</p>
+<p>At the end of the window is the song that plays and where it is, with
+buttons to pause, change song, shuffle and repeat, and the <em>Music
+volume</em> slider.</p>
+<p>With several songs chosen, <em>Play</em>, <em>Add to the queue</em>,
 <em>Add to the playlist</em> and <em>Delete</em> act on all of them with
-a single announcement. A track you have already heard starts at once; if
-the saved link fails, it asks for it again before the next one.</p>
+a single announcement.</p>
 <table>
 <thead>
 <tr>
@@ -1068,6 +1293,11 @@ the saved link fails, it asks for it again before the next one.</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>F6</code> / <code>Shift+F6</code></td>
+<td>Move to the next or previous zone: <em>Collections</em>,
+<em>Songs</em>, <em>Playback queue</em> and the playback buttons</td>
+</tr>
 <tr>
 <td><code>F2</code></td>
 <td>Rename a playlist in <em>Collections</em></td>
@@ -1078,7 +1308,7 @@ the saved link fails, it asks for it again before the next one.</p>
 </tr>
 <tr>
 <td><code>Delete</code></td>
-<td>Remove the song in <em>Playlist songs</em></td>
+<td>Delete the song in <em>Playlist songs</em></td>
 </tr>
 <tr>
 <td><code>Alt+Up Arrow</code> / <code>Alt+Down Arrow</code></td>
@@ -1168,7 +1398,8 @@ arrows; press <code>NVDA+F2</code> first.</td>
 without modifying the files. It plays a sound when it finishes and says
 how many were matched. The initial dialog has <em>Do not ask
 again</em>.</p>
-<h3 id="audience-requests">Audience requests</h3>
+<h3 id="audience-requests"><a id="pedidos-del-publico"></a>Audience
+requests</h3>
 <ol type="1">
 <li>Turn on the music command in <em>Commands</em>.</li>
 <li>Adjust it in <em>Preferences</em>, <em>Music</em> category,
@@ -1220,6 +1451,16 @@ request stays pending until it plays or is left out.</p>
 <h2 id="going-live">Going live</h2>
 <p>Guyrapu starts and ends the live stream with OBS Studio, to YouTube
 or to several platforms with Restream.</p>
+<h3 id="install-obs"><a id="instalar-obs"></a>Install OBS</h3>
+<p>If OBS is not on the computer, Guyrapu downloads it from its official
+site, installs it and prepares its profiles. It is done from the
+<em>Initial setup wizard</em> or with these steps:</p>
+<ol type="1">
+<li>Choose <em>Install OBS…</em>, in the <em>OBS</em> menu.</li>
+<li>Accept the administrator permission that Windows asks for.</li>
+<li>If Windows Firewall asks about networks, choose <em>Cancel</em>:
+Guyrapu does not need it.</li>
+</ol>
 <h3 id="getting-ready-to-broadcast">Getting ready to broadcast</h3>
 <ol type="1">
 <li>Turn on the OBS WebSocket server in <em>Preferences</em>,
@@ -1233,7 +1474,7 @@ vertical or recording: <a href="#obs-profiles">OBS profiles</a>.</li>
 </ol>
 <p>If OBS is closed, it opens it in the notification area. If the NVDA
 screen curtain would leave a capture black, it warns, says how to fix it
-and offers to change the capture method to Windows 10.</p>
+and offers to switch to Windows 10 capture.</p>
 <h3 id="starting-the-live-stream"><a id="transmitir"></a>Starting the
 live stream</h3>
 <ol type="1">
@@ -1245,8 +1486,8 @@ live stream</h3>
 With <em>TikTok</em> and no stream key in OBS, it says where to write
 it.</li>
 <li>If there is a problem, <em>Cancel</em> is selected. When
-broadcasting to TikTok, if Restream also sends to active destinations,
-it confirms before starting, with its own sound and focus on
+broadcasting to TikTok, if Restream sends to active destinations, it
+confirms before starting, with its own sound and focus on
 <em>Cancel</em>, and suggests another profile. An error when starting
 appears in a dialog.</li>
 <li>For YouTube, type the title, the description and the privacy; the
@@ -1259,22 +1500,26 @@ stream. Closing Guyrapu does not interrupt it and, when you open it, it
 recognizes it. If it was closed without a connection with a YouTube live
 stream open, it warns and ends it when the connection comes back, even
 if the application stays closed. With YouTube and TikTok, <em>Copy live
-stream link</em> gives both links, one below the other.</p>
+stream link</em> gives both, one below the other.</p>
 <p><em>End live stream</em> asks for confirmation, with <em>Keep
 broadcasting</em> selected. When it ends, it says the dropped frames,
 whether it was due to the connection, the computer or the scene, and
-what to change. OBS goes back to the previous profile, also if it is
+what to change. OBS goes back to the previous profile, also when it is
 canceled before it starts.</p>
 <h3 id="microphone"><a id="microfono"></a>Microphone</h3>
 <p><em>Mute OBS microphone</em>, in the <em>OBS</em> menu, mutes or
-turns on the microphone. When you turn it on, it says which device it
-uses and warns if no sound comes in. It is set with <em>Choose a
-device…</em>, in <em>Audio</em> of the <em>OBS panel</em>.</p>
+turns on the microphone. When you turn it on, Guyrapu says the device
+and warns if no sound comes in.</p>
+<p><em>Choose a device…</em>, in the <em>Audio</em> tab of the <em>OBS
+panel</em>, decides which one is used. If OBS has none, it offers to add
+the Windows default one, which plays in all scenes. If Windows has the
+microphone blocked, Guyrapu explains where to allow it.</p>
 <h3 id="recording-and-saving-clips">Recording and saving clips</h3>
-<p>With <em>Record while broadcasting</em>, in <em>Broadcast</em>, OBS
-records the live stream. If it cannot start, the live stream continues
-and a warning plays. To record without broadcasting, use <em>OBS</em> or
-<em>Recording</em> of the <em>OBS panel</em>.</p>
+<p>With <em>Record while broadcasting</em>, in the <em>Broadcast</em>
+menu, OBS records the live stream. If the recording does not start, a
+warning plays and the live stream continues. To record without
+broadcasting, use the <em>OBS</em> menu or the <em>Recording</em> tab of
+the <em>OBS panel</em>.</p>
 <p><em>Save clip</em> saves the last 30 or 60 seconds, according to
 <em>Clips</em> in <em>Preferences</em>, <em>OBS</em> category. With
 <em>Allow {comando} in chat</em>, anyone saves a clip with
@@ -1282,21 +1527,46 @@ and a warning plays. To record without broadcasting, use <em>OBS</em> or
 clip, it says the file name.</p>
 <h3 id="chat-on-video">Chat on video</h3>
 <p>The chat on video shows messages and gifts over the image, with a
-color for each person. It is added with <em>Add source…</em>, <em>Chat
-on video…</em>, in <em>Scene</em> of the <em>OBS panel</em>. Guyrapu
+color per person. It is added with <em>Add source…</em>, <em>Chat on
+video…</em>, in <em>Scene</em> of the <em>OBS panel</em>. Guyrapu
 recognizes as chat any OBS browser source that shows its panel, even if
 it has another name. In another application, such as Streamlabs, use
 this link:</p>
 <pre><code>http://127.0.0.1:8730/chat</code></pre>
+<p><em>Chat on video design</em>, in <em>Preferences</em>, <em>OBS</em>
+category, decides how the audience sees it. The change reaches OBS at
+once, and <em>Appearance for the audience</em> describes the chosen
+design:</p>
+<ul>
+<li><em>Cards</em>: each message goes in a dark card that lets some of
+the video show through, with the person's initial in color.</li>
+<li><em>Subtitles</em>: white letters with a dark outline and no boxes.
+It is the one that covers the least.</li>
+<li><em>Bubbles</em>: rounded white balloons with large dark letters. It
+is the most striking.</li>
+</ul>
+<p>Custom designs are in the same list. An AI application can create
+them, and there you can rename or delete them.</p>
+<p>Alerts that you did not choose a style for match the chat:
+<em>Band</em> with <em>Cards</em>, <em>Classic</em> with
+<em>Subtitles</em> and <em>Card</em> with <em>Bubbles</em>. If you used
+Guyrapu before version 3.0.0 beta 12, they stay on <em>Classic</em>.</p>
 <h2 id="obs-panel"><a id="panel-obs"></a>OBS panel</h2>
 <p>The <em>OBS panel</em> brings together in tabs what is done with OBS
 and it opens from the <em>OBS</em> menu; if it is closed, the panel
 opens it. Everything can still be done in OBS, and the OBS plugin for
 NVDA works the same.</p>
+<p>The panel starts by saying whether you broadcast, where and for how
+long, with the scene, the microphone and the recording. The microphone
+has a meter, and if five seconds pass without sound, a written notice
+appears. Without a connection to OBS, each list says so, and
+<em>Connect</em>, in the <em>General</em> tab, opens it and
+connects.</p>
 <h3 id="general">General</h3>
-<p><em>Status</em> summarizes the broadcast, the recording, the scene,
-the microphone and the computer usage. <em>Show OBS</em> brings the
-window to the front from the notification area.</p>
+<p>The <em>Status</em> list summarizes the broadcast, the scene, the
+microphone, the recording, the profile, the computer usage and the space
+to record. What needs attention comes first. <em>Show OBS</em> brings
+the OBS window to the front from the notification area.</p>
 <p>If OBS takes a while or stops responding, it warns and takes care of
 the live stream, with disconnection and reconnection sounds. The panel
 keeps responding and can be closed. With the live stream on air, notices
@@ -1306,18 +1576,9 @@ scheduled messages and polls do not expire.</p>
 <p><em>Close OBS</em>, in the <em>OBS</em> menu, closes without forcing,
 so it does not ask about safe mode. If it is broadcasting or recording,
 it warns and does not close it.</p>
-<p><em>Test computer…</em> records for seconds with the profile in use
-to see whether it drops frames. If it does, it tries lighter settings
-and offers to save them. With the Aitum Vertical Canvas plugin, it
-includes the vertical canvas (the OBS video area) for both orientations.
-The recordings are deleted.</p>
-<p><em>Test connection…</em> does a private live stream on YouTube,
-which nobody sees and which is deleted, to know what bitrate it
-supports, and offers to save it. It needs the Google session.</p>
-<p>The tests show progress in a window with a wait sound and leave the
-error written if they fail; they close with <code>Esc</code>. If an
-attempt fails because of OBS, it retries it and continues. If the
-session expired, it says so and explains how to start it again.</p>
+<p>If you ask to record or apply a layout while OBS is still fulfilling
+the previous request, Guyrapu says so and does not start the second
+one.</p>
 <h3 id="obs-preferences">OBS preferences</h3>
 <p>In <em>Preferences</em>, <em>OBS</em> category, these options take
 care of the live stream and the scene.</p>
@@ -1361,10 +1622,10 @@ same place on the video, also in a layout.</td>
 </tbody>
 </table>
 <h3 id="scene">Scene</h3>
-<p>The <em>Scenes</em> list says which one is on air and how many
-sources it has. <em>Change scene</em> puts it on air and <em>Add
-scene…</em> creates another one; double-click changes the scene.
-Browsing it does not change what is broadcast.</p>
+<p>The <em>Scenes</em> list marks the one on air with <em>Current
+scene</em> and says how many sources it has. <em>Change scene</em> puts
+it on air and <em>Add scene…</em> creates another one; double-click
+changes the scene. Browsing it does not change what is broadcast.</p>
 <p><em>Create vertical version</em>, in the context menu, copies the
 scene with «vertical» in the name, the same sources and a vertical
 layout. When broadcasting vertically, the copy is sent and at the end
@@ -1500,7 +1761,8 @@ panel was opened.</p>
 </table>
 <h3 id="obs-profiles">OBS profiles</h3>
 <p>The <em>OBS profiles</em> list shows each profile, its orientation
-and what it is used for: horizontal, vertical or recording.</p>
+and what it is used for: horizontal, vertical or recording. It marks the
+one OBS has with <em>In use</em>.</p>
 <ul>
 <li><em>Use this profile</em> switches OBS to that profile.</li>
 <li><em>Use for…</em> chooses what it is used for; also in
@@ -1532,10 +1794,22 @@ opens a menu with the same actions as the buttons.</p>
 button in the main window, and <em>Restream…</em> opens the Restream
 window. During the live stream, <em>End live stream</em> ends it the
 same way, including the YouTube live stream.</p>
+<p><em>Test computer…</em> records for a few seconds with the profile in
+use to see whether it drops frames. If it does, it tries lighter
+settings and offers to save them. With the Aitum Vertical Canvas plugin,
+it includes the vertical canvas (the OBS video area) for both
+orientations. The recordings are deleted.</p>
+<p><em>Test connection…</em> does a private live stream on YouTube,
+which nobody sees and which is deleted, to know what bitrate it
+supports, and offers to save it. It needs the Google session.</p>
+<p>The tests show progress in a window with a wait sound and leave the
+error written if they fail; they close with <code>Esc</code>. If an
+attempt fails because of OBS, it retries it and continues. If the
+session expired, it says so and explains how to start it again.</p>
 <h3 id="audio">Audio</h3>
-<p>The <em>Audio sources</em> list shows each source with its status and
-its filters, and says so if there are none. The buttons act on the
-chosen source:</p>
+<p>The <em>Audio sources</em> list shows each source with its status,
+with <em>Muted</em> if it is muted, and its filters, and says so if
+there are none. The buttons act on the chosen source:</p>
 <ul>
 <li><em>Mute</em> mutes or turns it on.</li>
 <li><em>Test level</em> says every five seconds whether the level is
@@ -1556,31 +1830,29 @@ Double-click opens the recording. The context menu opens the file or its
 folder, copies the path or removes it from the list without deleting it.
 If OBS converts the recording to MP4, the list shows the MP4.</p>
 <h2 id="restream"><a id="restream"></a>Restream</h2>
-<p>Restream sends a broadcast to several platforms. Its window,
-<em>Restream…</em> in <em>Broadcast</em>, has four tabs.</p>
+<p>Restream sends a single broadcast to several platforms at once. Its
+window opens with <em>Restream…</em>, in the <em>Broadcast</em> menu,
+and has four tabs.</p>
 <h3 id="account">Account</h3>
-<p>Shows the connected account and its destinations; it lets you connect
-it, authorize it or disconnect it.</p>
+<p>Here you connect the Restream account, which is created on its
+website, and see which destinations it sends to.</p>
 <h3 id="destinations">Destinations</h3>
-<p>Lists the channels with their platform; the disabled ones say so at
-the end. <em>Add destination…</em> opens Restream in the browser or adds
-a manual one with server and key. The context menu turns it on or off,
-copies its link or opens it, changes its title or name and deletes it.
-With no account or no destinations, it says how to connect it or add
-one.</p>
+<p>Destinations are the channels the broadcast reaches, each with its
+platform. <em>Add destination…</em> opens Restream in the browser to add
+a channel, or adds a manual one with server and key. The context menu
+lets you turn it on or off, change its title and open or copy its
+link.</p>
 <h3 id="profiles">Profiles</h3>
-<p>A profile saves destinations and orientation, and appears in
-<em>Broadcast to</em>. Buttons: <em>New profile…</em>, <em>Edit…</em>,
-<em>Rename…</em>, <em>Duplicate</em> and <em>Delete</em>. With no
-profiles, it says how to create one. In the profile:</p>
+<p>A profile saves which destinations are broadcast to and in which
+orientation. Profiles appear in <em>Broadcast to</em> when starting a
+live stream. Each one has:</p>
 <ul>
-<li><em>Orientation</em> is <em>Horizontal</em>, <em>Vertical</em> or
+<li><em>Orientation</em>: <em>Horizontal</em>, <em>Vertical</em> or
 <em>Horizontal and vertical at the same time</em>.</li>
-<li><em>YouTube, the channel of your Google session</em> adds it with
-the live stream it creates with the typed data.</li>
-<li><em>Chat that Guyrapu reads</em> chooses which chat is read with
-YouTube and TikTok; <em>YouTube and TikTok</em>, in new profiles, reads
-both.</li>
+<li><em>YouTube, the channel of your Google session</em>: adds that
+channel, and Guyrapu creates the live stream there with the data you
+type.</li>
+<li><em>Chat that Guyrapu reads</em>: YouTube, TikTok or both.</li>
 </ul>
 <h3 id="horizontal-and-vertical-at-the-same-time">Horizontal and
 vertical at the same time</h3>
@@ -1590,32 +1862,33 @@ such as TikTok. The profile must include YouTube, whose channels are
 turned off during the live stream.</p>
 <p>The Aitum Vertical Canvas plugin is required, which is downloaded
 from github.com/Aitum/obs-vertical-canvas/releases and installed with
-OBS closed. The first time it adds the «Guyrapu» output; if OBS is open,
-it says so, closes it and opens it.</p>
-<p>Before broadcasting, Guyrapu copies the vertical versions of the
-scenes to the vertical canvas. During the live stream, when you change
-scenes, the vertical switches to the vertical version of that scene or,
-if there is none, it says so once. If it is interrupted, a warning
-sounds, the horizontal continues and it retries every 30 seconds and
-warns when it comes back. <em>End live stream</em> stops both.</p>
+OBS closed. The first time, Guyrapu prepares it, and if OBS is open, it
+closes it and opens it again.</p>
+<p>Each scene needs its vertical version, which is made with <em>Create
+vertical version</em> in the <a href="#panel-obs">OBS panel</a>. When
+you change scenes during the live stream, the vertical video changes
+too. If it is interrupted, the horizontal continues, a warning sounds
+and Guyrapu retries it every 30 seconds. <em>End live stream</em> stops
+both.</p>
 <h3 id="events">Events</h3>
-<p><em>Show</em> chooses upcoming events, live or the history. <em>Event
-detail</em> shows status, times, destinations and description. The
-context menu copies links or information, offers <em>Open live</em> and
-adds the statistics to the detail. If there are no events, it says
-so.</p>
+<p>Here are the Restream live streams: upcoming, in progress and
+previous, according to what is chosen in <em>Show</em>. <em>Event
+detail</em> says the status, the times, the destinations and the
+description. The context menu opens the live stream, copies its links
+and adds the statistics.</p>
 <h3 id="warnings-during-the-live-stream">Warnings during the live
 stream</h3>
-<p>With a Restream profile, it warns with its own sound when it stops
-receiving the OBS signal or recovers it, when it is weak or a
-destination disconnects or comes back.</p>
+<p>With a Restream profile, Guyrapu warns with a sound if Restream stops
+receiving the OBS signal, if the signal is weak or if a destination
+disconnects, and also when it comes back.</p>
 <h2 id="camera-framing">Camera framing</h2>
 <p>If the current scene has a camera, Guyrapu says how many faces there
 are and whether the person is centered, far away, sideways or outside
 the edge. It also says whether light is missing or there is backlight,
 and whether the image froze. Left and right are said as the movement you
 have to make: «Move to your left.». The image is analyzed on the
-computer and is not sent anywhere.</p>
+computer and is not sent anywhere. If Windows has the camera blocked,
+Guyrapu explains where to allow it.</p>
 <p>The commands are in the <em>OBS</em> menu:</p>
 <ul>
 <li><em>Announce camera framing</em> says the framing. Twice in a row,
@@ -1628,23 +1901,24 @@ again.</li>
 <li><em>Show or hide the camera</em> hides the camera from the scene
 without turning off the device.</li>
 </ul>
-<p>In the <em>Scene</em> tab, the context menu of the camera offers
-<em>Camera background…</em>. It removes, blurs or changes the background
-behind the person for an image or a video, from the Guyrapu gallery or
-your own, and says how it ended up.</p>
+<p><em>Camera background…</em> removes or blurs what is behind the
+person, or changes it for an image or a video, and says how it ended up.
+It is in the context menu of the camera, in the <em>Scene</em> tab of
+the <em>OBS panel</em>.</p>
 <p>In <em>Preferences</em>, <em>Camera</em> category, you choose the OBS
 camera, the guide sound and whether left and right are inverted.</p>
 <h2 id="interaction">Interaction</h2>
-<p>The <em>Interaction</em> window shows what the audience sees and
+<p>The <em>Interaction</em> window prepares what the audience sees and
 hears in the live stream. It opens with <em>Open Interaction…</em>, in
-the <em>Interaction</em> menu, or <code>Ctrl+Shift+A</code>, and
-remembers the last page. <code>F1</code> or <em>Help</em> opens its
-help.</p>
-<p><em>Commands</em> brings together what the audience types,
-<em>Alerts</em> what happens in the live stream and <em>Scheduled
-messages</em> what appears on its own every so often. Then come
+the <em>Interaction</em> menu, or with <code>Ctrl+Shift+A</code>, and
+returns to the last page you used. <code>F1</code> opens the help for
+the page.</p>
+<p><em>Commands</em> responds to what the audience types,
+<em>Alerts</em> to what happens in the live stream, and <em>Scheduled
+messages</em> is what appears on its own every so often. Then come
 <em>Polls</em>, <em>Questions</em>, <em>Goals</em>, <em>Media</em>,
-<em>Styles</em> and <em>Blocked words</em>.</p>
+<em>Styles</em> and <em>Blocked words</em>. On each page, the buttons
+are the main actions, and the rest is in <em>More actions</em>.</p>
 <h3 id="content"><a id="contenido"></a>Content</h3>
 <p>Fields common to <em>Commands</em>, <em>Alerts</em> and <em>Scheduled
 messages</em>:</p>
@@ -1659,33 +1933,35 @@ messages</em>:</p>
 <tbody>
 <tr>
 <td><em>Text</em></td>
-<td>What appears.</td>
+<td>What appears on the video or in the chat.</td>
 <td></td>
 </tr>
 <tr>
 <td><em>Show in</em></td>
-<td><em>Video</em>, <em>Chat</em>, <em>Chat and video</em>.</td>
+<td>The place where it appears: <em>Video</em>, <em>Chat</em> or
+<em>Chat and video</em>.</td>
 <td></td>
 </tr>
 <tr>
 <td><em>Media item</em></td>
-<td>File from <em>Media</em> or <em>None</em>.</td>
+<td>An image, a video or a sound from the <em>Media</em> page, or
+<em>None</em>.</td>
 <td></td>
 </tr>
 <tr>
 <td><em>Seconds on screen</em></td>
-<td>Duration on the video.</td>
+<td>How long it lasts on the video.</td>
 <td></td>
 </tr>
 <tr>
 <td><em>Style</em></td>
-<td>Appearance.</td>
+<td>The appearance it has on the video.</td>
 <td></td>
 </tr>
 </tbody>
 </table>
-<p>Text or a media item is required; for the chat, up to 200
-characters.</p>
+<p>A text or a media item is required. What goes to the chat allows up
+to 200 characters. These variables can be used in the text:</p>
 <table>
 <thead>
 <tr>
@@ -1696,23 +1972,23 @@ characters.</p>
 <tbody>
 <tr>
 <td><code>{usuario}</code></td>
-<td>Author.</td>
+<td>The person's name.</td>
 </tr>
 <tr>
 <td><code>{contador}</code></td>
-<td>Times they responded.</td>
+<td>The number of times the command responded.</td>
 </tr>
 <tr>
 <td><code>{texto}</code></td>
-<td>What they wrote after that.</td>
+<td>What the person wrote after the command.</td>
 </tr>
 <tr>
 <td><code>{cantidad}</code></td>
-<td>Amount of the Super Chat or gift.</td>
+<td>The amount of the Super Chat or gift.</td>
 </tr>
 <tr>
 <td><code>{regalo}</code></td>
-<td>Name of the gift.</td>
+<td>The name of the gift.</td>
 </tr>
 </tbody>
 </table>
@@ -1724,9 +2000,9 @@ and a text in the chat that the voice reads. To create one:</p>
 <li>Type the <em>Word</em> and the <em>Text</em>.</li>
 <li>Choose <em>Show in</em> and press <em>OK</em>.</li>
 </ol>
-<p>Guyrapu announces «Command added». <code>F2</code> says how many it
-answered and which was the last one. Common fields: <a
-href="#contenido">Content</a>.</p>
+<p><code>F2</code> says how many commands responded and which was the
+last one. In addition to the fields of <a href="#contenido">Content</a>,
+a command has these:</p>
 <table>
 <thead>
 <tr>
@@ -1738,50 +2014,47 @@ href="#contenido">Content</a>.</p>
 <tbody>
 <tr>
 <td><em>Word</em></td>
-<td>Keyword.</td>
+<td>What the audience types to trigger it.</td>
 <td></td>
 </tr>
 <tr>
 <td><em>Location</em></td>
-<td><em>At the beginning of the message</em>, <em>Anywhere in the
-message</em>.</td>
+<td>The place of the word: <em>At the beginning of the message</em> or
+<em>Anywhere in the message</em>.</td>
 <td></td>
 </tr>
 <tr>
 <td><em>Alias</em></td>
-<td>Other words, with commas.</td>
+<td>Other words that also trigger it, separated by commas.</td>
 <td></td>
 </tr>
 <tr>
 <td><em>Permission</em></td>
-<td><em>All</em>, <em>Moderators only</em>, <em>A list of names</em>,
-<em>Shortcut only</em>.</td>
+<td>The people who trigger it: <em>All</em>, <em>Moderators only</em>,
+<em>A list of names</em> or <em>Shortcut only</em>.</td>
 <td></td>
 </tr>
 <tr>
 <td><em>Wait between uses (seconds):</em></td>
-<td>Time between replies.</td>
+<td>The minimum time between one reply and another.</td>
 <td></td>
 </tr>
 <tr>
 <td><em>Wait per person (seconds):</em></td>
-<td>Time per person.</td>
+<td>The time the same person waits to use it again.</td>
 <td></td>
 </tr>
 <tr>
 <td><em>Shortcut</em></td>
-<td><em>None</em> or <code>Ctrl+Alt+Shift</code> and 1 to 9.</td>
+<td>You activate it from any application, with
+<code>Ctrl+Alt+Shift</code> and a number from 1 to 9.</td>
 <td><em>None</em></td>
 </tr>
 </tbody>
 </table>
-<p>With a <em>Shortcut</em>, it responds from any application; with
-<em>Shortcut only</em>, it does not respond to the chat and only to that
-key. Without text and with <em>Media item</em>, it plays a sound without
-a card; copy the file into <em>Media</em> first.</p>
-<p><em>Pause commands</em>, in the <em>Interaction</em> menu, or
-<code>Ctrl+Alt+Shift+C</code>, stops all of them. The audience list is
-edited like any other command, which chooses whether it appears.</p>
+<p><em>Pause commands</em>, in the <em>Interaction</em> menu or with
+<code>Ctrl+Alt+Shift+C</code>, stops all of them. Guyrapu brings two
+commands of its own, which are edited like the others:</p>
 <table>
 <thead>
 <tr>
@@ -1793,30 +2066,25 @@ edited like any other command, which chooses whether it appears.</p>
 <tbody>
 <tr>
 <td>List</td>
-<td>Shows the commands.</td>
+<td>Says which commands there are.</td>
 <td><code>!commands</code>; <code>!comandos</code> in Spanish and
 Portuguese</td>
 </tr>
 <tr>
 <td>Music</td>
-<td>Lets the audience request songs.</td>
+<td>Lets you request songs.</td>
 <td><code>!music</code>, <code>!musica</code> and <code>!cancion</code>
 in Spanish and Portuguese; off</td>
 </tr>
 </tbody>
 </table>
-<p>The music one accepts a link or a name, searches for the video, adds
-it to the queue and replies with the title. In <em>Preferences</em>,
-<em>Music</em>, <em>Audience requests</em> it is limited to videos up to
-10 minutes, no live streams, scheduled or playlists, one per person
-every 120 seconds, with its wait and permission.</p>
-<p>The streamer removes it from <em>Music</em>. If it is not added,
-Guyrapu warns with the reason and, if the reply check box is selected,
-replies in the YouTube chat.</p>
+<p>The music one accepts a link or a name, adds the song to the queue
+and replies with the title. Its limits are in <a
+href="#pedidos-del-publico">Audience requests</a>.</p>
 <h3 id="alerts"><a id="alertas"></a>Alerts</h3>
-<p>Alerts show an image and a card on the video and a text in the chat,
-which Guyrapu writes and the voice reads, for a Super Chat, membership,
-follower or TikTok gift. To create one:</p>
+<p>An alert appears when a Super Chat, a membership, a follower or a
+TikTok gift arrives. It can show a card with an image on the video and
+write in the chat. To create one:</p>
 <ol type="1">
 <li>In <em>Alerts</em>, press <em>Add</em>.</li>
 <li>Type the <em>Name</em>, choose the <em>Event</em> and type the
@@ -1825,8 +2093,8 @@ follower or TikTok gift. To create one:</p>
 <em>Chat and video</em> in <em>Show in</em>.</li>
 <li>Press <em>OK</em>.</li>
 </ol>
-<p><em>Results</em> says «The alert Thanks for the Super Chat
-responded». Fields and variables: <a href="#contenido">Content</a>.</p>
+<p>In addition to the fields of <a href="#contenido">Content</a>, an
+alert has these:</p>
 <table>
 <thead>
 <tr>
@@ -1838,22 +2106,22 @@ responded». Fields and variables: <a href="#contenido">Content</a>.</p>
 <tbody>
 <tr>
 <td><em>Name</em></td>
-<td>Its name.</td>
+<td>The one that appears in the list.</td>
 <td></td>
 </tr>
 <tr>
 <td><em>Event</em></td>
-<td><em>Super Chats and gifts</em> or another.</td>
+<td>What triggers it, for example <em>Super Chats and gifts</em>.</td>
 <td></td>
 </tr>
 <tr>
 <td><em>Minimum amount</em></td>
-<td>Amount to trigger it.</td>
+<td>From which amount it appears.</td>
 <td></td>
 </tr>
 <tr>
 <td><em>Permission and cooldown</em></td>
-<td>Permission and frequency.</td>
+<td>The people who trigger it and the time between one and another.</td>
 <td></td>
 </tr>
 </tbody>
@@ -1877,10 +2145,10 @@ Ana.».</td>
 </table>
 <h3 id="scheduled-messages"><a id="mensajes-automaticos"></a>Scheduled
 messages</h3>
-<p>Scheduled messages appear on their own every so often. With the
-Google session started and a YouTube live stream connected, the audience
-sees the image and the text on the video. The text appears in the chat
-and the voice reads the message. To create one:</p>
+<p>A scheduled message appears on its own every so often, on the video,
+in the chat or in both. To write in the chat, the <a
+href="#sesion-google">Google session</a> and a connected YouTube live
+stream are needed. To create one:</p>
 <ol type="1">
 <li>In <em>Scheduled messages</em>, press <em>Add</em>.</li>
 <li>Type the <em>Name</em> and the <em>Text</em>.</li>
@@ -1889,44 +2157,21 @@ in <em>Show in</em>.</li>
 <li>Type the <em>Minimum interval, in minutes</em> and press
 <em>OK</em>.</li>
 </ol>
-<p><code>F2</code> says what is on the video. Common fields: <a
-href="#contenido">Content</a>.</p>
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>What it does</th>
-<th>Default</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><em>Name</em></td>
-<td>Its name.</td>
-<td></td>
-</tr>
-<tr>
-<td><em>Minimum interval, in minutes</em></td>
-<td>Time between messages.</td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<p>You can also duplicate, sort, preview, export and import them. The
-video ones enter with an animation in OBS, stay for their seconds,
-appear one at a time and respect <em>Chat messages in between</em>.</p>
-<p>YouTube blocks links: type the user name. If it returns an error, the
-messages stop and Guyrapu warns once. <code>Delete</code> removes the
-chosen message.</p>
+<p>The other fields are those of <a href="#contenido">Content</a>. They
+appear one at a time, and <em>Chat messages in between</em> prevents
+them from appearing one after another when nobody writes.</p>
+<p>YouTube blocks links in the chat, so it is best to type the user
+name. If YouTube rejects a message, scheduled messages stop and Guyrapu
+warns once.</p>
 <h3 id="polls"><a id="encuestas"></a>Polls</h3>
-<p>Polls collect votes: you type the question, the options and the
-duration, choose <em>Video</em> and start the poll from
-<em>Interaction</em>. The audience sees it with the votes and the time,
-and votes with <code>!1</code> or <code>!2</code> from any chat.
-<code>Ctrl+Alt+Shift+I</code> reads the poll and
-<code>Ctrl+Alt+Shift+E</code> closes it early. The voice says «10
-seconds left in the poll.» and «Uno is in the lead with 3 votes.» when
-the leader changes.</p>
+<p>In a poll, the audience votes from the chat with <code>!1</code>,
+<code>!2</code> and the numbers that follow. It has a question, its
+answers and a duration, and it is started from the <em>Polls</em> page
+with a connected live stream or in a rehearsal. The votes and the time
+left are shown on the video.</p>
+<p><code>Ctrl+Alt+Shift+I</code> reads how it is going and
+<code>Ctrl+Alt+Shift+E</code> closes it early. The voice warns when 10
+seconds remain and when the leader changes.</p>
 <table>
 <thead>
 <tr>
@@ -1939,28 +2184,24 @@ the leader changes.</p>
 <tr>
 <td><em>Notify when 10 seconds remain and when the leader
 changes</em></td>
-<td>Silences these notices.</td>
+<td>Gives those two notices.</td>
 <td>Selected</td>
 </tr>
 </tbody>
 </table>
 <h3 id="questions"><a id="preguntas"></a>Questions</h3>
 <p>The audience leaves questions with <code>!pregunta</code> or
-<code>!q</code>, one per person. <em>Questions</em> shows the queue up
-to date. Select it and press <em>Show on the video</em>: it appears in
-the card. <code>Ctrl+Alt+Shift+R</code> reads the first one in the
-queue. You can mark it as answered, delete it or clear the queue. Each
-question has its own style.</p>
+<code>!q</code>, one per person, and the <em>Questions</em> page shows
+them in order of arrival. <em>Show on the video</em> puts the chosen one
+in the audience's view. Afterwards you can mark it as answered or delete
+it. <code>Ctrl+Alt+Shift+R</code> reads the first one in the queue.</p>
 <h3 id="goals"><a id="metas"></a>Goals</h3>
-<p>Goals follow the progress of the live stream: they count likes,
-followers, members, gifts or Super Chats, with your target, style and
-celebration. When they are reached, a sound plays and the audience sees
-the card; the fixed progress, «Followers: 12 of 50», updates on its
-own.</p>
-<p>The voice says «Goal Followers: halfway, 25 of 50» and, at 90
-percent, «Goal Followers: close to the target, 45 of 50». TikTok like
-goals follow their number, including the ones that arrived before you
-connected the chat.</p>
+<p>A goal counts likes, followers, members, gifts or Super Chats up to
+the target you set. The audience can see the progress on the video, such
+as «Followers: 12 of 50», and a card when it is reached. The voice warns
+at halfway, near the target and when it is reached.</p>
+<p>The TikTok like ones also count the ones that arrived before
+connecting the chat.</p>
 <table>
 <thead>
 <tr>
@@ -1972,155 +2213,125 @@ connected the chat.</p>
 <tbody>
 <tr>
 <td><em>Notify at halfway and near the target</em></td>
-<td>Silences these notices.</td>
+<td>Gives those two notices.</td>
 <td>Selected</td>
 </tr>
 </tbody>
 </table>
 <h3 id="media"><a id="medios"></a>Media</h3>
-<p>The <em>Media</em> folder is next to the application; <em>Open
-folder</em> opens it in File Explorer. Copy there an image
-(<code>.png</code>, <code>.jpg</code>, <code>.jpeg</code>,
-<code>.bmp</code>, <code>.gif</code>), a video (<code>.mp4</code>,
-<code>.webm</code>, <code>.mov</code>, <code>.mkv</code>) or a sound
-(<code>.wav</code>, <code>.mp3</code>, <code>.ogg</code>,
-<code>.m4a</code>) and it appears when you come back to the page.
-<em>Listen</em> plays the media item and says its name and description;
-pressing it again or <code>Esc</code> stops it. The audience hears or
-sees it if a command or an alert shows it on the video.</p>
-<p><em>Describe image</em> asks the artificial intelligence for a
-sentence about the image or GIF, so that <code>F2</code> and the list
-say what the audience sees. Sounds and videos are matched in volume when
-added. <em>Volume of the media in the video</em> balances them with the
-voice and the game. The <em>Volume</em> of sounds and videos, in <em>Add
-media</em> or <em>Edit media</em>, goes from 0 to 200 and adds to the
-matching and the general volume; <em>Listen</em> uses it.</p>
-<p><em>Create command</em> opens the dialog with that media item and a
-suggested name; when you accept, Guyrapu says «Command added» and it
-remains in <em>Commands</em>. You can add, edit, duplicate, export and
-import media items; <em>Delete</em> also deletes the file.</p>
+<p>Media are the images, videos and sounds used by commands, alerts,
+scheduled messages and goals. They are added with <em>Add</em>, or by
+copying them into the folder that <em>Open folder</em> opens:</p>
+<ul>
+<li>Images: <code>.png</code>, <code>.jpg</code>, <code>.jpeg</code>,
+<code>.bmp</code> and <code>.gif</code>.</li>
+<li>Videos: <code>.mp4</code>, <code>.webm</code>, <code>.mov</code> and
+<code>.mkv</code>.</li>
+<li>Sounds: <code>.wav</code>, <code>.mp3</code>, <code>.ogg</code> and
+<code>.m4a</code>.</li>
+</ul>
+<p><em>Listen</em> plays the media item and says its description.
+<code>Esc</code> stops it. <em>Describe image</em> asks the artificial
+intelligence for a sentence about the image, to know what the audience
+sees. <em>Create command</em> prepares a command with that media
+item.</p>
+<p>Guyrapu matches the volume of sounds and videos when they are added.
+Each one also has its <em>Volume</em>, from 0 to 200, and <em>Volume of
+the media in the video</em> balances them all with the voice and the
+game.</p>
+<p><em>Delete</em> also deletes the file, and before that says how many
+<em>Interaction</em> items use it.</p>
 <h3 id="styles"><a id="estilos"></a>Styles</h3>
-<p>Styles define the font, colors by name, background, area and
-animation of the messages on the video. In <em>Styles</em> you can
-create, duplicate, export and import them. Press <em>Set as
-default…</em> on a style to use it in commands. Each style can be the
-default for scheduled messages, commands, alerts, polls or goals, and
-each item uses the one for its type. <em>Test</em>, here and in
-<em>Scheduled messages</em>, builds the card off air and says where it
-appears, how much space it takes and whether it has font or contrast
-problems.</p>
+<p>A style defines the font, the colors, the background, the area and
+the animation of what appears on the video. <em>Set as default…</em>
+leaves it for all the items of a type, for example alerts.</p>
+<p><em>Test</em> builds the card off air and says where it appears, how
+much space it takes and whether it has font or contrast problems. That
+way you can know how it looks without seeing it.</p>
 <h3 id="blocked-words"><a id="palabras-bloqueadas"></a>Blocked
 words</h3>
-<p>Blocked words are hidden in the name and the text of the audience
-shown by command replies. For example, <code>spam</code> becomes
-<code>***</code>. Text made almost entirely of symbols is not shown.</p>
+<p>The words on this page are hidden in what the video shows of the
+audience, in the name and in the text. For example, <code>spam</code>
+becomes <code>***</code>. Text made almost entirely of symbols is not
+shown.</p>
 <h3 id="test-without-a-live-stream"><a id="probar-sin-directo"></a>Test
 without a live stream</h3>
 <p><em>Test without a live stream…</em>, in the <em>Interaction</em>
-menu, and the <em>Test without a live stream</em> button rehearse
-without going on air. You cannot open it with a live stream connected.
-With OBS closed, a dialog warns that what goes to the video will not be
-seen and offers <em>Open OBS</em>, <em>Continue without OBS</em> or
-<em>Cancel</em>.</p>
-<p>In <em>Platform</em> you choose YouTube or TikTok. <em>Type</em>: on
-YouTube, <em>Message</em>, <em>Super Chat</em>, <em>Membership</em>; on
-TikTok, <em>Message</em>, <em>Gift</em>, <em>New follower</em>,
-<em>Likes</em>, <em>Shared live streams</em>. YouTube also shows
-<em>Role</em>: <em>Public</em>, <em>Moderator</em>, <em>Channel
-owner</em>. You type the author and what the type asks for, and press
-<em>Send</em>.</p>
-<p><code>Ctrl+Shift+F2</code> or <em>Describe how it looks</em> ask the
-artificial intelligence to describe how what you last sent ended up on
-the video, even if it is not on screen.</p>
-<p><em>Results</em> keeps for each send the time, what you sent and the
-response. For example: «The command !hola responded.», «The alert Thanks
-for the Super Chat responded.», «Vote counted in the poll», «Question
-added to the Questions page.» or «The goal advanced to 12 of 50.». If
-nothing responds:</p>
-<ul>
-<li>«no command or alert uses that message» or «no alert uses that
-event», when there is no match.</li>
-<li>«the command … is in cooldown, seconds left», or the same for an
-alert.</li>
-<li>«the command … is only for …», if the permission excludes the
-author; «the command … is paused» or «commands are paused», if they are
-stopped.</li>
-</ul>
-<p>What goes to the video is seen in OBS as in a live stream, without
-posting in the chats or the voice reading it. When you close it, the
-rehearsal ends and what was left is discarded.</p>
+menu, rehearses what you prepared without going on air or writing in any
+chat. It does not open with a live stream connected.</p>
+<ol type="1">
+<li>Choose the <em>Platform</em> and the <em>Type</em>, for example a
+message, a Super Chat or a gift.</li>
+<li>Type the author and what the type asks for.</li>
+<li>Press <em>Send</em>.</li>
+</ol>
+<p><em>Results</em> says what responded, such as «The command !hola
+responded.» or «The goal advanced to 12 of 50.». If nothing responded,
+it says why: there is no command for that message, it is in cooldown or
+paused, or the permission does not reach that person.</p>
+<p>What goes to the video is seen in OBS. <em>Describe how it looks</em>
+asks the artificial intelligence to tell how what you last sent ended
+up. When you close the window, the rehearsal ends and nothing you sent
+remains.</p>
 <h3 id="global-shortcuts">Global shortcuts</h3>
-<p>The global <code>Ctrl+Alt+Shift</code> shortcuts of the interaction
-work even when the focus is in another application. They pause, skip and
-clear what appears on the video. They mute the media and turn on panic
-mode. They turn scheduled messages on or off and pause commands. They
-close the poll, read the next question and say the interaction status.
-They are in the table <a href="#keyboard-shortcuts">Keyboard
-shortcuts</a>, in the family <em>Live interaction</em>.</p>
+<p>The interaction shortcuts start with <code>Ctrl+Alt+Shift</code> and
+work from any application, also from a game. They let you pause, skip or
+clear what appears on the video, mute the media, pause commands and
+close the poll. Panic mode empties the video at once and lets nothing
+else in until you turn it off. They are in the table <a
+href="#keyboard-shortcuts">Keyboard shortcuts</a>, in the family
+<em>Live interaction</em>.</p>
 <h2 id="downloads-and-history"><a id="descargas"></a>Downloads and
 history</h2>
 <p>The <em>Download manager</em> saves videos, audio or YouTube
-playlists in MP4, WebM, MP3 or M4A, two at a time. It stays in the
+playlists in MP4, WebM, MP3 or M4A. What is downloaded stays in the
 Downloads folder, next to the application. The <em>Live stream
-history</em> saves what you watched by platform.</p>
+history</em> remembers the live streams you opened.</p>
 <h3 id="downloading">Downloading</h3>
 <ol type="1">
 <li>Open <em>Download manager</em> with <code>Ctrl+Shift+D</code>.</li>
-<li>Search in <em>Search on YouTube</em> and press <code>Space</code> on
-a result to play it in the music without downloading it.</li>
-<li>Press <em>Show more</em>: it can always be reached with
-<code>Tab</code> and says when there are no more.</li>
+<li>In <em>Search on YouTube</em>, type in <em>Search or paste link</em>
+and press <em>Search</em>.</li>
+<li>Press <code>Space</code> on a result to play it in the music without
+downloading it.</li>
+<li>Choose <em>Format</em> and <em>Quality</em>, which are next to
+<em>Download</em>, and press <em>Download</em>.</li>
 </ol>
-<p>NVDA names the results and downloads lists. If a download does not
-advance in two minutes, Guyrapu stops it and warns with an error;
-<em>Retry</em> resumes it. If the connection was lost, the error says so
-without a code. If they fail, use <em>Update yt-dlp…</em>, in the
-<em>Tools</em> menu.</p>
+<p>To see more results, press <em>Show more</em>. Downloads go two at a
+time, and the rest wait in the queue.</p>
+<p>If a download does not advance in two minutes, Guyrapu stops it and
+warns. <em>Retry</em> resumes it where it left off. If they all fail,
+use <em>Update yt-dlp…</em>, in the <em>Tools</em> menu.</p>
 <h3 id="viewing-the-history">Viewing the history</h3>
-<p>It has one tab for YouTube and another for TikTok. Each list has a
-context menu. An empty tab says there are no entries for that
-platform.</p>
+<p>The <em>Live stream history</em> has one tab for YouTube and another
+for TikTok. <code>Enter</code> opens the chosen live stream again.</p>
 <h2 id="spoken-status">Spoken status</h2>
-<p><em>Announce status</em>, in the <em>Voice</em> menu, summarizes the
+<p><code>F2</code> says in a few sentences how everything is going: the
 connection, the live stream, the viewers, the messages read and the
-donations with short and consistent sentences. With YouTube and TikTok,
-the viewers are from both platforms. It is chosen in
-<em>Preferences</em>, <em>Status (F2)</em> category. Twice in a row, it
-opens <em>Session status</em>, with one piece of data per line.</p>
-<p>In <em>Preferences</em>, <em>What F2 says</em> is a single list with
-check boxes.</p>
-<table>
-<thead>
-<tr>
-<th>Key</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Up Arrow</code> / <code>Down Arrow</code></td>
-<td>Move through the list</td>
-</tr>
-<tr>
-<td><code>Space</code></td>
-<td>Select or clear the row</td>
-</tr>
-</tbody>
-</table>
-<p>With <code>F2</code>, it says what part of the frames of the last
-minute was seen with delay, which is seen stuttering, even if there are
-no overload notices. <code>Ctrl+Alt+Shift+I</code> says the interaction:
-poll with votes, battle, goal, what is seen on the video and how many
-questions are waiting. If there is nothing, it says so.</p>
+donations. It is also in the <em>Voice</em> menu, as <em>Announce
+status</em>. Twice in a row, it opens <em>Session status</em>, with one
+piece of data per line.</p>
+<p>While you broadcast, it also says what part of the frames of the last
+minute was seen with delay, which is what the audience sees
+stuttering.</p>
+<p>The data is chosen in <em>Preferences</em>, <em>Status (F2)</em>
+category, in the <em>What F2 says</em> list. <code>Space</code> selects
+or clears each one.</p>
+<p><code>Ctrl+Alt+Shift+I</code> does the same with the interaction: the
+poll, the battle, the goal, what is seen on the video and how many
+questions are waiting.</p>
 <h2 id="asking-the-ai"><a id="ia"></a>Asking the AI</h2>
 <p>An artificial intelligence looks at an OBS capture and describes what
-is seen, such as a source in black. It needs OBS open and a provider
-key.</p>
+it sees, for example if the camera is covered or if a source is seen in
+black. OBS open, or a video in the player, and a provider key are
+needed.</p>
 <h3 id="preparing-the-query">Preparing the query</h3>
 <ol type="1">
 <li>In <em>Preferences</em>, <em>Artificial intelligence</em> category,
-choose the provider (Google Gemini, OpenAI, Anthropic or OpenRouter),
-the key and the model.</li>
+choose the provider (Google Gemini, OpenAI, Anthropic, OpenRouter,
+OpenCode Go, Command Code or another one compatible with OpenAI), the
+key and the model. <em>Get key</em> opens the provider's page to obtain
+it.</li>
 <li>When the models are updated, it tests the chosen one with your key
 and warns if it does not respond or is paid.</li>
 </ol>
@@ -2128,11 +2339,11 @@ and warns if it does not respond or is paid.</li>
 the expected one, it warns and offers to use it anyway.</p>
 <h3 id="asking">Asking</h3>
 <ol type="1">
-<li>Open <em>Ask the AI about the picture…</em>, in the <em>Artificial
+<li>Open <em>Ask AI about the picture…</em>, in the <em>Artificial
 intelligence</em> menu.</li>
-<li>With <em>Add screenshot</em>, choose a scene, a source or the frame
-of the player, with OBS open or closed.</li>
-<li>Type the question in <em>Message</em>.</li>
+<li>With <em>Add screenshot</em>, choose a scene, a source or the player
+image.</li>
+<li>Type the question in <em>Message</em> and send it.</li>
 </ol>
 <table>
 <thead>
@@ -2160,30 +2371,25 @@ of the player, with OBS open or closed.</li>
 </tr>
 </tbody>
 </table>
-<p><em>Quick AI question</em> sends the scene and reads the response
-without opening windows; with OBS closed it describes the frame of the
-player and in audio-only mode it says there is no picture. If it is
-canceled, it warns.</p>
-<p>The conversation has a context menu. <em>Save conversation…</em>, in
-the menu of <em>Conversation</em>, saves everything to a text file. The
-AI quotes the text of signs, alerts and the chat on the video exactly as
-it is written. With models that allow it, the responses are more
-consistent.</p>
-<p>The capture and what you type go to the provider; the first send asks
-for confirmation. A black capture, such as the one from the NVDA screen
-curtain, is not sent: change the capture method in OBS to Windows
-10.</p>
+<p>The quick query is used to know how the scene looks without opening
+any window. With OBS closed, it describes the player image.</p>
+<p>The capture and what you type are sent to the provider, and Guyrapu
+asks for confirmation the first time. A black capture is not sent. If
+the cause is the NVDA screen curtain, change the capture method in OBS
+to Windows 10.</p>
 <h2 id="ai-apps"><a id="aplicaciones-ia"></a>AI apps</h2>
-<p>An AI application on this computer, such as Claude Code, queries and
-operates Guyrapu as its user would, and Guyrapu announces every change.
-Unlike «Ask the AI», this application reads the status and the manual
-and can act on OBS and the settings.</p>
+<p>An AI application installed on the computer, such as Claude Code, can
+handle Guyrapu for you. You ask it in words to create a scene, change a
+setting or create a command, and Guyrapu says each change.</p>
 <ol type="1">
 <li>Open <em>Preferences</em>, <em>AI applications</em> category.</li>
 <li>Turn on <em>Allow an AI application on this computer to use
 Guyrapu</em>.</li>
-<li>Choose the application in <em>AI application</em> and press <em>Copy
-configuration</em> to paste it into that application.</li>
+<li>Choose the application in <em>AI application:</em>: Claude Code,
+Codex, opencode, Claude Desktop, Cursor or Other application.</li>
+<li>If it is installed, <em>Add Guyrapu</em> connects it; <em>Remove
+Guyrapu</em> disconnects it. <em>Copy configuration</em> copies the text
+to paste it by hand.</li>
 <li>Press <em>Open the request log</em> to see what it requested.</li>
 </ol>
 <table>
@@ -2229,8 +2435,9 @@ not notify</em>.</td>
 </thead>
 <tbody>
 <tr>
-<td>Status and manual</td>
-<td>Read the status of Guyrapu and the installed manual.</td>
+<td>Status and session</td>
+<td>Read the status of Guyrapu, what happens in the session and the
+installed manual.</td>
 </tr>
 <tr>
 <td>Scenes</td>
@@ -2279,21 +2486,43 @@ stream creation, download numbering, AI and its provider and model,
 camera and OBS clips.</td>
 </tr>
 <tr>
+<td>Music</td>
+<td>Read what is playing, the queue, the volume and the repeat mode;
+play, pause, change song, stop and adjust the volume.</td>
+</tr>
+<tr>
+<td>Interaction</td>
+<td>Read, create, change and delete commands, alerts, scheduled
+messages, polls and goals.</td>
+</tr>
+<tr>
+<td>Polls</td>
+<td>Read the open poll and its votes; start a saved one or close it.
+Starting needs a live stream or a rehearsal; if there is none, it says
+so.</td>
+</tr>
+<tr>
+<td>Sounds and F2</td>
+<td>Silence or turn on sounds and choose which parts of F2 are
+spoken.</td>
+</tr>
+<tr>
+<td>Chat on video designs</td>
+<td>See how each design looks on an OBS scene before choosing it;
+create, change, rename and delete custom designs, test them in OBS
+before saving them and describe how they look.</td>
+</tr>
+<tr>
 <td>Problem reports</td>
 <td>Build a report without personal data or audience text and publish it
 on GitHub only with approval.</td>
 </tr>
 </tbody>
 </table>
-<p>The stream key is never disclosed. With <em>View only: the AI
-application cannot change anything</em> turned on, the application
-changes nothing. It can only add sources and change what they capture on
-air if that option is turned on; a source added to the on-air scene
-enters hidden until it checks what it shows. Each notice says which
-application did it.</p>
-<p>To know what it can do, ask the AI application, for example «What can
-you do with Guyrapu?». It answers with this section.</p>
-<h2 id="google-session">Google session</h2>
+<p>The application never knows the stream key. A source it adds to the
+on-air scene enters hidden until it checks what it shows. You can also
+ask it «What can you do with Guyrapu?».</p>
+<h2 id="google-session"><a id="sesion-google"></a>Google session</h2>
 <p>The Google session lets you moderate, write in the chat, comment on
 videos and create the YouTube live stream. Without it, everything else
 works.</p>
@@ -2303,16 +2532,32 @@ works.</p>
 </ol>
 <p>The YouTube and Restream sessions are saved encrypted with your
 Windows account: if you copy the application folder to another computer,
-start them again. The daily YouTube quota is shared. The estimated quota
-is updated once a week with the costs published by Google. To have your
-own, see the <a href="../CONFIGURACION_API.html">API setup guide</a>.</p>
+start them again.</p>
+<p>YouTube limits how much can be requested per day, and that limit is
+shared among everyone who uses Guyrapu. To have your own, see the <a
+href="../CONFIGURACION_API.html">API setup guide</a>.</p>
+<h2 id="tiktok-session"><a id="sesion-tiktok"></a>TikTok session</h2>
+<p>The TikTok session lets you write in the chat of TikTok live streams.
+Without it, everything else works.</p>
+<ol type="1">
+<li>Open <em>Preferences</em>, <em>TikTok</em> category.</li>
+<li>Press <em>Sign in</em>: a Microsoft Edge window opens that only
+Guyrapu uses.</li>
+<li>Sign in to TikTok and close the Edge window.</li>
+</ol>
+<p>The page shows the account that is signed in. To close it, press
+<em>Sign out</em> and confirm.</p>
 <h2 id="preferences"><a id="preferencias"></a>Preferences</h2>
 <p><em>Preferences…</em>, in the <em>Tools</em> menu, brings together
 the configuration by categories. Changes are applied when you press
-<em>Save</em>. Each category is prepared the first time you choose it,
-so the window opens faster. Preferences are saved in
-<code>config.ini</code> and <code>sounds.ini</code>, in the
-<code>data</code> folder next to the application.</p>
+<em>Save</em>, and stay in the <code>data</code> folder, next to the
+application.</p>
+<p>The categories are in a list, grouped by topic: first those of the
+application, and then those of reading, live stream, accounts, broadcast
+and media.</p>
+<p>To reach an option without remembering its category, press <em>Search
+for an option…</em> or <code>Ctrl+F</code> and type part of its
+name.</p>
 <table>
 <thead>
 <tr>
@@ -2334,7 +2579,8 @@ so the window opens faster. Preferences are saved in
 </tr>
 <tr>
 <td><em>Also show important notices in a message box</em></td>
-<td>Shows the result of what you do in a dialog.</td>
+<td>Shows important notices also in a dialog, which waits until you
+close it.</td>
 <td>Cleared</td>
 </tr>
 </tbody>
@@ -2482,7 +2728,7 @@ opening menus.</p>
 </tr>
 <tr>
 <td><code>Ctrl+Shift+A</code></td>
-<td>Scheduled messages</td>
+<td>Open the Interaction window</td>
 </tr>
 <tr>
 <td><code>Ctrl+Shift+H</code></td>
@@ -2762,12 +3008,40 @@ recent messages (Ctrl+Shift)</h3>
 <td>Read the last message</td>
 </tr>
 <tr>
-<td><code>Ctrl+Shift+2</code> to <code>Ctrl+Shift+9</code></td>
-<td>Read from the second to the ninth from the end</td>
+<td><code>Ctrl+Shift+2</code></td>
+<td>Read message 2 from the end</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+3</code></td>
+<td>Read message 3 from the end</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+4</code></td>
+<td>Read message 4 from the end</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+5</code></td>
+<td>Read message 5 from the end</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+6</code></td>
+<td>Read message 6 from the end</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+7</code></td>
+<td>Read message 7 from the end</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+8</code></td>
+<td>Read message 8 from the end</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+9</code></td>
+<td>Read message 9 from the end</td>
 </tr>
 <tr>
 <td><code>Ctrl+Shift+0</code></td>
-<td>Read the tenth from the end</td>
+<td>Read message 10 from the end</td>
 </tr>
 </tbody>
 </table>
@@ -2796,8 +3070,9 @@ keyboard they are <code>Ctrl+Shift+'</code> and
 sounds and Guyrapu says which one.</p>
 <h2 id="updating">Updating</h2>
 <p>The update dialog looks for a new version, shows what is new and
-installs it. It opens with <em>Check for updates…</em>, in the
-<em>Help</em> menu.</p>
+installs it. It only installs versions signed by their author and never
+one that is not newer than the installed one. It opens with <em>Check
+for updates…</em>, in the <em>Help</em> menu.</p>
 <ol type="1">
 <li>Read what is new and confirm the installation.</li>
 <li>Press <em>Open the page</em> to see it on the web.</li>
@@ -2808,11 +3083,12 @@ version does not open, it recovers the previous one on its own.
 <em>Update channel</em>, in <em>Preferences</em>, <em>General</em>
 category, chooses between stable and beta versions.</p>
 <h2 id="common-problems">Common problems</h2>
-<p>The usual problems and what to do in each case.</p>
 <h3 id="no-voices">No voices</h3>
 <p>Add a voice in <em>Settings, Time &amp; language, Speech</em>, or
 choose the OneCore engine in <em>Preferences</em>, <em>Voices</em>
-category. Windows 11 neural voices do not appear in SAPI 5.</p>
+category. Windows 11 neural voices do not appear in SAPI 5. If the
+chosen engine does not work on the computer, that page warns about it
+and suggests a natural Windows or Piper voice.</p>
 <h3 id="windows-protected-your-pc">“Windows protected your PC”</h3>
 <p>The notice appears because the executable is not signed. Choose
 <em>More information</em> and then <em>Run anyway</em>.</p>
