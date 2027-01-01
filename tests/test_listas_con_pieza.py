@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Toda lista de la interfaz usa la pieza común o está anotada como pendiente."""
 
+import ast
 import unittest
 from pathlib import Path
 
@@ -29,6 +30,31 @@ PENDIENTES = {
         "lista de solo lectura sin acciones, en dialogo_estado.py:39"),
     "gui_construccion.py": "todavía no pasó a la pieza común",
 }
+
+# Lo que una lista vacía dice en una sola frase, con el motivo.
+VACIOS_CORTOS = {
+    "buscar_ventana.py": "va detrás de «No hay resultados para…»",
+    "elegir_de_lista.py": "el cuadro no se abre sin opciones",
+}
+
+
+def _vacios(texto):
+    """El texto de cada constante que dice qué muestra una lista vacía."""
+    for nodo in ast.parse(texto).body:
+        if not isinstance(nodo, ast.Assign):
+            continue
+        if "VACIO" not in getattr(nodo.targets[0], "id", ""):
+            continue
+        for hijo in ast.walk(nodo.value):
+            if isinstance(hijo, ast.Constant) and isinstance(hijo.value, str):
+                yield hijo.value
+
+
+def _sin_explicar(textos, cortos):
+    """Los módulos con una lista vacía que dice solo que está vacía."""
+    return sorted({nombre for nombre, texto in textos.items()
+                   if nombre not in cortos
+                   and any(". " not in vacio for vacio in _vacios(texto))})
 
 
 def _crea_lista(texto):
@@ -88,6 +114,17 @@ class ListasConPiezaTest(unittest.TestCase):
     def test_pendientes_que_ya_no_corresponden(self):
         _, vencidos = _revisar(_leer_ui(), PENDIENTES)
         self.assertEqual(vencidos, [], _detalle_vencidos(vencidos))
+
+    def test_una_lista_vacia_dice_que_va_a_haber(self):
+        textos = _leer_ui()
+        self.assertEqual([], _sin_explicar(textos, VACIOS_CORTOS))
+        self.assertGreater(sum(1 for texto in textos.values()
+                               for _ in _vacios(texto)), 30)
+
+    def test_detecta_una_lista_vacia_sin_explicar(self):
+        textos = {"mala.py": 'VACIO = N_("No hay temas.")',
+                  "buena.py": 'VACIO = N_("No hay temas. Usa Agregar.")'}
+        self.assertEqual(["mala.py"], _sin_explicar(textos, {}))
 
 
 if __name__ == "__main__":
