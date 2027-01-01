@@ -110,7 +110,7 @@ Dirección directa:
 
 Con esto ya se pueden **leer comentarios**. En Guyrapu: menú Herramientas,
 **Preferencias…**, categoría **YouTube**, pegar la clave en el campo **Clave
-de API**, pulsar **Guardar claves** y cerrar. Quien solo quiera leer ha terminado aquí.
+de API** y pulsar **Guardar**. Quien solo quiera leer ha terminado aquí.
 
 ---
 
@@ -194,8 +194,7 @@ Dirección directa:
 1. Abrir Guyrapu, menú Herramientas, **Preferencias…**, categoría **YouTube**.
 2. Pegar la **clave de API** del paso 3, y el **ID de cliente** y el **Secreto de
    cliente** del paso 5, cada uno en su campo.
-3. Pulsar **Guardar claves**.
-4. Pulsar **Iniciar sesión**. Se abre el navegador.
+3. Pulsar **Iniciar sesión**. Las claves quedan guardadas y se abre el navegador.
 
 En el navegador, la secuencia es de tres pantallas:
 
