@@ -17,7 +17,7 @@ import wx
 from guyrapu.core import diagnostico
 from guyrapu.core.config import APP_NAME
 from guyrapu.core.idioma import _
-from guyrapu.restream import canal_youtube, resumen_cuenta
+from guyrapu.restream import canal_youtube
 from guyrapu.restream.api import ErrorApi
 from guyrapu.ui import ayuda_manual, formulario, paleta, tecla_escape
 from guyrapu.ui import restream_acciones_destino
@@ -151,10 +151,8 @@ class VentanaRestream(wx.Dialog):
         return {destino.id: destino.texto for destino in self._destinos}
 
     def _al_cambiar_pestana(self, evento):
-        seleccion = evento.GetSelection()
-        if self.nb.GetPage(seleccion) is self._pagina_eventos:
+        if self.nb.GetPage(evento.GetSelection()) is self._pagina_eventos:
             self._pagina_eventos.al_mostrarse()
-        self._actualizar_franja(seleccion)
         evento.Skip()
 
     def _actualizar_cuenta(self):
@@ -172,17 +170,13 @@ class VentanaRestream(wx.Dialog):
         self._pagina_perfiles.actualizar()
         self._actualizar_franja()
 
-    def _actualizar_franja(self, seleccion=None):
-        if seleccion is None or not 0 <= seleccion < self.nb.GetPageCount():
-            seleccion = self.nb.GetSelection()
+    def _actualizar_franja(self):
         self._franja.mostrar(
             bool(self._cuenta.conectada()), self._nombre_cuenta,
             self._destinos, self._pagina_perfiles.cantidad(),
             canal_youtube.texto(self._destinos, self._id_canal),
             (self._error_cuenta, self._error_destinos, self._error_perfil),
             self._accion_en_curso if self._trabajo_en_curso else None)
-        self._franja.fijar_pagina(
-            self.nb.GetPage(seleccion) is self._pagina_cuenta)
 
     def _conectar(self):
         self._iniciar_cuenta(
@@ -274,8 +268,7 @@ class VentanaRestream(wx.Dialog):
 
         def _correr():
             try:
-                leidos = [resumen_cuenta.como_destino(destino)
-                          for destino in self._fuente_destinos()]
+                leidos = list(self._fuente_destinos())
             except Exception as exc:
                 self._en_hilo_principal(
                     self._fallo_destinos, exc, pedido)

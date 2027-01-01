@@ -6,14 +6,15 @@ Es lógica pura: no abre ventanas ni sale a la red.
 """
 
 import unittest
-from types import SimpleNamespace
 
 from guyrapu.restream import resumen_cuenta
+from guyrapu.restream.api import Canal
 from guyrapu.restream.perfiles import Perfil
 
 
 def _canal(identificador, texto, activo=True):
-    return SimpleNamespace(id=identificador, texto=texto, activo=activo)
+    plataforma, _separador, nombre = texto.partition(": ")
+    return Canal(identificador, 0, plataforma, nombre, "", activo)
 
 
 def _perfil(nombre="Canal", canales=(1,), orientacion="horizontal",
@@ -35,33 +36,41 @@ class TestResumenCuenta(unittest.TestCase):
         destinos = [_canal(1, "TikTok: uno"), _canal(2, "YouTube: dos",
                                                      activo=False)]
         self.assertEqual(
-            "Cuenta conectada: Ana.\n2 destinos, 1 activo. 3 perfiles.",
+            "Cuenta conectada: Ana.\nDestinos activos: TikTok: uno.\n"
+            "Destinos desactivados: YouTube: dos.\n3 perfiles.",
             resumen_cuenta.resumen(True, "Ana", destinos, 3))
 
     def test_con_cuenta_singulares(self):
         self.assertEqual(
-            "Cuenta conectada: Ana.\n1 destino, 1 activo. 1 perfil.",
+            "Cuenta conectada: Ana.\nDestinos activos: TikTok: uno.\n1 perfil.",
             resumen_cuenta.resumen(
                 True, "Ana", [_canal(1, "TikTok: uno")], 1))
 
     def test_sin_nombre_no_inventa_uno(self):
         self.assertEqual(
-            "Cuenta de Restream conectada.\n1 destino, 1 activo. 1 perfil.",
+            "Cuenta de Restream conectada.\nDestinos activos: TikTok: uno.\n1 perfil.",
             resumen_cuenta.resumen(
                 True, "", [_canal(1, "TikTok: uno")], 1))
 
     def test_sin_destinos_dice_el_paso_que_falta(self):
         self.assertEqual(
-            "Cuenta conectada: Ana.\n0 destinos, 0 activos. 0 perfiles.\n"
+            "Cuenta conectada: Ana.\nNo hay destinos activos.\n0 perfiles.\n"
             "Todavía no hay destinos. Agrégalos en la pestaña Destinos.",
             resumen_cuenta.resumen(True, "Ana", [], 0))
 
     def test_con_destinos_y_sin_perfiles_dice_el_paso_que_falta(self):
         self.assertEqual(
-            "Cuenta conectada: Ana.\n1 destino, 1 activo. 0 perfiles.\n"
+            "Cuenta conectada: Ana.\nDestinos activos: TikTok: uno.\n0 perfiles.\n"
             "Todavía no hay perfiles. Créalos en la pestaña Perfiles.",
             resumen_cuenta.resumen(
                 True, "Ana", [_canal(1, "TikTok: uno")], 0))
+
+    def test_p6_sin_destinos_activos_lo_dice_y_lista_los_desactivados(self):
+        self.assertEqual(
+            "Cuenta conectada: Ana.\nNo hay destinos activos.\n"
+            "Destinos desactivados: YouTube: dos.\n1 perfil.",
+            resumen_cuenta.resumen(
+                True, "Ana", [_canal(2, "YouTube: dos", activo=False)], 1))
 
     def test_con_destinos_y_perfiles_no_dice_ningun_paso(self):
         texto = resumen_cuenta.resumen(
@@ -74,7 +83,7 @@ class TestResumenCuenta(unittest.TestCase):
             youtube="YouTube en Restream: uno.",
             errores=("No se pudieron leer los destinos.", ""))
         self.assertEqual(
-            "Cuenta conectada: Ana.\n1 destino, 1 activo. 1 perfil.\n"
+            "Cuenta conectada: Ana.\nDestinos activos: TikTok: uno.\n1 perfil.\n"
             "YouTube en Restream: uno.\n"
             "No se pudieron leer los destinos.",
             texto)

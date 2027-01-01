@@ -38,11 +38,23 @@ class TestFuente(unittest.TestCase):
 
     def test_p1_el_detalle_va_debajo_del_nombre(self):
         fila = FilaFuente(
-            "Cámara", "Cámara, oculta, cámara", False, False,
-            tipo="cámara", posicion="", detalle="cámara")
+            "Webcam", "Webcam, oculta, cámara", False, False,
+            tipo="cámara", posicion="", detalle="")
         self.assertEqual(
             fila_obs.fuente(fila),
-            Fila("Cámara", "cámara", "", "", "", "Oculta"))
+            Fila("Webcam", "", "cámara", "", "", "Oculta"))
+
+    def test_p4_el_tipo_va_a_la_derecha_y_no_ocupa_el_segundo_renglon(self):
+        fila = FilaFuente(
+            "Juego", "Juego, en todo el vídeo, visible", True, False,
+            tipo="imagen", posicion="en todo el vídeo", detalle="en todo el vídeo")
+        self.assertEqual(
+            fila_obs.fuente(fila),
+            Fila("Juego", "en todo el vídeo", "imagen"))
+
+    def test_p4_un_tipo_igual_al_nombre_no_se_repite(self):
+        fila = FilaFuente("Juego", "Juego", True, False, tipo="juego")
+        self.assertEqual(fila_obs.fuente(fila), Fila("Juego", ""))
 
     def test_p1_sin_detalle_el_campo_es_vacio(self):
         fila = FilaFuente("Juego", "Juego", True, False)
@@ -67,12 +79,11 @@ class TestFuente(unittest.TestCase):
             elementos, 1600, 900,
             {"Captura": "captura de ventana", "Juego": "imagen"},
             al_aire=False)
-        self.assertEqual(
-            captura.detalle, "captura de ventana, posición bloqueada")
+        self.assertEqual(captura.detalle, "posición bloqueada")
         self.assertEqual(
             captura.texto,
             "Captura, captura de ventana, oculta, posición bloqueada")
-        self.assertEqual(juego.detalle, "en todo el vídeo, imagen")
+        self.assertEqual(juego.detalle, "en todo el vídeo")
         self.assertEqual(juego.texto, "Juego, en todo el vídeo, imagen, visible")
 
 

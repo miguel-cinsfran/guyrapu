@@ -27,6 +27,12 @@ TEXTO_SIN_CONEXION_FUERA = N_(
     "Sin conexión con OBS. Abre OBS y elige Conectar, en General.")
 TEXTO_CONECTANDO = N_(
     "Conectando con OBS. Si estaba cerrado, puede tardar un poco.")
+TEXTO_FUENTES_SIN_CONEXION = N_(
+    "No hay fuentes. Aparecen al conectar con OBS.")
+
+# Las listas de la pestaña Escena dicen cómo conectar sin nombrar a General.
+LUGAR_ESCENAS = "escenas"
+LUGAR_FUENTES = "fuentes"
 
 _TEXTO_FRANJA = {
     CONEXION_CONECTANDO: N_("Conectando con OBS"),
@@ -35,6 +41,10 @@ _TEXTO_FRANJA = {
 _TEXTO_LISTA = {
     CONEXION_CONECTANDO: TEXTO_CONECTANDO,
     CONEXION_SIN_CONEXION: TEXTO_SIN_CONEXION_FUERA,
+}
+_TEXTO_LISTA_POR_LUGAR = {
+    LUGAR_ESCENAS: {CONEXION_SIN_CONEXION: TEXTO_SIN_CONEXION},
+    LUGAR_FUENTES: {CONEXION_SIN_CONEXION: TEXTO_FUENTES_SIN_CONEXION},
 }
 
 
@@ -45,9 +55,11 @@ def normalizar_conexion(conectado) -> str:
     return CONEXION_CONECTADO if conectado else CONEXION_SIN_CONEXION
 
 
-def texto_lista(conexion):
+def texto_lista(conexion, lugar=""):
     """El texto de las listas vacías, o None si hay conexión."""
-    clave = _TEXTO_LISTA.get(normalizar_conexion(conexion))
+    estado = normalizar_conexion(conexion)
+    clave = _TEXTO_LISTA_POR_LUGAR.get(lugar, {}).get(estado)
+    clave = clave or _TEXTO_LISTA.get(estado)
     return _(clave) if clave else None
 
 

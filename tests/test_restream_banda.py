@@ -70,32 +70,18 @@ class PruebaBandaRestream(unittest.TestCase):
                          "No se pudieron leer los destinos.")
         self.assertEqual(franja._tono, banda.AVISO)
 
-    def test_p2_en_cuenta_oculta_el_detalle_sin_cambiar_el_alto(self):
+    def test_p7_la_franja_muestra_sus_dos_renglones_en_todas_las_pestanas(self):
         franja = self._banda()
         destinos = [Canal(1, 67, "TikTok", "uno", "", True)]
         franja.mostrar(True, "Ana", destinos, 1)
-        franja.fijar_pagina(False)
-        self.marco.Layout()
-        wx.Yield()
-        self.assertEqual(franja._detalle.GetName(),
-                         "1 destino, 1 activo. 1 perfil.")
-        con_detalle = franja.GetSize().height
-
-        franja.fijar_pagina(True)
         self.marco.Layout()
         wx.Yield()
         self.assertEqual(franja._titular.GetName(),
                          "Cuenta de Restream conectada")
-        self.assertEqual(franja._detalle.GetName(), "")
-        self.assertFalse(franja._detalle.IsShown())
-        self.assertEqual(franja.GetSize().height, con_detalle)
-
-        franja.fijar_pagina(False)
-        self.marco.Layout()
-        wx.Yield()
+        self.assertEqual(franja._detalle.GetName(),
+                         "1 destino, 1 activo. 1 perfil.")
         self.assertTrue(franja._detalle.IsShown())
-        self.assertEqual(franja.GetSize().height, con_detalle)
-
+        self.assertFalse(hasattr(franja, "fijar_pagina"))
 
 if __name__ == "__main__":
     unittest.main()

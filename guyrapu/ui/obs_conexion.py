@@ -9,7 +9,38 @@ import wx
 from guyrapu.capture import redaccion
 from guyrapu.obs import estado_panel
 from guyrapu.ui import boton_motivo
-from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
+from guyrapu.ui.preferencias_comun import mostrar_control, nombre_de_etiqueta
+
+
+def _vacio_de(ventana, pagina, conexion):
+    """Las listas de Escena dicen cómo conectar; las demás, lo de General."""
+    if pagina is ventana._pagina_escena:
+        return estado_panel.texto_lista(conexion, estado_panel.LUGAR_ESCENAS)
+    if pagina is ventana._pagina_fuentes:
+        return estado_panel.texto_lista(conexion, estado_panel.LUGAR_FUENTES)
+    return estado_panel.texto_lista(conexion)
+
+
+def _mostrar_conectar(pagina, conexion):
+    """Sin conexión, Conectar ocupa el lugar de Cambiar escena."""
+    conectar, cambiar = pagina.btn_conectar, pagina.btn_cambiar
+    if conexion == estado_panel.CONEXION_SIN_CONEXION:
+        mostrar_control(conectar, True, cambiar)
+        mostrar_control(cambiar, False, conectar)
+    else:
+        mostrar_control(cambiar, True, conectar)
+        mostrar_control(conectar, False, cambiar)
+
+
+def _poner_boton(boton, base, motivo):
+    """Rotula el botón sin que se achique: gana el mayor de ambos anchos."""
+    ancho = getattr(boton, "_ancho_fijo", 0)
+    boton_motivo.poner(boton, base, motivo)
+    if ancho:
+        minimo = boton.GetMinSize()
+        ancho = max(ancho, minimo.width)
+        boton.SetMinSize((ancho, minimo.y))
+        boton.SetMaxSize((ancho, -1))
 
 
 def aplicar_conexion(ventana, conexion):
@@ -25,7 +56,7 @@ def aplicar_conexion(ventana, conexion):
     for pagina in paginas:
         fijar_vacio = getattr(pagina, "fijar_vacio", None)
         if fijar_vacio is not None:
-            fijar_vacio(vacio)
+            fijar_vacio(_vacio_de(ventana, pagina, conexion))
         for control in pagina.acciones:
             if control is ventana._pagina_general.btn_actualizar:
                 continue
@@ -34,7 +65,7 @@ def aplicar_conexion(ventana, conexion):
                 continue
             control._motivo = motivo
             if isinstance(control, wx.Button):
-                boton_motivo.poner(control, base, motivo)
+                _poner_boton(control, base, motivo)
                 etiqueta = control.GetLabel()
             else:
                 etiqueta = redaccion.etiqueta_con_motivo(base, motivo)
@@ -47,6 +78,7 @@ def aplicar_conexion(ventana, conexion):
             if not motivo and getattr(control, "_nombre_base", None):
                 nombre = control._nombre_base
             control.SetName(nombre)
+    _mostrar_conectar(ventana._pagina_escena, conexion)
     if conexion == estado_panel.CONEXION_CONECTADO:
         ventana._pagina_general.fijar_conexion(True)
         return

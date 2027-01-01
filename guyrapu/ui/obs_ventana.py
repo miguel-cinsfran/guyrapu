@@ -102,7 +102,8 @@ class VentanaObs(wx.Dialog):
             al_probar_conexion=self._probar_conexion)
         self._pagina_escena = PaginaEscena(
             self.nb, self, self._gestor, self._operaciones,
-            self._restablecimiento, self._escena_elegida, self._elegir_escena)
+            self._restablecimiento, self._escena_elegida, self._elegir_escena,
+            self._actualizar_general)
         self._pagina_fuentes = self._pagina_escena.pagina_fuentes
         self._pagina_audio = PaginaAudio(
             self.nb, self._principal, self._gestor, self._operaciones,

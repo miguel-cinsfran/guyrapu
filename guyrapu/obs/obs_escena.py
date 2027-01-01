@@ -220,6 +220,13 @@ def _partes_fuente(elemento, rect, delanteros, lienzo_ancho,
     return partes, posicion, tamano
 
 
+def _tipo_visible(nombre, tipo) -> str:
+    """El tipo tal como sale en el texto, o vacío si repite el nombre."""
+    if tipo and str(tipo).casefold() != nombre.casefold():
+        return str(tipo)
+    return ""
+
+
 def _filas_base(elementos, lienzo_ancho, lienzo_alto, tipos,
                 al_aire=True) -> list:
     ordenados = sorted(elementos or (),
@@ -240,9 +247,10 @@ def _filas_base(elementos, lienzo_ancho, lienzo_alto, tipos,
             partes, posicion, tamano = _partes_fuente(
                 elemento, rect, delanteros, lienzo_ancho, lienzo_alto, tipos)
         texto = ", ".join(partes)
+        sin_tipo = _tipo_visible(nombre, tipo)
         detalle = ", ".join(
             parte for parte in partes[1:]
-            if parte not in (_("oculta"), _("visible")))
+            if parte not in (_("oculta"), _("visible"), sin_tipo))
         bloqueada = bool(elemento.get("sceneItemLocked", False))
         filas.append((nombre, texto, detalle, visible, bloqueada, tipo,
                       posicion, tamano))
@@ -259,14 +267,18 @@ def filas_de_escena(elementos, lienzo_ancho, lienzo_alto, tipos,
     bloqueada, se agrega «posición bloqueada» al final. Fuera del aire, una
     captura que OBS no dibuja queda sin medir porque no está al aire.
     """
-    bloqueo = f", {_('posición bloqueada')}"
+    def con_bloqueo(partes_texto, bloqueada):
+        return ", ".join(
+            parte for parte in (
+                partes_texto, _("posición bloqueada") if bloqueada else "")
+            if parte)
+
     return tuple(
         FilaFuente(
             nombre=nombre,
-            texto=texto + (bloqueo if bloqueada else ""),
-            visible=visible, bloqueada=bloqueada, tipo=tipo,
-            posicion=posicion, tamano=tamano,
-            detalle=detalle + (bloqueo if bloqueada else ""))
+            texto=con_bloqueo(texto, bloqueada), visible=visible,
+            bloqueada=bloqueada, tipo=tipo, posicion=posicion,
+            tamano=tamano, detalle=con_bloqueo(detalle, bloqueada))
         for nombre, texto, detalle, visible, bloqueada, tipo, posicion,
         tamano
         in _filas_base(elementos, lienzo_ancho, lienzo_alto, tipos, al_aire))

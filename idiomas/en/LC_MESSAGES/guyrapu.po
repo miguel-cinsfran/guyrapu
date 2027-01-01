@@ -23970,3 +23970,47 @@ msgstr ""
 msgid "Mostrar familia"
 msgstr "Show family"
 
+#: guyrapu/obs/escalones_equipo.py
+#, python-brace-format
+msgid "Vídeo: {ancho} × {alto}, {fps} fotogramas por segundo"
+msgstr "Video: {ancho} × {alto}, {fps} frames per second"
+
+#: guyrapu/obs/escalones_equipo.py
+#, python-brace-format
+msgid "Codificador: {codificador}, preajuste {preajuste}"
+msgstr "Encoder: {codificador}, preset {preajuste}"
+
+#: guyrapu/restream/resumen_cuenta.py
+#, python-brace-format
+msgid "Destinos activos: {nombres}."
+msgstr "Active destinations: {nombres}."
+
+#: guyrapu/restream/resumen_cuenta.py
+msgid "No hay destinos activos."
+msgstr "No active destinations."
+
+#: guyrapu/restream/resumen_cuenta.py
+#, python-brace-format
+msgid "Destinos desactivados: {nombres}."
+msgstr "Deactivated destinations: {nombres}."
+
+#: guyrapu/ui/dialogo_asistente_perfiles.py
+msgid "Perfiles que se crean"
+msgstr "Profiles to create"
+
+#: guyrapu/ui/dialogo_asistente_perfiles.py
+msgid "Prueba"
+msgstr "Test"
+
+#: guyrapu/ui/escena_disenos.py
+msgid "Fuentes"
+msgstr "Sources"
+
+#: guyrapu/ui/escena_disenos.py
+msgid "Fondo y chat"
+msgstr "Background and chat"
+
+#: guyrapu/obs/estado_panel.py
+msgid "No hay fuentes. Aparecen al conectar con OBS."
+msgstr "There are no sources. They appear when you connect to OBS."
+

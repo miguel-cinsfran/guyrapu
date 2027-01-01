@@ -44,7 +44,7 @@ class PaginaCuenta(wx.Panel):
         vs.Add(self.txt_estado, 0, wx.EXPAND | wx.TOP | wx.BOTTOM, 10)
 
         self.btn_conectar = wx.Button(
-            self, label=_("&Conectar"), name=_("Conectar"))
+            self, label=_("Co&nectar cuenta"), name=_("Conectar cuenta"))
         self.btn_reautorizar = wx.Button(
             self, label=_("&Volver a autorizar"),
             name=_("Volver a autorizar"))
@@ -103,7 +103,7 @@ class PaginaCuenta(wx.Panel):
     def fijar_trabajo_en_curso(self, trabajo_en_curso):
         self._trabajo_en_curso = trabajo_en_curso
         motivo = _(_MOTIVO_ESPERANDO) if trabajo_en_curso else ""
-        boton_motivo.poner(self.btn_conectar, _("&Conectar"), motivo)
+        boton_motivo.poner(self.btn_conectar, _("Co&nectar cuenta"), motivo)
         boton_motivo.poner(
             self.btn_reautorizar, _("&Volver a autorizar"), motivo)
         boton_motivo.poner(self.btn_desconectar, _("&Desconectar"), motivo)

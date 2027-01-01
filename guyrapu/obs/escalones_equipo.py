@@ -100,6 +100,19 @@ def lineas(ajustes) -> tuple:
     )
 
 
+def resumen(ajustes) -> tuple:
+    """Vídeo y codificador en dos renglones, para el resumen de la preparación."""
+    return (
+        _("Vídeo: {ancho} × {alto}, {fps} fotogramas por segundo").format(
+            ancho=ajustes.ancho_salida, alto=ajustes.alto_salida,
+            fps=ajustes.fps),
+        _("Codificador: {codificador}, preajuste {preajuste}").format(
+            codificador=textos_perfil.decir_codificador(ajustes.codificador),
+            preajuste=textos_perfil.decir_preset(
+                ajustes.codificador, ajustes.preset)),
+    )
+
+
 def diferencias(antes, despues) -> str:
     """Qué cambió entre dos ajustes, en frases para el cuadro de resultado."""
     frases = []

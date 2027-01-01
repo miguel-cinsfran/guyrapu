@@ -110,7 +110,7 @@ class PaginaEventos(wx.Panel):
         self.lbl_detalle = wx.StaticText(
             self, label=_("&Detalle del evento:"))
         self.detalle = CampoEstado(
-            self, _("Detalle del evento"), lineas=6)
+            self, _("Detalle del evento"), lineas=4)
         nombre_accesible(self.detalle, self.detalle.GetName())
         vs.Add(self.lbl_detalle, 0, wx.TOP, 8)
         vs.Add(self.detalle, 0, wx.EXPAND | wx.TOP | wx.BOTTOM, 8)
@@ -122,7 +122,7 @@ class PaginaEventos(wx.Panel):
             self, label=_("Co&nectar cuenta"), name=_("Conectar cuenta"))
         for boton in (self.btn_actualizar, self.btn_conectar):
             nombre_accesible(boton, boton.GetName())
-        tema.boton_principal(self.btn_actualizar)
+        tema.boton_secundario(self.btn_actualizar)
         tema.boton_principal(self.btn_conectar)
         self.btn_actualizar.Bind(
             wx.EVT_BUTTON, lambda evento: self.actualizar())

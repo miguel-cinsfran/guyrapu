@@ -264,14 +264,12 @@ class TestResumen(unittest.TestCase):
         resultado = asistente_perfiles.ResultadoAsistente((perfil,))
         resumen = asistente_perfiles.lineas_resumen(
             resultado, tiktok_sin_restream=True)
-        self.assertEqual(resumen.lineas[:10], (
+        self.assertEqual(resumen.lineas[:8], (
             "OBS quedó preparado.",
             "Guyrapu vertical",
             "Para transmitir en vertical",
-            "Codificador: Gráfica NVIDIA (NVENC)",
-            "Preajuste: Equilibrado",
-            "Fotogramas por segundo: 30",
-            "Salida: 720 × 1280",
+            "Vídeo: 720 × 1280, 30 fotogramas por segundo",
+            "Codificador: Gráfica NVIDIA (NVENC), preajuste Equilibrado",
             "Prueba del equipo: Fotogramas por segundo: 30 a 24.",
             "Antes ese uso lo tenía «Perfil viejo».",
             "",
@@ -279,7 +277,7 @@ class TestResumen(unittest.TestCase):
         self.assertIn("Falta hacer a mano:", resumen.lineas)
         self.assertIn("Editar ajustes", "\n".join(resumen))
         self.assertIn("Crear versión vertical", "\n".join(resumen))
-        self.assertEqual(resumen.negritas, (0, 1, 10))
+        self.assertEqual(resumen.negritas, (0, 1, 8))
 
     def test_p5_dos_perfiles_uno_por_dato_y_falta_a_mano(self):
         horizontal = ajustes_perfil.valores_iniciales(False, "x264")
@@ -296,17 +294,13 @@ class TestResumen(unittest.TestCase):
             "OBS quedó preparado.",
             "Casa horizontal",
             "Para transmitir en horizontal",
-            "Codificador: Procesador (x264)",
-            "Preajuste: Muy rápido",
-            "Fotogramas por segundo: 30",
-            "Salida: 1280 × 720",
+            "Vídeo: 1280 × 720, 30 fotogramas por segundo",
+            "Codificador: Procesador (x264), preajuste Muy rápido",
             "",
             "Casa vertical",
             "Para transmitir en vertical",
-            "Codificador: Procesador (x264)",
-            "Preajuste: Muy rápido",
-            "Fotogramas por segundo: 30",
-            "Salida: 720 × 1280",
+            "Vídeo: 720 × 1280, 30 fotogramas por segundo",
+            "Codificador: Procesador (x264), preajuste Muy rápido",
             "",
             "Falta hacer a mano:",
             "Para TikTok sin Restream, escribe el servidor y la clave en "
@@ -314,7 +308,7 @@ class TestResumen(unittest.TestCase):
             "Crea la versión vertical de las escenas con «Crear versión "
             "vertical».",
         ))
-        self.assertEqual(resumen.negritas, (0, 1, 8, 15))
+        self.assertEqual(resumen.negritas, (0, 1, 6, 11))
 
     def test_p5_grabar_suma_sus_datos_en_otra_linea(self):
         ajustes = replace(
@@ -329,10 +323,8 @@ class TestResumen(unittest.TestCase):
             "OBS quedó preparado.",
             "Casa grabación",
             "Para grabar",
-            "Codificador: Procesador (x264)",
-            "Preajuste: Muy rápido",
-            "Fotogramas por segundo: 30",
-            "Salida: 1280 × 720",
+            "Vídeo: 1280 × 720, 30 fotogramas por segundo",
+            "Codificador: Procesador (x264), preajuste Muy rápido",
             "Grabación: formato MKV, calidad alta para archivo mediano",
         ))
         self.assertEqual(resumen.negritas, (0, 1))

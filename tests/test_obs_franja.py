@@ -374,6 +374,17 @@ class TestFranjaEstado(unittest.TestCase):
         self.assertFalse(franja._rotulo_medidor.IsShown())
         self.assertIsNone(franja._medidor)
 
+    def test_p5_con_el_microfono_silenciado_el_rotulo_lo_dice(self):
+        marco, franja = self._crear(ancho=1200)
+        marco.Show()
+        wx.Yield()
+        franja.mostrar(_estado(silenciado=True), {"outputActive": False}, True)
+        self.assertEqual(franja._rotulo_medidor.GetLabel(),
+                         "Micrófono silenciado")
+        franja.mostrar(_estado(silenciado=False), {"outputActive": False}, True)
+        self.assertEqual(franja._rotulo_medidor.GetLabel(), "Micrófono")
+        franja.detener()
+
     def test_p5_el_rotulo_microfono_se_ve_a_la_izquierda_de_la_barra(self):
         marco, franja = self._crear(ancho=1200)
         marco.Show()

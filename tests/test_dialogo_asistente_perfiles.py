@@ -16,6 +16,13 @@ from guyrapu.ui import (formulario, paleta, tema, texto_vestido,
 from guyrapu.ui.skin import desplazamiento, letra
 
 
+def _textos(ventana):
+    for hijo in ventana.GetChildren():
+        if isinstance(hijo, wx.StaticText):
+            yield hijo
+        yield from _textos(hijo)
+
+
 def _perfil(nombre, uso):
     return asistente_perfiles.PerfilPreparado(
         nombre, uso, ajustes_perfil.valores_iniciales(uso == "perfil_vertical",
@@ -34,6 +41,23 @@ class TestDialogoAsistentePerfiles(unittest.TestCase):
         self.assertTrue(self.dialogo.casillas["perfil_vertical"].GetValue())
         self.assertFalse(self.dialogo.casillas["perfil_grabar"].GetValue())
         self.assertTrue(self.dialogo.chk_probar.GetValue())
+
+    def test_p11_los_usos_van_en_una_columna_bajo_su_seccion_y_la_prueba_aparte(
+            self):
+        self.dialogo.Show()
+        wx.SafeYield()
+        textos = {texto.GetLabel(): texto for texto in _textos(self.dialogo)}
+        seccion = textos["Perfiles que se crean"]
+        prueba = textos["Prueba"]
+        casillas = [self.dialogo.casillas[clave] for clave in (
+            "perfil_horizontal", "perfil_vertical", "perfil_grabar")]
+        self.assertEqual({casilla.GetPosition().x for casilla in casillas},
+                         {casillas[0].GetPosition().x})
+        self.assertLess(seccion.GetPosition().y, casillas[0].GetPosition().y)
+        self.assertLess(casillas[-1].GetPosition().y, prueba.GetPosition().y)
+        self.assertLess(prueba.GetPosition().y,
+                        self.dialogo.chk_probar.GetPosition().y)
+        self.dialogo.Hide()
 
     def test_las_casillas_tienen_su_nombre_accesible_sin_la_letra(self):
         self.assertEqual(
@@ -312,15 +336,15 @@ class TestDialogoResumen(unittest.TestCase):
         self.assertEqual(lineas[0], "OBS quedó preparado.")
         self.assertEqual(lineas[1], "Guyrapu horizontal")
         self.assertEqual(lineas[2], "Para transmitir en horizontal")
-        self.assertEqual(lineas[3], "Codificador: Procesador (x264)")
-        self.assertEqual(lineas[4], "Preajuste: Muy rápido")
-        self.assertEqual(lineas[5], "Fotogramas por segundo: 30")
-        self.assertEqual(lineas[6], "Salida: 1280 × 720")
-        self.assertEqual(lineas[7], "")
-        self.assertEqual(lineas[8], "Guyrapu grabación")
-        self.assertEqual(lineas[9], "Para grabar")
         self.assertEqual(
-            lineas[14],
+            lineas[3], "Vídeo: 1280 × 720, 30 fotogramas por segundo")
+        self.assertEqual(
+            lineas[4], "Codificador: Procesador (x264), preajuste Muy rápido")
+        self.assertEqual(lineas[5], "")
+        self.assertEqual(lineas[6], "Guyrapu grabación")
+        self.assertEqual(lineas[7], "Para grabar")
+        self.assertEqual(
+            lineas[10],
             "Grabación: formato MKV, calidad alta para archivo mediano")
         atributo = wx.TextAttr()
         self.assertTrue(dialogo.txt_resumen.GetStyle(0, atributo))

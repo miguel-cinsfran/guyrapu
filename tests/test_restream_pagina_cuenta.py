@@ -13,12 +13,14 @@ from unittest import mock
 import wx
 
 from guyrapu.capture import redaccion
+from guyrapu.restream.api import Canal
 from guyrapu.ui import paleta, restream_pagina_cuenta, tema
 from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 
-BASES = ("&Conectar", "&Volver a autorizar", "&Desconectar")
+BASES = ("Co&nectar cuenta", "&Volver a autorizar", "&Desconectar")
 MOTIVO = "Esperando a Restream"
+_DESTINO = Canal(1, 5, "TikTok", "uno", "", True)
 
 
 def _pulsar(boton):
@@ -59,6 +61,11 @@ class PruebaPaginaCuenta(unittest.TestCase):
         marco.Layout()
         wx.Yield()
         return pagina
+
+    def test_p8_el_boton_de_la_cuenta_se_llama_conectar_cuenta(self):
+        pagina = self._pagina()
+        self.assertEqual(pagina.btn_conectar.GetLabel(), "Co&nectar cuenta")
+        self.assertEqual(pagina.btn_conectar.GetName(), "Conectar cuenta")
 
     def test_p1_los_tres_botones_nunca_se_deshabilitan(self):
         pagina = self._pagina()
@@ -122,19 +129,19 @@ class PruebaPaginaCuenta(unittest.TestCase):
         self.assertGreaterEqual(sin_cuenta, 2 * alto_char)
         self.assertLessEqual(sin_cuenta, 8 * alto_char + relleno)
 
-        pagina.mostrar(True, "Canal", ["uno"], 1)
+        pagina.mostrar(True, "Canal", [_DESTINO], 1)
         wx.Yield()
-        dos_lineas = estado.GetSize().height
-        self.assertGreaterEqual(dos_lineas, 2 * alto_char)
-        self.assertLess(dos_lineas, 3 * alto_char + relleno)
+        tres_lineas = estado.GetSize().height
+        self.assertGreaterEqual(tres_lineas, 2 * alto_char)
+        self.assertLess(tres_lineas, 4 * alto_char + relleno)
 
-        pagina.mostrar(True, "Canal", ["uno"], 1,
+        pagina.mostrar(True, "Canal", [_DESTINO], 1,
                        errores=["Aviso uno.", "Aviso dos."])
         wx.Yield()
         cuatro_lineas = estado.GetSize().height
-        self.assertGreater(cuatro_lineas, dos_lineas)
+        self.assertGreater(cuatro_lineas, tres_lineas)
 
-        pagina.mostrar(True, "Canal", ["uno"], 1,
+        pagina.mostrar(True, "Canal", [_DESTINO], 1,
                        errores=[f"Error {n}." for n in range(20)])
         wx.Yield()
         tope = estado.GetSize().height
@@ -160,7 +167,7 @@ class PruebaPaginaCuenta(unittest.TestCase):
             for boton in self._botones(pagina)[1:]:
                 self.assertNotEqual(boton.GetBackgroundColour(),
                                     tema._T.primary)
-        pagina.mostrar(True, "Canal", ["uno"], 1)
+        pagina.mostrar(True, "Canal", [_DESTINO], 1)
         wx.Yield()
         if not tema.ALTO_CONTRASTE:
             for boton in self._botones(pagina):

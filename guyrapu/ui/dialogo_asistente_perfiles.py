@@ -75,11 +75,19 @@ class DialogoAsistentePerfiles(wx.Dialog):
         self._usos = usos_de_perfiles.UsosDePerfiles(panel)
         self.casillas = self._usos.casillas
         self.chk_probar = self._usos.chk_probar
-        formulario.agregar_casillas(caja, self._usos.controles())
+        self._crear_seccion(caja, panel, _("Perfiles que se crean"),
+                            self.casillas.values())
+        self._crear_seccion(caja, panel, _("Prueba"), (self.chk_probar,))
         self._fila_botones(panel, caja)
         formulario.ajustar_tamano(self, panel, caja)
         self.Bind(wx.EVT_CHAR_HOOK, self._al_tecla)
         next(iter(self.casillas.values())).SetFocus()
+
+    def _crear_seccion(self, caja, panel, titulo, casillas):
+        """Una sección con sus casillas, una debajo de otra."""
+        interior = formulario.agregar_seccion(caja, panel, titulo)
+        for casilla in casillas:
+            formulario.agregar_casillas(interior, (casilla,))
 
     def _fila_botones(self, panel, caja):
         self.btn_preparar = _boton(panel, _("&Preparar"), self._al_preparar)

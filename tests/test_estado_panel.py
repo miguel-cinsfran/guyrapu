@@ -272,6 +272,21 @@ class TestTextoDeAviso(unittest.TestCase):
             estado_panel.texto_lista(estado_panel.CONEXION_SIN_CONEXION),
             "Sin conexión con OBS. Abre OBS y elige Conectar, en General.")
 
+    def test_p2_escenas_y_fuentes_dicen_su_propio_texto_sin_conexion(self):
+        sin = estado_panel.CONEXION_SIN_CONEXION
+        self.assertEqual(
+            estado_panel.texto_lista(sin, estado_panel.LUGAR_ESCENAS),
+            "Sin conexión con OBS. Abre OBS y elige Conectar.")
+        self.assertEqual(
+            estado_panel.texto_lista(sin, estado_panel.LUGAR_FUENTES),
+            "No hay fuentes. Aparecen al conectar con OBS.")
+        self.assertEqual(
+            estado_panel.texto_lista(
+                estado_panel.CONEXION_CONECTANDO, estado_panel.LUGAR_FUENTES),
+            "Conectando con OBS. Si estaba cerrado, puede tardar un poco.")
+        self.assertIsNone(estado_panel.texto_lista(
+            estado_panel.CONEXION_CONECTADO, estado_panel.LUGAR_ESCENAS))
+
 
 if __name__ == "__main__":
     unittest.main()

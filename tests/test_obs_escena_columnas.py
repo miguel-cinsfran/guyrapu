@@ -98,9 +98,10 @@ class TestColumnasDeEscena(unittest.TestCase):
         for boton in botones:
             rect = rect_visible(boton)
             self.assertLessEqual(rect.x + rect.width, ancho)
+            visible = getattr(boton, "_rotulo_visible", "") or boton.GetLabel()
             self.assertGreaterEqual(
                 rect.width,
-                boton.GetTextExtent(boton.GetLabel().replace("&", "")).width)
+                boton.GetTextExtent(visible.replace("&", "")).width)
 
     def test_p3_los_botones_de_fuentes_entran_tambien_en_ingles(self):
         from tests.letras_acceso import ingles

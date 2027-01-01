@@ -8,22 +8,12 @@ perfiles ya leídos, y normaliza los destinos que le llegan a la ventana.
 
 from __future__ import annotations
 
-from types import SimpleNamespace
-
 from guyrapu.core.idioma import _, ngettext
 from guyrapu.restream.perfiles import texto_orientacion
 
 TONO_NORMAL = "normal"
 TONO_AVISO = "aviso"
 TONO_APAGADO = "apagado"
-
-
-def como_destino(entrada):
-    """Un destino con `texto`, `id` y `activo`, venga como venga."""
-    if hasattr(entrada, "texto"):
-        return entrada
-    identificador, texto = entrada
-    return SimpleNamespace(id=identificador, texto=texto, activo=True)
 
 
 def resumen(conectada, nombre, destinos, perfiles, youtube="", errores=()):
@@ -35,7 +25,8 @@ def resumen(conectada, nombre, destinos, perfiles, youtube="", errores=()):
               "cuenta para elegir los destinos y armar perfiles."),
         ]
     else:
-        lineas = [_cuenta(nombre), _cantidades(destinos, perfiles)]
+        lineas = [_cuenta(nombre), *_nombres_de_destinos(destinos),
+                  _linea_perfiles(perfiles)]
         paso = _paso(destinos, perfiles)
         if paso:
             lineas.append(paso)
@@ -74,6 +65,27 @@ def _cuenta(nombre):
     if nombre:
         return _("Cuenta conectada: {nombre}.").format(nombre=nombre)
     return _("Cuenta de Restream conectada.")
+
+
+def _nombres_de_destinos(destinos):
+    """Los destinos activos y los desactivados, cada grupo en su línea."""
+    activos = [destino.texto for destino in destinos if destino.activo]
+    desactivados = [destino.texto for destino in destinos
+                    if not destino.activo]
+    if activos:
+        lineas = [_("Destinos activos: {nombres}.").format(
+            nombres=", ".join(activos))]
+    else:
+        lineas = [_("No hay destinos activos.")]
+    if desactivados:
+        lineas.append(_("Destinos desactivados: {nombres}.").format(
+            nombres=", ".join(desactivados)))
+    return lineas
+
+
+def _linea_perfiles(perfiles):
+    return ngettext("{n} perfil", "{n} perfiles", perfiles).format(
+        n=perfiles) + "."
 
 
 def _cantidades(destinos, perfiles):

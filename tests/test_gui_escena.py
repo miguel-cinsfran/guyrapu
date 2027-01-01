@@ -634,8 +634,13 @@ class TestVentanaObs(unittest.TestCase):
 
     def test_sin_conexion_las_cuatro_listas_dicen_que_abra_obs(self):
         dialogo = self._crear(gestor=GestorReconecta())
-        aviso = _("Sin conexión con OBS. Abre OBS y elige Conectar, en General.")
-        for lista in self._cuatro_listas(dialogo):
+        avisos = (
+            _("Sin conexión con OBS. Abre OBS y elige Conectar."),
+            _("No hay fuentes. Aparecen al conectar con OBS."),
+            _("Sin conexión con OBS. Abre OBS y elige Conectar, en General."),
+            _("Sin conexión con OBS. Abre OBS y elige Conectar, en General."),
+        )
+        for lista, aviso in zip(self._cuatro_listas(dialogo), avisos):
             with self.subTest(lista=lista.GetName()):
                 self.assertEqual(lista.GetStrings(), [aviso])
                 self.assertEqual(lista.GetSelection(), 0)
@@ -644,6 +649,61 @@ class TestVentanaObs(unittest.TestCase):
             wx.Control.RemoveMnemonics(boton.GetLabel()), "Conectar")
         self.assertNotIn("(", boton.GetLabel())
         self.assertEqual(boton.GetName(), "Conectar")
+
+    def test_p1_sin_conexion_escena_ofrece_conectar_en_el_lugar_de_cambiar(self):
+        dialogo = self._crear(gestor=GestorReconecta())
+        pagina = dialogo._pagina_escena
+        self.assertTrue(pagina.btn_conectar.IsShown())
+        self.assertFalse(pagina.btn_cambiar.IsShown())
+        self.assertEqual(
+            wx.Control.RemoveMnemonics(pagina.btn_conectar.GetLabel()),
+            "Conectar")
+        self.assertEqual(pagina.btn_conectar.GetName(), "Conectar")
+
+    def test_p1_conectar_desde_escena_conecta_una_vez_y_el_foco_pasa_a_cambiar(
+            self):
+        gestor = GestorReconecta()
+        dialogo = self._crear(gestor=gestor)
+        pagina = dialogo._pagina_escena
+        pagina.btn_conectar.SetFocus()
+        self.assertIs(dialogo.FindFocus(), pagina.btn_conectar)
+        with mock.patch.object(obs_ventana, "anunciar_con_sonido"):
+            self._pulsar(pagina.btn_conectar)
+        self.assertEqual(gestor.intentos, 2)
+        self.assertTrue(gestor.conectado)
+        self.assertTrue(pagina.btn_cambiar.IsShown())
+        self.assertFalse(pagina.btn_conectar.IsShown())
+        self.assertIs(dialogo.FindFocus(), pagina.btn_cambiar)
+
+    def test_p1_con_conexion_escena_muestra_cambiar_y_no_conectar(self):
+        dialogo = self._crear()
+        pagina = dialogo._pagina_escena
+        self.assertTrue(pagina.btn_cambiar.IsShown())
+        self.assertFalse(pagina.btn_conectar.IsShown())
+
+    def test_p3_sin_conexion_los_botones_de_escena_dicen_el_motivo(self):
+        dialogo = self._crear(gestor=GestorReconecta())
+        botones = (dialogo._pagina_escena.btn_agregar,
+                   dialogo._pagina_fuentes.btn_agregar,
+                   dialogo._pagina_fuentes.btn_diseno,
+                   dialogo._pagina_fuentes.btn_mas)
+        for boton in botones:
+            with self.subTest(boton=boton.GetName()):
+                self.assertIn("sin conexión con OBS", boton.GetLabel())
+
+    def test_p3_mas_acciones_sin_conexion_no_abre_el_menu_y_dice_el_motivo(self):
+        dialogo = self._crear(gestor=GestorReconecta())
+        boton = dialogo._pagina_fuentes.btn_mas
+        with mock.patch.object(
+                escena_pagina_fuentes.menu_de_fila, "abrir_en_boton") as abrir:
+            self._pulsar(boton)
+        abrir.assert_not_called()
+        self.assertIn(_("OBS no está conectado."), self.anuncios)
+
+    def test_p3_con_conexion_los_botones_no_llevan_el_motivo(self):
+        dialogo = self._crear()
+        self.assertNotIn("Sin conexión", dialogo._pagina_fuentes.btn_mas.GetLabel())
+        self.assertNotIn("Sin conexión", dialogo._pagina_fuentes.btn_agregar.GetLabel())
 
     def test_conectar_conecta_carga_todo_y_conserva_el_foco(self):
         gestor = GestorReconecta()
@@ -1946,7 +2006,12 @@ class TestVentanaObs(unittest.TestCase):
         self.assertEqual(self.dialogo.btn_cerrar.GetName(), "Cerrar")
 
     def test_orden_de_tab_de_cada_pestana(self):
-        self.assertEqual(self._nombres(self.dialogo._pagina_escena), [
+        # Conectar existe oculto con OBS conectado: el orden de Tab es el de
+        # lo que se ve, así que se quita de la lista y se comprueba aparte.
+        self.assertFalse(self.dialogo._pagina_escena.btn_conectar.IsShown())
+        self.assertEqual(
+            [nombre for nombre in self._nombres(self.dialogo._pagina_escena)
+             if nombre != "Conectar"], [
             "Escenas", "Cambiar escena", "Agregar escena…", "Fuentes",
             "Agregar fuente…", "Aplicar diseño…", "Más acciones"])
         self.assertEqual(self._nombres(self.dialogo._pagina_audio), [

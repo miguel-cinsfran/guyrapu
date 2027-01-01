@@ -943,7 +943,8 @@ class TestFranjaEnVentana(unittest.TestCase):
             with self.subTest(pagina=pagina.GetName()):
                 primarios = [
                     boton for boton in self._botones(pagina)
-                    if boton.GetBackgroundColour() == tema._T.primary]
+                    if boton.IsShown()
+                    and boton.GetBackgroundColour() == tema._T.primary]
                 if principal is not None:
                     self.assertEqual(
                         principal.GetBackgroundColour(), tema._T.primary)
@@ -1339,9 +1340,15 @@ class TestConexionPanel(unittest.TestCase):
         self.assertIs(wx.Window.FindFocus(), lista)
         self.assertEqual(ventana._franja._titular.GetName(),
                          "Sin conexión con OBS")
-        for control in self._cuatro_listas(ventana):
+        esperados = (
+            _("Sin conexión con OBS. Abre OBS y elige Conectar."),
+            _("No hay fuentes. Aparecen al conectar con OBS."),
+            sin_conexion,
+            sin_conexion,
+        )
+        for control, esperado in zip(self._cuatro_listas(ventana), esperados):
             with self.subTest(lista=control.GetName()):
-                self.assertEqual(control.GetStrings(), [sin_conexion])
+                self.assertEqual(control.GetStrings(), [esperado])
         self.assertEqual(
             ventana._pagina_general.texto(),
             "OBS no está disponible. Abre OBS y elige Conectar.")

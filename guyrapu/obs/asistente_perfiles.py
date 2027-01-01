@@ -108,7 +108,7 @@ def lineas_resumen(resultado, tiktok_sin_restream=True):
             lineas.append(perfil.nombre)
             uso = usos_perfil.texto_para([perfil.uso])
             lineas.append(uso[:1].upper() + uso[1:])
-            lineas.extend(escalones_equipo.lineas(perfil.ajustes))
+            lineas.extend(escalones_equipo.resumen(perfil.ajustes))
             if perfil.probado and perfil.cambios:
                 lineas.append(_("Prueba del equipo: {cambios}").format(
                     cambios=perfil.cambios))

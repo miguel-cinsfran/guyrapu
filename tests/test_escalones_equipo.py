@@ -101,6 +101,12 @@ class TestDescripciones(unittest.TestCase):
             "Salida: 1920 × 1080",
         ))
 
+    def test_p12_resumen_da_dos_renglones_con_video_y_codificador(self):
+        self.assertEqual(escalones_equipo.resumen(_ajustes()), (
+            "Vídeo: 1920 × 1080, 60 fotogramas por segundo",
+            "Codificador: Procesador (x264), preajuste Muy rápido",
+        ))
+
 
 if __name__ == "__main__":
     unittest.main()

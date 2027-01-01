@@ -165,7 +165,7 @@ class TestMuestraConChatDeLaGaleria(unittest.TestCase):
             "Sin conexión con OBS")
         self.assertEqual(
             sin_conexion._pagina_escena.lst_escenas.GetStrings(),
-            [_("Sin conexión con OBS. Abre OBS y elige Conectar, en General.")])
+            [_("Sin conexión con OBS. Abre OBS y elige Conectar.")])
 
     def test_p1_la_muestra_con_chat_deja_la_zona_visible_en_las_tres_paginas(self):
         con_chat = self._armar("principal_con_chat")
@@ -196,7 +196,8 @@ class TestMuestraConChatDeLaGaleria(unittest.TestCase):
             conectando._franja._titular.GetName(),
             "Conectando con Restream…")
         self.assertEqual(
-            conectando._franja._detalle.GetName(), "")
+            conectando._franja._detalle.GetName(),
+            "Termina de iniciar sesión en el navegador.")
 
     def test_p9_la_muestra_con_chat_tiene_comentarios_e_informacion(self):
         con_chat = self._armar("principal_con_chat")

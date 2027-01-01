@@ -29,11 +29,12 @@ VACIO = N_(
 class PaginaEscena(wx.Panel):
 
     def __init__(self, parent, ventana, gestor, operaciones, registro,
-                 escena_elegida, al_elegir):
+                 escena_elegida, al_elegir, al_conectar):
         super().__init__(parent, name="PaginaEscena")
         self._gestor = gestor
         self._operaciones = operaciones
         self._al_elegir = al_elegir
+        self._al_conectar = al_conectar
         self._escenas = ()
         self._al_aire = ""
         self._crear_controles(ventana, registro, escena_elegida)
@@ -65,6 +66,10 @@ class PaginaEscena(wx.Panel):
         caja.Add(self.lst_escenas, 1, wx.EXPAND)
 
     def _crear_botones(self, caja):
+        # Con OBS sin conectar, este ocupa el lugar de Cambiar escena.
+        self.btn_conectar = boton(
+            self, _("Conec&tar"), nombre_de_etiqueta(_("Conec&tar")))
+        tema.boton_principal(self.btn_conectar)
         self.btn_cambiar = boton(
             self, _("Cambiar e&scena"),
             nombre_de_etiqueta(_("Cambiar e&scena")))
@@ -77,11 +82,15 @@ class PaginaEscena(wx.Panel):
         self.btn_agregar._nombre_base = nombre_de_etiqueta(
             _("A&gregar escena…"))
         fila = wx.WrapSizer(wx.HORIZONTAL, flags=0)
+        fila.Add(self.btn_conectar, 0)
         fila.Add(self.btn_cambiar, 0)
         fila.AddSpacer(8)
         fila.Add(self.btn_agregar, 0)
         caja.AddSpacer(12)
         caja.Add(fila, 0, wx.EXPAND)
+
+    def _conectar(self, _event=None):
+        self._al_conectar()
 
     def _enlazar_eventos(self):
         self._lista = ListaConAcciones(
@@ -92,6 +101,7 @@ class PaginaEscena(wx.Panel):
                 self._crear_version_vertical, self._motivo),
             _(VACIO))
         self.lst_escenas.Bind(wx.EVT_LISTBOX, self._elegir_escena)
+        self.btn_conectar.Bind(wx.EVT_BUTTON, self._conectar)
         self.btn_cambiar.Bind(wx.EVT_BUTTON, self._cambiar_al_aire)
         self.btn_agregar.Bind(wx.EVT_BUTTON, self._agregar)
 

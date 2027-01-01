@@ -446,7 +446,7 @@ class TestPseudoTextos(unittest.TestCase):
 
 
 class TestPartesNuevasDeLaFuente(unittest.TestCase):
-    """P2: posición y tamaño primero, después el tipo y al final lo que la tapa."""
+    """Posición y tamaño primero, después el tipo y al final lo que la tapa."""
 
     def test_fuente_tapada_empieza_por_posicion_y_tamano_y_termina_en_tipo_y_problema(self):
         elementos = [
@@ -463,7 +463,7 @@ class TestPartesNuevasDeLaFuente(unittest.TestCase):
         self.assertEqual(
             panel.detalle,
             "abajo a la izquierda, 29 por ciento del ancho, "
-            "navegador, tapada en parte por A, 50 por ciento")
+            "tapada en parte por A, 50 por ciento")
 
     def test_fuente_oculta_lleva_oculta_al_lado_del_nombre(self):
         filas = obs_escena.filas_de_escena(
@@ -476,7 +476,7 @@ class TestPartesNuevasDeLaFuente(unittest.TestCase):
             "29 por ciento del ancho, navegador")
         self.assertEqual(
             panel.detalle,
-            "abajo a la izquierda, 29 por ciento del ancho, navegador")
+            "abajo a la izquierda, 29 por ciento del ancho")
 
     def test_fuente_sin_problema_termina_en_visible_solo_en_el_texto(self):
         filas = obs_escena.filas_de_escena(
@@ -489,7 +489,7 @@ class TestPartesNuevasDeLaFuente(unittest.TestCase):
             "navegador, visible")
         self.assertEqual(
             panel.detalle,
-            "abajo a la izquierda, 29 por ciento del ancho, navegador")
+            "abajo a la izquierda, 29 por ciento del ancho")
 
 
 if __name__ == "__main__":

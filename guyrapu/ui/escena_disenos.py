@@ -14,7 +14,7 @@ from guyrapu.core.idioma import _, ngettext
 from guyrapu.obs import (catalogo_disenos, disenos_fabrica, disenos_guardados,
                          disposiciones_propias)
 from guyrapu.obs.disenos_escena import Diseno
-from guyrapu.ui import formulario, paleta, tecla_escape, tema
+from guyrapu.ui import filas_ajuste, formulario, paleta, tecla_escape, tema
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.desplegable import crear, llenar
 from guyrapu.ui.disenos_nombres import buscar_guardado as _buscar_guardado
@@ -27,7 +27,7 @@ from guyrapu.ui.escena_disenos_opciones import (
     _OPCIONES_CHAT_VERTICAL, _OPCIONES_ESQUINA, _OPCIONES_REPARTO,
     _OPCIONES_TAMANO)
 from guyrapu.ui.preferencias_comun import (
-    boton, fila_label, lista_con_nombre, nombre_de_etiqueta)
+    boton, fila_label, lista_con_nombre, mostrar_control, nombre_de_etiqueta)
 
 
 class DisenoEscenaDialog(wx.Dialog):
@@ -46,6 +46,7 @@ class DisenoEscenaDialog(wx.Dialog):
                                 if fuente.tipo != "chat"]
         self._lugares = {}
         self._opciones = {}
+        self._tarjetas = ()
         self._panel = wx.Panel(self)
         self._contenido = wx.BoxSizer(wx.VERTICAL)
         self._crear_controles()
@@ -64,22 +65,32 @@ class DisenoEscenaDialog(wx.Dialog):
         return self._elegido
 
     def _crear_controles(self):
+        filas_ajuste.declarar(self._panel, margen=formulario.MARGEN)
         caja = self._contenido
-        self.cho_diseno = lista_con_nombre(self._panel, _("&Diseño:"))
-        self.rotulo_diseno = fila_label(self._panel, _("&Diseño:"))
-        formulario.agregar_fila(caja, self.rotulo_diseno, self.cho_diseno)
-        self.nota_disposicion = wx.StaticText(self._panel, label=_(
-            "Pone cada fuente como estaba al guardar la disposición."))
-        formulario.agregar_nota(caja, self.nota_disposicion)
+        self._crear_diseno(caja)
+        tarjeta, caja_fuentes = self._tarjeta(caja, _("Fuentes"))
         tabla = (_ETIQUETAS_LUGAR_VERTICAL if self._vertical
                  else _ETIQUETAS_LUGAR)
         for lugar in ("principal", "secundaria", "izquierda", "derecha"):
-            self._crear_lugar(caja, lugar, *tabla.get(
+            self._crear_lugar(caja_fuentes, lugar, *tabla.get(
                 lugar, _ETIQUETAS_LUGAR[lugar]))
+        self.cho_esquina = self._opcion(
+            caja_fuentes, "esquina", _("Es&quina:"), _OPCIONES_ESQUINA)
+        self.cho_tamano = self._opcion(
+            caja_fuentes, "tamano", _("&Tamaño:"), _OPCIONES_TAMANO)
+        self.cho_reparto = self._opcion(
+            caja_fuentes, "reparto", _("Re&parto:"), _OPCIONES_REPARTO)
+        fondo, caja_fondo = self._tarjeta(caja, _("Fondo y chat"))
         self._crear_lugar(
-            caja, "fondo", *_ETIQUETAS_FONDO,
+            caja_fondo, "fondo", *_ETIQUETAS_FONDO,
             [_(_OPCION_NINGUNO)] + self._nombres_fuente)
-        self._crear_opciones(caja)
+        self.cho_chat = self._opcion(
+            caja_fondo, "chat", _("&Chat:"),
+            _OPCIONES_CHAT_VERTICAL if self._vertical else _OPCIONES_CHAT)
+        self.cho_esquina_chat = self._opcion(
+            caja_fondo, "esquina_chat", _("Esquina del c&hat:"),
+            _OPCIONES_ESQUINA)
+        self._tarjetas = (tarjeta, fondo)
         self._crear_botones(caja)
         self.cho_diseno.Bind(wx.EVT_CHOICE, self._al_elegir_diseno)
         self.cho_chat.Bind(wx.EVT_CHOICE, self._al_cambiar_chat)
@@ -88,6 +99,24 @@ class DisenoEscenaDialog(wx.Dialog):
         self.btn_eliminar.Bind(wx.EVT_BUTTON, self._al_eliminar)
         self.btn_cancelar.Bind(wx.EVT_BUTTON, self._al_cancelar)
         self.Bind(wx.EVT_CHAR_HOOK, self._al_tecla)
+
+    def _crear_diseno(self, caja):
+        diseno = wx.BoxSizer(wx.VERTICAL)
+        caja.Add(diseno, 0, wx.EXPAND)
+        self.cho_diseno = lista_con_nombre(self._panel, _("&Diseño:"))
+        self.rotulo_diseno = fila_label(self._panel, _("&Diseño:"))
+        formulario.agregar_fila(diseno, self.rotulo_diseno, self.cho_diseno)
+        self.nota_disposicion = wx.StaticText(self._panel, label=_(
+            "Pone cada fuente como estaba al guardar la disposición."))
+        formulario.agregar_nota(diseno, self.nota_disposicion)
+
+    def _tarjeta(self, caja, titulo):
+        """La tarjeta que se muestra o se oculta y el sizer de sus controles."""
+        tarjeta = wx.BoxSizer(wx.VERTICAL)
+        caja.Add(tarjeta, 0, wx.EXPAND | wx.TOP,
+                 formulario.HUECO_TRAS_SUPERFICIE)
+        return tarjeta, formulario.agregar_seccion(
+            tarjeta, self._panel, titulo)
 
     def _crear_lugar(self, caja, lugar, etiqueta, nombre_ajuste,
                      nombres=None):
@@ -105,35 +134,21 @@ class DisenoEscenaDialog(wx.Dialog):
         formulario.agregar_fila(caja, rotulo_ajuste, ajuste)
         setattr(self, "cho_" + lugar, control)
         setattr(self, "cho_ajuste_" + lugar, ajuste)
-        self._lugares[lugar] = (
-            caja, rotulo, control, caja, rotulo_ajuste, ajuste)
-
-    def _crear_opciones(self, caja):
-        self.cho_esquina = self._opcion(
-            caja, "esquina", _("Es&quina:"), _OPCIONES_ESQUINA)
-        self.cho_tamano = self._opcion(
-            caja, "tamano", _("&Tamaño:"), _OPCIONES_TAMANO)
-        self.cho_reparto = self._opcion(
-            caja, "reparto", _("Re&parto:"), _OPCIONES_REPARTO)
-        self.cho_chat = self._opcion(
-            caja, "chat", _("&Chat:"),
-            _OPCIONES_CHAT_VERTICAL if self._vertical else _OPCIONES_CHAT)
-        self.cho_esquina_chat = self._opcion(
-            caja, "esquina_chat", _("Esquina del c&hat:"), _OPCIONES_ESQUINA)
+        self._lugares[lugar] = (rotulo, control, rotulo_ajuste, ajuste)
 
     def _opcion(self, caja, clave, etiqueta, opciones):
         rotulo = fila_label(self._panel, etiqueta)
         control = lista_con_nombre(
             self._panel, etiqueta, [_(texto) for _valor, texto in opciones])
         formulario.agregar_fila(caja, rotulo, control)
-        self._opciones[clave] = (caja, rotulo, control)
+        self._opciones[clave] = (rotulo, control)
         return control
 
     def _crear_botones(self, caja):
         for nombre, etiqueta, identificador in (
                 ("btn_guardar", _("&Guardar como…"), wx.ID_ANY),
                 ("btn_eliminar", _("Eli&minar"), wx.ID_ANY),
-                ("btn_aplicar", _("&Aceptar"), wx.ID_OK),
+                ("btn_aplicar", _("&Aplicar"), wx.ID_OK),
                 ("btn_cancelar", _("Cance&lar"), wx.ID_CANCEL)):
             setattr(self, nombre, boton(
                 self._panel, etiqueta, nombre_de_etiqueta(etiqueta),
@@ -169,9 +184,9 @@ class DisenoEscenaDialog(wx.Dialog):
             if lugar == "fondo":
                 continue
             nombre = getattr(diseno, lugar, "")
-            seleccionar_fuente(grupo[2], nombre)
+            seleccionar_fuente(grupo[1], nombre)
             seleccionar_valor(
-                grupo[5], diseno.modos.get(nombre, ""), _OPCIONES_AJUSTE)
+                grupo[3], diseno.modos.get(nombre, ""), _OPCIONES_AJUSTE)
         seleccionar_fondo(self.cho_fondo, diseno.fondo)
         seleccionar_valor(
             self.cho_ajuste_fondo, diseno.modo_fondo, _OPCIONES_AJUSTE)
@@ -185,11 +200,14 @@ class DisenoEscenaDialog(wx.Dialog):
 
     def _actualizar_visibilidad(self):
         lugares = disenos_fabrica.lugares(self._clase)
+        for tarjeta in self._tarjetas:
+            self._contenido.Show(tarjeta, self._clase is not None,
+                                 recursive=True)
         for nombre, grupo in self._lugares.items():
             visible = self._clase is not None and (
                 nombre == "fondo" or nombre in lugares)
-            self._mostrar_fila(grupo[0], grupo[1], grupo[2], visible)
-            self._mostrar_fila(grupo[3], grupo[4], grupo[5], visible)
+            self._mostrar_fila(grupo[0], grupo[1], visible)
+            self._mostrar_fila(grupo[2], grupo[3], visible)
         imagen = self._clase == "imagen_en_imagen"
         self._mostrar_opcion("esquina", imagen)
         self._mostrar_opcion("tamano", imagen)
@@ -200,15 +218,14 @@ class DisenoEscenaDialog(wx.Dialog):
         self.nota_disposicion.Show(self._clase is None)
         formulario.ajustar_alto(self, self._panel, self._contenido)
 
-    def _mostrar_fila(self, fila, rotulo, control, visible):
+    def _mostrar_fila(self, rotulo, control, visible):
         for ventana in (rotulo, control):
-            fila.Show(ventana, visible)
-        if not visible and control.HasFocus():
-            self.cho_diseno.SetFocus()
+            mostrar_control(ventana, visible, self.cho_diseno)
+        filas_ajuste.actualizar(self._panel)
 
     def _mostrar_opcion(self, clave, visible):
-        fila, rotulo, control = self._opciones[clave]
-        self._mostrar_fila(fila, rotulo, control, visible)
+        rotulo, control = self._opciones[clave]
+        self._mostrar_fila(rotulo, control, visible)
 
     def _nombre_visible(self, indice):
         if not 0 <= indice < len(self._entradas):
@@ -220,12 +237,12 @@ class DisenoEscenaDialog(wx.Dialog):
                    "derecha": ""}
         modos = {}
         for lugar in disenos_fabrica.lugares(self._clase):
-            control = self._lugares[lugar][2]
+            control = self._lugares[lugar][1]
             nombre = control.GetStringSelection()
             valores[lugar] = nombre
             if nombre:
                 modos[nombre] = valor(
-                    self._lugares[lugar][5], _OPCIONES_AJUSTE)
+                    self._lugares[lugar][3], _OPCIONES_AJUSTE)
         fondo = self.cho_fondo.GetStringSelection()
         if self.cho_fondo.GetSelection() <= 0:
             fondo = ""
@@ -362,7 +379,7 @@ class DisenoEscenaDialog(wx.Dialog):
         tecla_escape.cancelar_si_escape(self, event)
 
     def _enfocar(self, lugar):
-        self._lugares[lugar][2].SetFocus()
+        self._lugares[lugar][1].SetFocus()
 
 
 def pedir_diseno(padre, fuentes, guardados, vertical=False, disposiciones=()):

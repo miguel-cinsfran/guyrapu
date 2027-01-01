@@ -62,7 +62,13 @@ def _perfil(nombre="Canal", canales=(1,), orientacion="horizontal", **cambios):
 
 
 def _canales():
-    return [(1, "TikTok: uno"), (2, "YouTube: dos")]
+    return [Canal(1, 0, "TikTok", "uno", "", True),
+            Canal(2, 0, "YouTube", "dos", "", True)]
+
+
+def _pares_de_canales():
+    """Lo que recibe el cuadro del perfil: un par por destino."""
+    return [(canal.id, canal.texto) for canal in _canales()]
 
 
 def _destinos():
@@ -294,7 +300,7 @@ class PruebaVentanaRestream(unittest.TestCase):
                     (dialogo._pagina_cuenta.btn_conectar,
                      dialogo._pagina_cuenta.btn_reautorizar,
                      dialogo._pagina_cuenta.btn_desconectar),
-                    ("&Conectar", "&Volver a autorizar", "&Desconectar")):
+                    ("Co&nectar cuenta", "&Volver a autorizar", "&Desconectar")):
                 self.assertTrue(boton.IsEnabled())
                 self.assertEqual(
                     redaccion.etiqueta_con_motivo(
@@ -317,12 +323,14 @@ class PruebaVentanaRestream(unittest.TestCase):
         self.assertTrue(_esperar(lambda: lecturas))
         self.assertFalse(lecturas[0])
         self.assertTrue(_esperar(
-            lambda: "2 destinos, 2 activos. 0 perfiles."
+            lambda: "Destinos activos: TikTok: uno, YouTube: dos."
             in dialogo._pagina_cuenta.txt_estado.GetValue()))
         texto_estado = dialogo._pagina_cuenta.txt_estado.GetValue()
         self.assertTrue(texto_estado.startswith(
             "Cuenta de Restream conectada."))
-        self.assertIn("2 destinos, 2 activos. 0 perfiles.", texto_estado)
+        self.assertIn(
+            "Destinos activos: TikTok: uno, YouTube: dos.", texto_estado)
+        self.assertIn("0 perfiles.", texto_estado)
         self.assertIn(
             "Todavía no hay perfiles. Créalos en la pestaña Perfiles.",
             texto_estado)
@@ -333,7 +341,7 @@ class PruebaVentanaRestream(unittest.TestCase):
                 (dialogo._pagina_cuenta.btn_conectar,
                  dialogo._pagina_cuenta.btn_reautorizar,
                  dialogo._pagina_cuenta.btn_desconectar),
-                ("&Conectar", "&Volver a autorizar", "&Desconectar")):
+                ("Co&nectar cuenta", "&Volver a autorizar", "&Desconectar")):
             self.assertTrue(boton.IsEnabled())
             self.assertEqual(base, boton.GetLabel())
 
@@ -366,7 +374,7 @@ class PruebaVentanaRestream(unittest.TestCase):
                 (dialogo._pagina_cuenta.btn_conectar,
                  dialogo._pagina_cuenta.btn_reautorizar,
                  dialogo._pagina_cuenta.btn_desconectar),
-                ("&Conectar", "&Volver a autorizar", "&Desconectar")):
+                ("Co&nectar cuenta", "&Volver a autorizar", "&Desconectar")):
             self.assertTrue(boton.IsEnabled())
             self.assertEqual(base, boton.GetLabel())
 
@@ -511,7 +519,8 @@ class PruebaVentanaRestream(unittest.TestCase):
             dialogo._pagina_perfiles.editar()
 
         self.assertEqual(1, len(llamadas))
-        self.assertEqual([_canales(), _canales()], recibidos)
+        self.assertEqual([_pares_de_canales(), _pares_de_canales()],
+                         recibidos)
 
     def test_p9_lista_con_nombre_orientacion_y_destinos_por_nombre(self):
         primera = _perfil(nombre="TikTok", canales=(1,), orientacion="vertical")
@@ -1149,15 +1158,17 @@ class PruebaVentanaRestream(unittest.TestCase):
             lambda: "manu@example.com"
             in dialogo._pagina_cuenta.txt_estado.GetValue()))
         self.assertTrue(_esperar(
-            lambda: "2 destinos, 2 activos. 0 perfiles."
+            lambda: "Destinos activos: TikTok: uno, YouTube: dos."
             in dialogo._pagina_cuenta.txt_estado.GetValue()))
 
         lineas = dialogo._pagina_cuenta.txt_estado.GetValue().splitlines()
         self.assertEqual("Cuenta conectada: manu@example.com.", lineas[0])
-        self.assertEqual("2 destinos, 2 activos. 0 perfiles.", lineas[1])
+        self.assertEqual(
+            "Destinos activos: TikTok: uno, YouTube: dos.", lineas[1])
+        self.assertEqual("0 perfiles.", lineas[2])
         self.assertEqual(
             "Todavía no hay perfiles. Créalos en la pestaña Perfiles.",
-            lineas[2])
+            lineas[3])
 
     def test_p3_sin_correo_usa_el_nombre_de_usuario(self):
         datos = SimpleNamespace(correo="", usuario="manolopez643")
@@ -1231,7 +1242,9 @@ class PruebaVentanaRestream(unittest.TestCase):
         self.assertNotIn(
             "YouTube en Restream",
             dialogo._pagina_cuenta.txt_estado.GetValue())
-        self.assertIn("1 destino, 1 activo. 0 perfiles.",
+        self.assertIn("Destinos activos: YouTube: uno.",
+                      dialogo._pagina_cuenta.txt_estado.GetValue())
+        self.assertIn("0 perfiles.",
                       dialogo._pagina_cuenta.txt_estado.GetValue())
         anunciar.assert_not_called()
         sonar.assert_not_called()
@@ -1365,7 +1378,7 @@ class PruebaVentanaRestream(unittest.TestCase):
                 break
         return vistos
 
-    def test_p2_franja_muestra_solo_el_titular_en_cuenta_y_conserva_el_alto(
+    def test_p7_la_franja_muestra_el_detalle_en_cuenta_y_conserva_el_alto(
             self):
         dialogo = self._ventana(cuenta=CuentaFalsa(False))
         dialogo.ShowWithoutActivating()
@@ -1376,7 +1389,9 @@ class PruebaVentanaRestream(unittest.TestCase):
         self.assertEqual(franja.GetName(), "BandaRestream")
         self.assertEqual(franja._titular.GetName(),
                          "Sin cuenta de Restream")
-        self.assertEqual(franja._detalle.GetName(), "")
+        self.assertEqual(
+            franja._detalle.GetName(),
+            "Conéctala para transmitir a varias plataformas a la vez.")
         alto = franja.GetSize().height
         self.assertGreater(alto, 0)
 
@@ -1399,7 +1414,9 @@ class PruebaVentanaRestream(unittest.TestCase):
         dialogo._al_cambiar_pestana(evento)
         dialogo.Layout()
         wx.Yield()
-        self.assertEqual(franja._detalle.GetName(), "")
+        self.assertEqual(
+            franja._detalle.GetName(),
+            "Conéctala para transmitir a varias plataformas a la vez.")
         self.assertEqual(franja.GetSize().height, alto)
 
     def test_p3_sin_cuenta_destinos_muestra_solo_conectar_cuenta_en_orden(
@@ -1782,6 +1799,15 @@ class PruebaPaginaEventos(unittest.TestCase):
                 eventos_restream.detalle(nuevo, {}))
         anunciar.assert_not_called()
         foco.assert_not_called()
+
+    def test_p9_el_detalle_de_eventos_tiene_cuatro_renglones_y_actualizar_es_secundario(self):
+        pagina = self._pagina()
+        detalle = pagina.detalle
+        self.assertEqual(detalle.GetMinSize().height,
+                         4 * detalle.GetCharHeight() + 8)
+        if not tema.ALTO_CONTRASTE:
+            self.assertEqual(pagina.btn_actualizar.GetBackgroundColour(),
+                             tema._T.btn)
 
     def test_p2_mostrar_en_eventos_usa_el_renglon_comun_y_su_orden(self):
         pagina = self._pagina()
@@ -2180,7 +2206,7 @@ class PruebaVisibilidadChat(unittest.TestCase):
 
     def test_p1_el_chat_solo_se_ve_con_youtube_y_tiktok(self):
         dialogo = restream_perfil.DialogoPerfilRestream(
-            None, None, _canales(), [])
+            None, None, _pares_de_canales(), [])
         self.addCleanup(destruir, dialogo)
 
         nombres = [control.GetName() for control in _controles_en_orden(dialogo)]
@@ -2207,7 +2233,7 @@ class PruebaDialogoPerfil(unittest.TestCase):
 
     def setUp(self):
         self.app = app_de_prueba()
-        self.canales = _canales()
+        self.canales = _pares_de_canales()
 
     def _dialogo(self, perfil=None, canales=None, existentes=None):
         dialogo = restream_perfil.DialogoPerfilRestream(

@@ -84,11 +84,20 @@ class FranjaEstado(banda.Banda):
             self._sin_sonido = False
         self._microfono = microfono
         self._silenciado = bool(getattr(estado, "silenciado", False))
+        self._poner_rotulo()
         if not self._conectado or not self._microfono or self._silenciado:
             self._sin_sonido = False
         self._pintar_estado(estado)
         self._ajustar_timer()
         self._ajustar_medidor()
+
+    def _poner_rotulo(self):
+        """El rótulo del medidor dice si el micrófono está silenciado."""
+        texto = (_("Micrófono silenciado") if self._silenciado
+                 else _("Micrófono"))
+        if self._rotulo_medidor.GetLabel() != texto:
+            self._rotulo_medidor.SetLabel(texto)
+            self.ajustar_textos()
 
     def fijar_en_general(self, en_general):
         """Dice si la pestaña General está a la vista."""

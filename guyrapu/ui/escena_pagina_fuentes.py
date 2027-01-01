@@ -81,6 +81,9 @@ class PaginaFuentes(wx.Panel):
         self.btn_agregar = boton(
             self, _("Ag&regar…"),
             nombre_de_etiqueta(_("Agregar f&uente…")))
+        self.btn_agregar._etiqueta_base = _("Ag&regar…")
+        self.btn_agregar._nombre_base = nombre_de_etiqueta(
+            _("Agregar f&uente…"))
         self.btn_diseno = _boton_obs(self, _("&Aplicar diseño…"))
         self._acciones_menu = (
             Accion("guardar", _("Guardar &disposición…"),
@@ -91,13 +94,16 @@ class PaginaFuentes(wx.Panel):
             ejecutar=self._ejecutar_accion, abrir_mas=self._abrir_mas)
         self.btn_mas = botonera._crear_boton_mas(
             self, self._lista_botones, self._acciones_menu)
+        self.btn_mas._etiqueta_base = _("Más accio&nes")
         fila = wx.WrapSizer(wx.HORIZONTAL, flags=0)
         for indice, control in enumerate(
                 (self.btn_agregar, self.btn_diseno, self.btn_mas)):
             ancho = control.GetBestSize().width
             if getattr(control, "_abre_menu", False):
                 ancho += control.FromDIP(16)
-            control.SetMinSize((max(botonera.ANCHO_MINIMO, ancho), -1))
+            minimo = max(botonera.ANCHO_MINIMO, ancho)
+            control.SetMinSize((minimo, -1))
+            control._ancho_fijo = minimo
             if indice:
                 fila.AddSpacer(botonera.HUECO)
             fila.Add(control, 0)
@@ -115,6 +121,8 @@ class PaginaFuentes(wx.Panel):
             self.btn_mas.SetFocus()
 
     def _abrir_mas(self, boton, claves):
+        if not self._operaciones.puede_correr():
+            return
         acciones = tuple(accion for accion in self._acciones_menu
                          if accion.clave in claves)
         elegida = False

@@ -22,7 +22,7 @@ from guyrapu.ui import formulario
 from guyrapu.ui import paleta
 from guyrapu.ui import tema
 from tests.rutas_temporales import redirigir_rutas
-from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
+from tests.ventanas_prueba import app_de_prueba, destruir
 
 
 def _fuentes():
@@ -31,6 +31,14 @@ def _fuentes():
         disenos_escena.Fuente("Cámara", "camara", 1280, 720),
         disenos_escena.Fuente(NOMBRE_FUENTE, "chat", 460, 620),
     ]
+
+
+def _textos(ventana):
+    """Los rótulos de texto de la ventana, en el orden en que se crearon."""
+    for hijo in ventana.GetChildren():
+        if isinstance(hijo, wx.StaticText):
+            yield hijo
+        yield from _textos(hijo)
 
 
 def _disposicion(escena="Principal"):
@@ -342,6 +350,43 @@ class DisenoEscenaDialogTest(unittest.TestCase):
         self.assertEqual(dialogo._entradas[-1].tipo,
                          catalogo_disenos.DISPOSICION)
 
+    def test_p10_las_opciones_van_en_dos_tarjetas_con_titulo(self):
+        dialogo = self._dialogo()
+        dialogo.Show()
+        wx.SafeYield()
+        titulos = [texto.GetLabel() for texto in _textos(dialogo)]
+        self.assertIn("Fuentes", titulos)
+        self.assertIn("Fondo y chat", titulos)
+        self.assertEqual(dialogo.btn_aplicar.GetName(), "Aplicar")
+        self.assertEqual(dialogo.btn_aplicar.GetLabel(), "&Aplicar")
+
+    def test_p10_el_fondo_se_crea_despues_del_reparto(self):
+        dialogo = self._dialogo()
+        hijos = list(dialogo._panel.GetChildren())
+        orden = [dialogo.cho_principal, dialogo.cho_derecha, dialogo.cho_esquina,
+                 dialogo.cho_tamano, dialogo.cho_reparto, dialogo.cho_fondo,
+                 dialogo.cho_ajuste_fondo, dialogo.cho_chat,
+                 dialogo.cho_esquina_chat]
+        indices = [hijos.index(control) for control in orden]
+        self.assertEqual(indices, sorted(indices))
+
+    def test_p10_con_una_disposicion_se_ocultan_las_dos_tarjetas_y_sus_titulos(
+            self):
+        dialogo = self._dialogo(disposiciones=[("Foto", _disposicion())])
+        dialogo.Show()
+        wx.SafeYield()
+        self._elegir(dialogo, len(dialogo._entradas) - 1)
+        wx.SafeYield()
+        for texto in _textos(dialogo):
+            if texto.GetLabel() in ("Fuentes", "Fondo y chat"):
+                self.assertFalse(texto.IsShown(), texto.GetLabel())
+        self._elegir(dialogo, 0)
+        wx.SafeYield()
+        for texto in _textos(dialogo):
+            if texto.GetLabel() in ("Fuentes", "Fondo y chat"):
+                self.assertTrue(texto.IsShown(), texto.GetLabel())
+        dialogo.Hide()
+
     def test_p5_con_una_disposicion_elegida_no_quedan_filas_visibles(self):
         dialogo = self._dialogo(disposiciones=[("Foto", _disposicion())])
         self._elegir(dialogo, len(dialogo._entradas) - 1)
@@ -550,7 +595,6 @@ class DisenoEscenaDialogTest(unittest.TestCase):
         self.assertEqual(dialogo.cho_reparto.GetName(), "Reparto")
         self.assertEqual(dialogo.cho_chat.GetName(), "Chat")
         self.assertEqual(dialogo.cho_esquina_chat.GetName(), "Esquina del chat")
-        self.assertEqual(dialogo.btn_aplicar.GetName(), "Aceptar")
         self.assertEqual(dialogo.btn_guardar.GetName(), "Guardar como…")
         self.assertEqual(dialogo.btn_eliminar.GetName(), "Eliminar")
         self.assertEqual(dialogo.btn_cancelar.GetName(), "Cancelar")
@@ -558,7 +602,7 @@ class DisenoEscenaDialogTest(unittest.TestCase):
     def test_a_la_vista_cada_ajuste_dice_de_que_fuente_es(self):
         dialogo = self._dialogo()
         self.assertEqual(
-            {lugar: grupo[4].GetLabel()
+            {lugar: grupo[2].GetLabel()
              for lugar, grupo in dialogo._lugares.items()},
             {"principal": "Ajuste de la fuente principal:",
              "secundaria": "Ajuste de la fuente en la esquina:",
@@ -602,20 +646,19 @@ class DisenoEscenaDialogTest(unittest.TestCase):
         for lugar in ("principal", "secundaria", "izquierda", "derecha",
                       "fondo"):
             grupo = dialogo._lugares[lugar]
-            for rotulo, control in ((grupo[1], grupo[2]), (grupo[4], grupo[5])):
+            for rotulo, control in ((grupo[0], grupo[1]), (grupo[2], grupo[3])):
                 if control.IsShown():
                     pares.append((rotulo, control))
         for grupo in dialogo._opciones.values():
-            if grupo[2].IsShown():
-                pares.append((grupo[1], grupo[2]))
+            if grupo[1].IsShown():
+                pares.append((grupo[0], grupo[1]))
         for rotulo, control in pares:
             self.assertLessEqual(
-                rotulo.GetPosition().y + rotulo.GetSize().height,
-                rect_visible(control).y)
+                rotulo.GetScreenRect().right, control.GetScreenRect().left)
         botones = [dialogo.btn_guardar, dialogo.btn_eliminar,
                    dialogo.btn_aplicar, dialogo.btn_cancelar]
         self.assertEqual([boton.GetLabel() for boton in botones],
-                         ["&Guardar como…", "Eli&minar", "&Aceptar",
+                         ["&Guardar como…", "Eli&minar", "&Aplicar",
                           "Cance&lar"])
         for anterior, siguiente in zip(botones, botones[1:]):
             self.assertEqual(anterior.GetPosition().y, siguiente.GetPosition().y)

@@ -20,7 +20,6 @@ class BandaRestream(banda.Banda):
     def __init__(self, parent):
         super().__init__(parent, "broadcast")
         self.SetName("BandaRestream")
-        self._con_detalle = True
         self._estado = None
 
     def mostrar(self, conectada, nombre, destinos, perfiles, youtube="",
@@ -29,13 +28,8 @@ class BandaRestream(banda.Banda):
                         errores, trabajo)
         self._aplicar()
 
-    def fijar_pagina(self, es_cuenta):
-        self._con_detalle = not es_cuenta
-        self._aplicar()
-
     def _aplicar(self):
         if self._estado is None:
             return
         titular, detalle, tono = resumen_cuenta.franja(*self._estado)
-        self.poner(titular, detalle if self._con_detalle else "",
-                   tono=_TONOS[tono])
+        self.poner(titular, detalle, tono=_TONOS[tono])
