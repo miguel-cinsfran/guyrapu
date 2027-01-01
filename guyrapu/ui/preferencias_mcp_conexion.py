@@ -60,9 +60,7 @@ class ConexionMCP:
         self.btn_accion.Bind(wx.EVT_BUTTON, self._on_accion)
         formulario.agregar_fila(conexion, self.lbl_estado, self.btn_accion)
 
-        rotulo_copiar = fila_label(p, _(
-            "Para una aplicación que no está en la lista, copia la "
-            "configuración y pégala en ella."))
+        rotulo_copiar = fila_label(p, _("Para pegarla en otra aplicación."))
         self.btn_mcp_copiar = wx.Button(
             p, label=_("Copiar con&figuración"),
             name=nombre_de_etiqueta(_("Copiar con&figuración")))

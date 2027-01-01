@@ -274,8 +274,7 @@ class TestPaginaMCP(unittest.TestCase):
             wx.Control.RemoveMnemonics(
                 self._rotulo_de(pagina_panel, pagina.btn_mcp_copiar)
                 .GetLabel()),
-            "Para una aplicación que no está en la lista, copia la "
-            "configuración y pégala en ella.")
+            "Para pegarla en otra aplicación.")
         self.assertEqual(
             wx.Control.RemoveMnemonics(
                 self._rotulo_de(pagina_panel, pagina.btn_mcp_registro)

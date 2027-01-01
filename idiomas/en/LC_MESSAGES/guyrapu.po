@@ -23804,12 +23804,8 @@ msgid "Sin sesión."
 msgstr "Not signed in."
 
 #: guyrapu/ui/preferencias_mcp_conexion.py
-msgid ""
-"Para una aplicación que no está en la lista, copia la configuración y "
-"pégala en ella."
-msgstr ""
-"For an application that is not in the list, copy the configuration and "
-"paste it into it."
+msgid "Para pegarla en otra aplicación."
+msgstr "To paste it into another application."
 
 #: guyrapu/ui/preferencias_camara.py
 msgid "Encuadre"
