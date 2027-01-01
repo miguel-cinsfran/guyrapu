@@ -95,7 +95,12 @@ class DialogoActualizacion(wx.Dialog):
             self.estampa = estampa.EstampaGuy(panel)
             self.estampa.SetMinSize((ANCHO_FRANJA, -1))
             horizontal.Add(self.estampa, 0, wx.EXPAND)
-        horizontal.Add(contenido, 1, wx.EXPAND | wx.ALL, MARGEN)
+        # El cuadro de texto suma un píxel de margen interior a su izquierda.
+        izquierda = MARGEN - 1 - (
+            0 if tema.ALTO_CONTRASTE else campos.MARGEN_X)
+        horizontal.AddSpacer(izquierda)
+        horizontal.Add(contenido, 1,
+                       wx.EXPAND | wx.TOP | wx.BOTTOM | wx.RIGHT, MARGEN)
         panel.SetSizer(horizontal)
         marco = wx.BoxSizer(wx.VERTICAL)
         marco.Add(panel, 1, wx.EXPAND)

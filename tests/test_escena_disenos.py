@@ -338,7 +338,7 @@ class DisenoEscenaDialogTest(unittest.TestCase):
         dialogo = self._dialogo(
             [("Mío", guardado)], disposiciones=[("Foto", _disposicion())])
         nombres = dialogo.cho_diseno.GetStrings()
-        self.assertEqual(nombres[-2:], ["Mío", "Foto (disposición)"])
+        self.assertEqual(nombres[-2:], ["Mío", "Foto, disposición guardada"])
         self.assertEqual(dialogo._entradas[-1].tipo,
                          catalogo_disenos.DISPOSICION)
 
@@ -361,7 +361,7 @@ class DisenoEscenaDialogTest(unittest.TestCase):
         self.assertTrue(dialogo.btn_aplicar.IsShownOnScreen())
         dialogo.cho_diseno.SetFocus()
         dialogo.cho_diseno.Navigate()
-        self.assertIs(wx.Window.FindFocus(), dialogo.btn_aplicar)
+        self.assertIs(wx.Window.FindFocus(), dialogo.btn_guardar)
         dialogo.Hide()
 
     def _alto_del_contenido(self, dialogo):
@@ -475,7 +475,8 @@ class DisenoEscenaDialogTest(unittest.TestCase):
         self._elegir(dialogo, len(dialogo._entradas) - 1)
         dialogo._al_eliminar(None)
         self.assertEqual(disposiciones_propias.cargar(), [])
-        self.assertNotIn("Foto (disposición)", dialogo.cho_diseno.GetStrings())
+        self.assertNotIn("Foto, disposición guardada",
+                         dialogo.cho_diseno.GetStrings())
         self.assertEqual(dialogo.cho_diseno.GetSelection(), 0)
         self.assertIn("Disposición eliminada: Foto.", self.anuncios)
 
@@ -611,15 +612,15 @@ class DisenoEscenaDialogTest(unittest.TestCase):
             self.assertLessEqual(
                 rotulo.GetPosition().y + rotulo.GetSize().height,
                 rect_visible(control).y)
-        botones = [dialogo.btn_aplicar, dialogo.btn_guardar,
-                   dialogo.btn_eliminar, dialogo.btn_cancelar]
+        botones = [dialogo.btn_guardar, dialogo.btn_eliminar,
+                   dialogo.btn_aplicar, dialogo.btn_cancelar]
         self.assertEqual([boton.GetLabel() for boton in botones],
-                         ["&Aceptar", "&Guardar como…", "Eli&minar",
+                         ["&Guardar como…", "Eli&minar", "&Aceptar",
                           "Cance&lar"])
         for anterior, siguiente in zip(botones, botones[1:]):
             self.assertEqual(anterior.GetPosition().y, siguiente.GetPosition().y)
-            self.assertEqual(anterior.GetSize().width,
-                             siguiente.GetSize().width)
+        self.assertEqual(botones[2].GetSize().width,
+                         botones[3].GetSize().width)
         panel = botones[-1].GetParent()
         self.assertEqual(
             panel.GetClientSize().width - botones[-1].GetPosition().x
@@ -631,7 +632,27 @@ class DisenoEscenaDialogTest(unittest.TestCase):
             self.assertEqual(dialogo.btn_aplicar.GetBackgroundColour(),
                              tema._T.primary)
 
-    def test_p4_eliminar_y_guardar_van_a_la_izquierda_y_aceptar_y_cancelar_a_la_derecha(self):
+    def test_p1_hay_24_px_entre_eliminar_y_aceptar_con_diseno_y_disposicion(
+            self):
+        dialogo = self._dialogo(disposiciones=[("Foto", _disposicion())])
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        wx.SafeYield()
+
+        def hueco():
+            dialogo.Layout()
+            wx.SafeYield()
+            izquierda = dialogo.btn_eliminar.ClientToScreen(
+                wx.Point(0, 0)).x
+            derecha = dialogo.btn_aplicar.ClientToScreen(wx.Point(0, 0)).x
+            return derecha - (
+                izquierda + dialogo.btn_eliminar.GetSize().width)
+
+        self.assertGreaterEqual(hueco(), 24)
+        self._elegir(dialogo, len(dialogo._entradas) - 1)
+        self.assertGreaterEqual(hueco(), 24)
+
+    def test_p1_guardar_y_eliminar_a_la_izquierda_y_aceptar_y_cancelar_a_la_derecha(self):
         dialogo = self._dialogo()
         dialogo.Show()
         wx.SafeYield()
@@ -640,15 +661,16 @@ class DisenoEscenaDialogTest(unittest.TestCase):
         def x(boton):
             return boton.ClientToScreen(wx.Point(0, 0)).x
 
-        self.assertLess(x(dialogo.btn_eliminar), x(dialogo.btn_guardar))
-        self.assertLess(x(dialogo.btn_guardar), x(dialogo.btn_aplicar))
+        self.assertLess(x(dialogo.btn_guardar), x(dialogo.btn_eliminar))
+        self.assertLess(x(dialogo.btn_eliminar), x(dialogo.btn_aplicar))
         self.assertLess(x(dialogo.btn_aplicar), x(dialogo.btn_cancelar))
-        self.assertGreater(
+        self.assertGreaterEqual(
             x(dialogo.btn_aplicar) - (
-                x(dialogo.btn_guardar) + dialogo.btn_guardar.GetSize().width),
+                x(dialogo.btn_eliminar)
+                + dialogo.btn_eliminar.GetSize().width),
             formulario.ENTRE_BOTONES)
         panel = dialogo.btn_cancelar.GetParent()
-        self.assertEqual(x(dialogo.btn_eliminar) - panel.ClientToScreen(
+        self.assertEqual(x(dialogo.btn_guardar) - panel.ClientToScreen(
             wx.Point(0, 0)).x, formulario.MARGEN)
         self.assertEqual(
             panel.ClientToScreen(wx.Point(0, 0)).x
@@ -657,10 +679,10 @@ class DisenoEscenaDialogTest(unittest.TestCase):
                + dialogo.btn_cancelar.GetSize().width),
             formulario.MARGEN)
 
-        dialogo.btn_aplicar.SetFocus()
+        dialogo.btn_guardar.SetFocus()
         wx.SafeYield()
-        actual = dialogo.btn_aplicar
-        for siguiente in (dialogo.btn_guardar, dialogo.btn_eliminar,
+        actual = dialogo.btn_guardar
+        for siguiente in (dialogo.btn_eliminar, dialogo.btn_aplicar,
                           dialogo.btn_cancelar):
             self.assertTrue(actual.Navigate())
             self.assertIs(wx.Window.FindFocus(), siguiente)

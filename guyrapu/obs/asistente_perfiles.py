@@ -32,6 +32,7 @@ MENSAJE_SIN_CAMBIOS = N_("Sin cambios.")
 MENSAJE_ELIMINADOS = N_("Se eliminaron los perfiles creados: {nombres}.")
 MENSAJE_NO_ELIMINADOS = N_("No se pudo eliminar: {nombres}.")
 FALTA_A_MANO = N_("Falta hacer a mano:")
+PREPARADO = N_("OBS quedó preparado.")
 
 
 @dataclass(frozen=True)
@@ -92,38 +93,35 @@ def _ajustes_grabacion(ajustes):
                    formato_grabacion="mkv")
 
 
-def _describir(perfil):
-    texto = escalones_equipo.describir(perfil.ajustes)
-    if perfil.uso == "perfil_grabar":
-        texto += ", " + _("grabación en formato {formato}, calidad alta para "
-                          "archivo mediano").format(
-                              formato=perfil.ajustes.formato_grabacion)
-    return texto
-
-
 def lineas_resumen(resultado, tiktok_sin_restream=True):
-    """El resumen del asistente, con dos líneas por perfil y lo que falta."""
+    """El resumen del asistente, con un dato por línea y lo que falta."""
     lineas = []
     negritas = []
     vertical = ""
-    for perfil in resultado.perfiles:
-        if lineas:
-            lineas.append("")
+    if resultado.perfiles:
         negritas.append(len(lineas))
-        lineas.append(perfil.nombre)
-        uso = usos_perfil.texto_para([perfil.uso])
-        uso = uso[:1].upper() + uso[1:]
-        texto = _("{uso}: {ajustes}.").format(
-            uso=uso, ajustes=_describir(perfil))
-        if perfil.probado and perfil.cambios:
-            texto += " " + _("Prueba del equipo: {cambios}").format(
-                cambios=perfil.cambios)
-        if perfil.anterior and perfil.anterior != perfil.nombre:
-            texto += " " + _("Antes ese uso lo tenía «{anterior}».").format(
-                anterior=perfil.anterior)
-        lineas.append(texto)
-        if perfil.uso == "perfil_vertical":
-            vertical = perfil.nombre
+        lineas.append(_(PREPARADO))
+        for perfil in resultado.perfiles:
+            if len(lineas) > 1:
+                lineas.append("")
+            negritas.append(len(lineas))
+            lineas.append(perfil.nombre)
+            uso = usos_perfil.texto_para([perfil.uso])
+            lineas.append(uso[:1].upper() + uso[1:])
+            lineas.extend(escalones_equipo.lineas(perfil.ajustes))
+            if perfil.probado and perfil.cambios:
+                lineas.append(_("Prueba del equipo: {cambios}").format(
+                    cambios=perfil.cambios))
+            if perfil.anterior and perfil.anterior != perfil.nombre:
+                lineas.append(_("Antes ese uso lo tenía «{anterior}».").format(
+                    anterior=perfil.anterior))
+            if perfil.uso == "perfil_grabar":
+                lineas.append(_(
+                    "Grabación: formato {formato}, calidad alta para archivo "
+                    "mediano").format(
+                        formato=perfil.ajustes.formato_grabacion.upper()))
+            if perfil.uso == "perfil_vertical":
+                vertical = perfil.nombre
     pendientes = []
     if vertical:
         if tiktok_sin_restream:

@@ -167,7 +167,7 @@ def _asistente(datos):
 
 def _resumen(datos):
     from guyrapu.obs import ajustes_perfil, asistente_perfiles
-    from guyrapu.ui import dialogo_asistente_perfiles
+    from guyrapu.ui.dialogo_asistente_perfiles import DialogoResumenAsistente
 
     def perfil(nombre, uso):
         return asistente_perfiles.PerfilPreparado(
@@ -177,8 +177,8 @@ def _resumen(datos):
     resultado = asistente_perfiles.ResultadoAsistente((
         perfil("Casa horizontal", "perfil_horizontal"),
         perfil("Casa grabación", "perfil_grabar")))
-    texto = "\n".join(asistente_perfiles.lineas_resumen(resultado))
-    return dialogo_asistente_perfiles.DialogoResumenAsistente(None, texto)
+    resumen = asistente_perfiles.lineas_resumen(resultado)
+    return DialogoResumenAsistente(None, "\n".join(resumen.lineas), resumen.negritas)
 
 
 def _prueba_equipo(datos):

@@ -72,8 +72,10 @@ class TestTextoVestido(unittest.TestCase):
         self.assertTrue(self.control.GetStyle(posicion, atributo))
         return atributo
 
-    def _parrafo(self):
-        self.control.SetSelection(0, len(self.control.GetValue()))
+    def _parrafo(self, inicio=0, fin=None):
+        if fin is None:
+            fin = len(self.control.GetValue())
+        self.control.SetSelection(inicio, fin)
         formato = _ParaFormat2()
         formato.cbSize = ctypes.sizeof(formato)
         formato.dwMask = _PFM_LINESPACING | _PFM_SPACEAFTER
@@ -142,6 +144,19 @@ class TestTextoVestido(unittest.TestCase):
         self.assertFalse(otro[0][1].GetNumericWeight() > 500)
         vacio = texto_vestido.tramos_de_estado("")
         self.assertEqual([trozo for trozo, _fuente in vacio], [""])
+
+    def test_p8_estado_deja_doce_pixeles_entre_la_primera_frase_y_el_resto(
+            self):
+        texto = "Primera frase. Segunda frase."
+        with mock.patch.object(tema, "ALTO_CONTRASTE", False):
+            texto_vestido.estado(self.control, texto)
+        self.assertEqual(self.control.GetValue(),
+                         "Primera frase.\nSegunda frase.")
+        self.assertEqual(self.control.GetInsertionPoint(), 0)
+        self.assertEqual(self.control.GetSelection(), (0, 0))
+        formato = self._parrafo(0, len("Primera frase."))
+        self.assertEqual(formato.dwMask & _PFM_SPACEAFTER, _PFM_SPACEAFTER)
+        self.assertEqual(formato.dySpaceAfter, 12 * 15)
 
     def test_estado_vacio_una_frase_y_varias_lineas(self):
         with mock.patch.object(tema, "ALTO_CONTRASTE", False):

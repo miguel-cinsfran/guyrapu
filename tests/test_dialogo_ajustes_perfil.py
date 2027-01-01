@@ -179,7 +179,7 @@ class TestGeometria(BaseDialogo):
         self.assertEqual(
             [control.GetName() for control in _enfocables(dialogo)], [
                 "Orientación", "Lienzo", "Salida", "Fotogramas por segundo",
-                "Codificador", "Tasa de bits de vídeo (kbps)", "Preset",
+                "Codificador", "Tasa de bits de vídeo (kbps)", "Preajuste",
                 "Servidor", "Clave", "Tasa de bits dinámica", "Reconectar",
                 "Espera de reconexión", "Reintentos", "Carpeta", "Formato",
                 "Calidad de grabación", "Búfer de clips", "Tiempo del búfer",

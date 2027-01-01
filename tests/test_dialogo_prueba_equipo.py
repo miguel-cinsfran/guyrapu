@@ -48,14 +48,24 @@ class BaseCuadro(unittest.TestCase):
 
 class TestDialogoPruebaEquipo(BaseCuadro):
 
-    def test_dice_perfil_ajustes_y_duracion_y_enfoca_empezar(self):
+    def test_p3_dice_perfil_ajustes_y_duracion_uno_por_linea_y_enfoca_empezar(self):
         cuadro = self._mostrar(dialogo_prueba_equipo.DialogoPruebaEquipo(
             None, "Casa", _ajustes(), 48))
-        texto = cuadro.texto()
-        self.assertIn("Casa", texto)
-        self.assertIn("codificador", texto)
-        self.assertIn("48 segundos", texto)
+        self.assertEqual(cuadro.texto(), (
+            "Se va a probar el perfil «Casa».\n"
+            "\n"
+            "Codificador: Procesador (x264)\n"
+            "Preajuste: Muy rápido\n"
+            "Fotogramas por segundo: 60\n"
+            "Salida: 1920 × 1080\n"
+            "Duración máxima: 48 segundos"))
         self.assertTrue(cuadro.txt_detalle.GetWindowStyle() & wx.TE_READONLY)
+        self.assertTrue(cuadro.txt_detalle.GetWindowStyle() & wx.TE_RICH2)
+        atributo = wx.TextAttr()
+        self.assertTrue(cuadro.txt_detalle.GetStyle(0, atributo))
+        self.assertGreater(
+            atributo.GetFont().GetNumericWeight(), 500)
+        self.assertFalse(cuadro.txt_detalle.HasScrollbar(wx.VERTICAL))
         self.assertTrue(cuadro.btn_empezar.HasFocus())
         self.assertEqual(cuadro.btn_cancelar.GetLabel(), "&Cancelar")
 
@@ -77,13 +87,18 @@ class TestDialogoPruebaEquipo(BaseCuadro):
     def _comprobar_renglones(self, campo):
         self.assertTrue(campo.GetWindowStyle() & wx.TE_READONLY)
         aire = campo.FromDIP(4) + 2 * campo.FromDIP(7)
-        char = campo.GetCharHeight()
         campo.SetValue("Corto.")
         wx.Yield()
-        self.assertEqual(rect_visible(campo).height, 2 * char + aire)
+        if campo.GetWindowStyle() & wx.TE_RICH2:
+            from guyrapu.ui.skin import desplazamiento
+            renglon = desplazamiento.alto_texto(
+                campo, campo.FromDIP(10000))
+        else:
+            renglon = campo.GetCharHeight()
+        self.assertEqual(rect_visible(campo).height, 2 * renglon + aire)
         campo.SetValue("\n".join(f"Línea {n}" for n in range(20)))
         wx.Yield()
-        self.assertEqual(rect_visible(campo).height, 8 * char + aire)
+        self.assertEqual(rect_visible(campo).height, 8 * renglon + aire)
 
 
 class TestCasillaVertical(BaseCuadro):
@@ -96,20 +111,27 @@ class TestCasillaVertical(BaseCuadro):
         self.assertEqual(
             cuadro.chk_vertical.GetName(),
             "Incluir el lienzo vertical, para transmitir en horizontal y "
-            "vertical a la vez")
+            "vertical a la vez. Si lo incluyes, se graban los dos lienzos "
+            "y se borran las dos grabaciones.")
         self.assertLess(rect_visible(cuadro.txt_detalle).y,
                         cuadro.chk_vertical.GetPosition().y)
         self.assertLess(cuadro.chk_vertical.GetPosition().y,
+                        cuadro.nota_vertical.GetPosition().y)
+        self.assertLess(cuadro.nota_vertical.GetPosition().y,
                         cuadro.btn_empezar.GetPosition().y)
+        self.assertEqual(
+            cuadro.nota_vertical.GetLabel(),
+            "Si lo incluyes, se graban los dos lienzos y se borran las dos "
+            "grabaciones.")
         self.assertTrue(cuadro.btn_empezar.HasFocus())
-        self.assertIn("se graban los dos y se borran las dos grabaciones",
-                      cuadro.texto())
+        self.assertNotIn("se graban", cuadro.texto())
 
     def test_sin_el_plugin_no_hay_casilla_ni_frase(self):
         cuadro = self._mostrar(dialogo_prueba_equipo.DialogoPruebaEquipo(
             None, "Casa", _ajustes(), 48))
         self.assertIsNone(cuadro.chk_vertical)
-        self.assertNotIn("se graban los dos", cuadro.texto())
+        self.assertIsNone(cuadro.nota_vertical)
+        self.assertNotIn("se graban", cuadro.texto())
 
 
 class TestDialogoResultadoPrueba(BaseCuadro):

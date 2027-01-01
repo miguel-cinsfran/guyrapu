@@ -25,7 +25,7 @@ from guyrapu.ui.preferencias_comun import EleccionTexto, nombre_de_etiqueta
 
 TEXTO_AVANZADO = N_(
     "Este perfil está en modo Avanzado. El codificador, la tasa de bits de vídeo "
-    "y el preset se cambian pasándolo a modo Sencillo.")
+    "y el preajuste se cambian pasándolo a modo Sencillo.")
 HUECO_BARRA = 12
 
 
@@ -158,7 +158,7 @@ class DialogoAjustesPerfil(wx.Dialog):
         self.sp_bitrate_video = self._numerico(
             caja, zona, _("Tasa de bits de vídeo (&kbps):"), 1, 100000,
             ajustes.bitrate_video)
-        self.cho_preset = self._eleccion(caja, zona, _("Pr&eset:"))
+        self.cho_preset = self._eleccion(caja, zona, _("Pr&eajuste:"))
         self._poner_presets(ajustes.codificador, ajustes.preset)
 
     def _crear_avanzado(self, zona, caja):

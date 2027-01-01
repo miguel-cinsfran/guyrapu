@@ -12,7 +12,6 @@ from guyrapu.core import idioma
 from guyrapu.mcp import atender as modulo_atender
 from guyrapu.mcp import obs_perfil
 from guyrapu.obs import ajustes_perfil, obs_cliente, perfiles_obs
-from guyrapu.ui import dialogo_ajustes_perfil
 from tests.rutas_temporales import redirigir_rutas
 from tests.test_perfil_en_disco import carpeta_de_perfiles, crear_perfil, \
     secciones_reales
@@ -136,7 +135,7 @@ class TestCambiar(unittest.TestCase):
         self.assertEqual([], avisos.llamadas)
 
     def test_p3_rechaza_codificador_bitrate_y_preset_en_avanzado(self):
-        esperado = idioma._(dialogo_ajustes_perfil.TEXTO_AVANZADO)
+        esperado = idioma._(obs_perfil.AVANZADO)
         for campo, valor in (("codificador", "qsv"),
                              ("bitrate_video", 3000),
                              ("preset", "fast")):

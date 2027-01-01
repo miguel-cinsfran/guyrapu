@@ -107,6 +107,13 @@ class CatalogoDisenosTest(unittest.TestCase):
         self.assertTrue(catalogo_disenos.ocupado("FOTO"))
         self.assertFalse(catalogo_disenos.ocupado("Otro"))
 
+    def test_p2_la_disposicion_lleva_su_nombre_y_el_tipo_al_final(self):
+        disposiciones_propias.guardar("Foto", dict(DISPOSICION))
+        entrada = next(
+            entrada for entrada in catalogo_disenos.entradas()
+            if entrada.tipo == catalogo_disenos.DISPOSICION)
+        self.assertEqual(entrada.etiqueta, "Foto, disposición guardada")
+
 
 if __name__ == "__main__":
     unittest.main()

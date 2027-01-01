@@ -20,8 +20,8 @@ import wx
 from guyrapu.core import ventana_al_frente
 from guyrapu.core.idioma import _
 from guyrapu.obs import obs_cliente, obs_instalador, obs_lanzador
-from guyrapu.ui import (ensayo_ventana, gui_actualizacion, instalar_obs,
-                        obs_ventana, texto_de_cuadro)
+from guyrapu.ui import (ensayo_ventana, formulario, gui_actualizacion,
+                        instalar_obs, obs_ventana, texto_de_cuadro)
 from guyrapu.voice import sound_player
 from tests.ventanas_prueba import app_de_prueba, destruir
 
@@ -122,9 +122,11 @@ class TestPreguntaInicial(BaseInstalarObs):
         self.assertEqual(ventana.GetTitle(), _("Instalar OBS"))
         megas = round(obs_instalador.VERSION.bytes / (1024 * 1024))
         esperado = _(
-            "OBS no está instalado. Guyrapu lo descarga de su sitio oficial, "
-            "lo instala y lo deja configurado. La descarga pesa {megas} MB y "
-            "Windows va a pedir permiso una vez.").format(megas=megas)
+            "OBS no está instalado.\n"
+            "Descarga: {megas} MB, del sitio oficial de OBS.\n"
+            "Permiso: Windows lo pide una vez.\n"
+            "Después: Guyrapu deja OBS configurado para este equipo."
+        ).format(megas=megas)
         self.assertEqual(ventana.txt_estado.GetValue(), _visible(esperado))
         self.assertEqual(ventana.btn_accion.GetLabel(), "&Instalar OBS")
         self.assertTrue(ventana.btn_accion.IsShown())
@@ -133,6 +135,37 @@ class TestPreguntaInicial(BaseInstalarObs):
         self.assertFalse(ventana.gauge.IsShown())
         self.assertEqual(ventana.GetClientSize().height, 320)
         self.assertIs(wx.Window.FindFocus(), ventana.btn_accion)
+
+    def test_p8_el_texto_queda_a_24_del_dibujo_y_los_botones_a_24_del_borde(
+            self):
+        from guyrapu.ui.skin import desplazamiento
+
+        def comprobar(ventana):
+            panel = ventana.panel
+            rect_texto = desplazamiento._rect(ventana.txt_estado)
+            borde_texto = (ventana.txt_estado.GetPosition().x
+                           + rect_texto.left)
+            self.assertEqual(borde_texto - ventana.estampa.GetSize().width,
+                             formulario.MARGEN)
+            botones = (ventana.btn_accion, ventana.btn_cerrar)
+            self.assertEqual(
+                panel.GetClientSize().width - (
+                    botones[-1].GetPosition().x
+                    + botones[-1].GetSize().width),
+                formulario.MARGEN)
+            self.assertEqual(
+                panel.GetClientSize().height - (
+                    botones[-1].GetPosition().y
+                    + botones[-1].GetSize().height),
+                formulario.MARGEN)
+
+        comprobar(self._abrir())
+        otra = gui_actualizacion.DialogoActualizacion(
+            self.frame, "Actualizar algo")
+        self.addCleanup(destruir, otra)
+        otra.Show()
+        wx.Yield()
+        comprobar(otra)
 
     def test_p5_con_letra_al_150_entra_un_estado_de_cuatro_renglones(self):
         from guyrapu.ui.skin import letra

@@ -76,14 +76,28 @@ def escalones(ajustes, disponibles) -> tuple:
 def describir(ajustes) -> str:
     """Los ajustes en una frase, para el cuadro previo y cada escalón."""
     return _(
-        "codificador {codificador}, preset {preset}, {fps} fotogramas por "
-        "segundo y salida de {ancho} por {alto}").format(
+        "codificador {codificador}, preajuste {preajuste}, {fps} fotogramas "
+        "por segundo y salida de {ancho} por {alto}").format(
             codificador=textos_perfil.decir_codificador(ajustes.codificador),
-            preset=textos_perfil.decir_preset(
+            preajuste=textos_perfil.decir_preset(
                 ajustes.codificador, ajustes.preset),
             fps=ajustes.fps,
             ancho=ajustes.ancho_salida,
             alto=ajustes.alto_salida)
+
+
+def lineas(ajustes) -> tuple:
+    """Un dato por línea, para el cuadro previo y el resumen."""
+    return (
+        _("Codificador: {codificador}").format(
+            codificador=textos_perfil.decir_codificador(ajustes.codificador)),
+        _("Preajuste: {preajuste}").format(
+            preajuste=textos_perfil.decir_preset(
+                ajustes.codificador, ajustes.preset)),
+        _("Fotogramas por segundo: {fps}").format(fps=ajustes.fps),
+        _("Salida: {ancho} × {alto}").format(
+            ancho=ajustes.ancho_salida, alto=ajustes.alto_salida),
+    )
 
 
 def diferencias(antes, despues) -> str:

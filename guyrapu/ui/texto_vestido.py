@@ -24,8 +24,10 @@ _PFM_SPACEAFTER = 0x00000080
 _PFM_LINESPACING = 0x00000100
 _LINE_SPACING_MULTIPLE = 5
 _TWIPS_POR_PUNTO = 20
+_TWIPS_POR_PIXEL = 15
 _INTERLINEADO = round(1.2 * _TWIPS_POR_PUNTO)
 _ESPACIO_DESPUES = 6 * _TWIPS_POR_PUNTO
+_ESPACIO_ESTADO = 12 * _TWIPS_POR_PIXEL
 _USER32 = None
 
 
@@ -81,6 +83,7 @@ def _color(rol):
 
 
 _PIXELES_PRINCIPAL = 24
+_PIXELES_TITULO = 20
 _PIXELES_TEXTO = 16
 
 
@@ -91,7 +94,7 @@ def _atributo(fuente, color):
     return atributo
 
 
-def aplicar_estilos(control, lineas, negritas=()) -> None:
+def aplicar_estilos(control, lineas, negritas=(), titulo=None) -> None:
     """Pinta las líneas con el color del tema y en negrita las indicadas."""
     texto = control.GetValue()
     if not texto:
@@ -105,6 +108,10 @@ def aplicar_estilos(control, lineas, negritas=()) -> None:
     for indice, linea in enumerate(lineas):
         if indice in indices:
             control.SetStyle(pos, pos + len(linea), negrita)
+        if indice == titulo:
+            control.SetStyle(
+                pos, pos + len(linea),
+                _atributo(letra.fuente(_PIXELES_TITULO, True), color))
         pos += len(linea) + 1
 
 
@@ -170,6 +177,18 @@ def _parrafo_de_novedades(control):
         control.SetInsertionPoint(0)
 
 
+def _espacio_tras_primera(control, largo):
+    formato = _ParaFormat2()
+    formato.cbSize = ctypes.sizeof(formato)
+    formato.dwMask = _PFM_SPACEAFTER
+    formato.dySpaceAfter = _ESPACIO_ESTADO
+    control.SetSelection(0, largo)
+    try:
+        _enviar(control, _EM_SETPARAFORMAT, 0, ctypes.addressof(formato))
+    finally:
+        control.SetInsertionPoint(0)
+
+
 def estado(control, texto) -> None:
     """La primera frase en 24 negrita y el resto debajo en 16 con `dim`."""
     principal, resto = _particion_estado(texto)
@@ -178,6 +197,8 @@ def estado(control, texto) -> None:
         visible = principal + "\n" + resto
     else:
         visible = principal or resto
+    if hasattr(control, "_remedir_texto"):
+        control._piso_alto = None
     control.SetValue(visible)
     if visible:
         control.SetStyle(
@@ -186,6 +207,13 @@ def estado(control, texto) -> None:
             control.SetStyle(
                 0, len(principal),
                 _atributo(fuente_principal, _color("text")))
+        if principal and resto:
+            _espacio_tras_primera(control, len(principal))
+            if hasattr(control, "_remedir_texto"):
+                base = max(control.GetMinSize().height,
+                           getattr(control, "_alto_texto", 0))
+                control._piso_alto = base + control.FromDIP(12)
+                control._remedir_texto()
     _al_principio(control)
 
 

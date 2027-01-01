@@ -25,9 +25,10 @@ logger = diagnostico.obtener_logger(__name__)
 TITULO = N_("Instalar OBS")
 # Traductores: {megas} es el peso de la descarga en megabytes.
 TEXTO_INICIAL = N_(
-    "OBS no está instalado. Guyrapu lo descarga de su sitio oficial, lo "
-    "instala y lo deja configurado. La descarga pesa {megas} MB y Windows "
-    "va a pedir permiso una vez.")
+    "OBS no está instalado.\n"
+    "Descarga: {megas} MB, del sitio oficial de OBS.\n"
+    "Permiso: Windows lo pide una vez.\n"
+    "Después: Guyrapu deja OBS configurado para este equipo.")
 TEXTO_YA_INSTALADO = N_("OBS ya está instalado.")
 TEXTO_DESCARGANDO = N_("Descargando OBS.")
 # Traductores: {porcentaje} es el avance de 0 a 100.

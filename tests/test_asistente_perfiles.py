@@ -255,7 +255,7 @@ class TestCancelacion(BaseAsistente):
 
 class TestResumen(unittest.TestCase):
 
-    def test_dice_uso_ajustes_cambios_anterior_y_lo_que_falta(self):
+    def test_p5_empieza_con_obs_preparado_y_un_dato_por_linea(self):
         ajustes = ajustes_perfil.valores_iniciales(True, "nvenc")
         perfil = asistente_perfiles.PerfilPreparado(
             "Guyrapu vertical", "perfil_vertical", ajustes,
@@ -264,17 +264,24 @@ class TestResumen(unittest.TestCase):
         resultado = asistente_perfiles.ResultadoAsistente((perfil,))
         resumen = asistente_perfiles.lineas_resumen(
             resultado, tiktok_sin_restream=True)
-        texto = "\n".join(resumen)
-        self.assertEqual(resumen.lineas[0], "Guyrapu vertical")
-        self.assertTrue(
-            resumen.lineas[1].startswith("Para transmitir en vertical: "))
-        self.assertIn("Guyrapu vertical", texto)
-        self.assertIn("Fotogramas por segundo: 30 a 24.", texto)
-        self.assertIn("Perfil viejo", texto)
-        self.assertIn("Editar ajustes", texto)
-        self.assertIn("Crear versión vertical", texto)
+        self.assertEqual(resumen.lineas[:10], (
+            "OBS quedó preparado.",
+            "Guyrapu vertical",
+            "Para transmitir en vertical",
+            "Codificador: Gráfica NVIDIA (NVENC)",
+            "Preajuste: Equilibrado",
+            "Fotogramas por segundo: 30",
+            "Salida: 720 × 1280",
+            "Prueba del equipo: Fotogramas por segundo: 30 a 24.",
+            "Antes ese uso lo tenía «Perfil viejo».",
+            "",
+        ))
+        self.assertIn("Falta hacer a mano:", resumen.lineas)
+        self.assertIn("Editar ajustes", "\n".join(resumen))
+        self.assertIn("Crear versión vertical", "\n".join(resumen))
+        self.assertEqual(resumen.negritas, (0, 1, 10))
 
-    def test_p3_dos_perfiles_en_dos_renglones_y_falta_a_mano(self):
+    def test_p5_dos_perfiles_uno_por_dato_y_falta_a_mano(self):
         horizontal = ajustes_perfil.valores_iniciales(False, "x264")
         vertical = ajustes_perfil.valores_iniciales(True, "x264")
         resultado = asistente_perfiles.ResultadoAsistente((
@@ -286,15 +293,20 @@ class TestResumen(unittest.TestCase):
         resumen = asistente_perfiles.lineas_resumen(
             resultado, tiktok_sin_restream=True)
         self.assertEqual(resumen.lineas, (
+            "OBS quedó preparado.",
             "Casa horizontal",
-            "Para transmitir en horizontal: codificador Procesador (x264), "
-            "preset Muy rápido, 30 fotogramas por segundo y salida de 1280 "
-            "por 720.",
+            "Para transmitir en horizontal",
+            "Codificador: Procesador (x264)",
+            "Preajuste: Muy rápido",
+            "Fotogramas por segundo: 30",
+            "Salida: 1280 × 720",
             "",
             "Casa vertical",
-            "Para transmitir en vertical: codificador Procesador (x264), "
-            "preset Muy rápido, 30 fotogramas por segundo y salida de 720 "
-            "por 1280.",
+            "Para transmitir en vertical",
+            "Codificador: Procesador (x264)",
+            "Preajuste: Muy rápido",
+            "Fotogramas por segundo: 30",
+            "Salida: 720 × 1280",
             "",
             "Falta hacer a mano:",
             "Para TikTok sin Restream, escribe el servidor y la clave en "
@@ -302,7 +314,34 @@ class TestResumen(unittest.TestCase):
             "Crea la versión vertical de las escenas con «Crear versión "
             "vertical».",
         ))
-        self.assertEqual(resumen.negritas, (0, 3, 6))
+        self.assertEqual(resumen.negritas, (0, 1, 8, 15))
+
+    def test_p5_grabar_suma_sus_datos_en_otra_linea(self):
+        ajustes = replace(
+            ajustes_perfil.valores_iniciales(False, "x264"),
+            calidad_grabacion="Small", formato_grabacion="mkv")
+        resultado = asistente_perfiles.ResultadoAsistente((
+            asistente_perfiles.PerfilPreparado(
+                "Casa grabación", "perfil_grabar", ajustes),
+        ))
+        resumen = asistente_perfiles.lineas_resumen(resultado)
+        self.assertEqual(resumen.lineas, (
+            "OBS quedó preparado.",
+            "Casa grabación",
+            "Para grabar",
+            "Codificador: Procesador (x264)",
+            "Preajuste: Muy rápido",
+            "Fotogramas por segundo: 30",
+            "Salida: 1280 × 720",
+            "Grabación: formato MKV, calidad alta para archivo mediano",
+        ))
+        self.assertEqual(resumen.negritas, (0, 1))
+
+    def test_p5_sin_perfiles_no_dice_que_quedo_preparado(self):
+        resumen = asistente_perfiles.lineas_resumen(
+            asistente_perfiles.ResultadoAsistente(()))
+        self.assertEqual(resumen.lineas, ())
+        self.assertEqual(resumen.negritas, ())
 
 
 if __name__ == "__main__":

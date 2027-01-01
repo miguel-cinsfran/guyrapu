@@ -2,9 +2,43 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Pruebas de cómo se dice cada valor de un perfil de OBS."""
 
+import ast
 import unittest
+from pathlib import Path
 
 from guyrapu.obs import textos_perfil
+
+RAIZ = Path(__file__).resolve().parents[1]
+
+
+def _marcadas(carpeta):
+    """Cadenas marcadas para traducir en los módulos de una carpeta."""
+    textos = []
+    palabras = ("_", "N_", "ngettext", "pgettext")
+    for ruta in sorted(carpeta.rglob("*.py")):
+        arbol = ast.parse(ruta.read_text(encoding="utf-8"),
+                          filename=str(ruta))
+        for nodo in ast.walk(arbol):
+            if (isinstance(nodo, ast.Call)
+                    and isinstance(nodo.func, ast.Name)
+                    and nodo.func.id in palabras):
+                for argumento in nodo.args:
+                    for hijo in ast.walk(argumento):
+                        if (isinstance(hijo, ast.Constant)
+                                and isinstance(hijo.value, str)):
+                            textos.append((ruta.relative_to(RAIZ).as_posix(),
+                                           hijo.value))
+    return textos
+
+
+class TestTextosTraducibles(unittest.TestCase):
+
+    def test_p6_ningun_texto_visible_dice_preset(self):
+        problemas = [
+            f"{ruta}: {texto!r}"
+            for ruta, texto in _marcadas(RAIZ / "guyrapu")
+            if "guyrapu/mcp/" not in ruta and "preset" in texto.casefold()]
+        self.assertEqual(problemas, [])
 
 
 class TestCodificadores(unittest.TestCase):

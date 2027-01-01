@@ -11,9 +11,9 @@ from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 from guyrapu.core.idioma import _
 from guyrapu.obs import ajustes_perfil, asistente_perfiles
 from guyrapu.ui import dialogo_asistente_perfiles as modulo
-from guyrapu.ui import (formulario, paleta, tema, texto_a_medida,
+from guyrapu.ui import (formulario, paleta, tema, texto_vestido,
                         usos_de_perfiles)
-from guyrapu.ui.skin import desplazamiento
+from guyrapu.ui.skin import desplazamiento, letra
 
 
 def _perfil(nombre, uso):
@@ -221,7 +221,6 @@ class TestAsistenteConEleccion(unittest.TestCase):
         self.assertEqual(eventos[-1][0], "equipo")
 
     def test_sin_usos_con_equipo_lo_agrega_enseguida(self):
-        eventos = []
         eleccion = usos_de_perfiles.Eleccion(
             [], False, True, True)
         panel = modulo.AsistentePerfilesPanel(
@@ -303,25 +302,52 @@ class TestDialogoResumen(unittest.TestCase):
         dialogo.GetEventHandler().ProcessEvent(evento)
         return evento
 
-    def test_muestra_dos_renglones_por_perfil_y_recibe_el_foco(self):
+    def test_p5_un_dato_por_linea_y_recibe_el_foco(self):
         resultado = asistente_perfiles.ResultadoAsistente((
             _perfil("Guyrapu horizontal", "perfil_horizontal"),
             _perfil("Guyrapu grabación", "perfil_grabar"),
         ))
         dialogo = self._crear(resultado)
         lineas = dialogo.txt_resumen.GetValue().splitlines()
-        self.assertEqual(lineas[0], "Guyrapu horizontal")
-        self.assertTrue(
-            lineas[1].startswith("Para transmitir en horizontal: "))
-        self.assertEqual(lineas[2], "")
-        self.assertEqual(lineas[3], "Guyrapu grabación")
-        self.assertTrue(lineas[4].startswith("Para grabar: "))
+        self.assertEqual(lineas[0], "OBS quedó preparado.")
+        self.assertEqual(lineas[1], "Guyrapu horizontal")
+        self.assertEqual(lineas[2], "Para transmitir en horizontal")
+        self.assertEqual(lineas[3], "Codificador: Procesador (x264)")
+        self.assertEqual(lineas[4], "Preajuste: Muy rápido")
+        self.assertEqual(lineas[5], "Fotogramas por segundo: 30")
+        self.assertEqual(lineas[6], "Salida: 1280 × 720")
+        self.assertEqual(lineas[7], "")
+        self.assertEqual(lineas[8], "Guyrapu grabación")
+        self.assertEqual(lineas[9], "Para grabar")
+        self.assertEqual(
+            lineas[14],
+            "Grabación: formato MKV, calidad alta para archivo mediano")
+        atributo = wx.TextAttr()
+        self.assertTrue(dialogo.txt_resumen.GetStyle(0, atributo))
+        self.assertEqual(atributo.GetFont().GetWeight(), wx.FONTWEIGHT_BOLD)
+        self.assertAlmostEqual(
+            atributo.GetFont().GetFractionalPointSize(),
+            letra.fuente(20, True).GetFractionalPointSize(), places=1)
         self.assertEqual(
             dialogo.txt_resumen.GetName(), _("Resumen de la preparación"))
         self.assertEqual(dialogo.btn_cerrar.GetLabel(), _("&Cerrar"))
         self.assertEqual(dialogo.btn_cerrar.GetName(), "Cerrar")
         self.assertIs(wx.Window.FindFocus(), dialogo.txt_resumen)
         self.assertEqual(dialogo.txt_resumen.GetInsertionPoint(), 0)
+
+    def test_p5_deja_aire_tras_el_titulo_sin_linea_vacia(self):
+        resultado = asistente_perfiles.ResultadoAsistente((
+            _perfil("Guyrapu horizontal", "perfil_horizontal"),
+        ))
+        with mock.patch.object(
+                texto_vestido, "_espacio_tras_primera",
+                wraps=texto_vestido._espacio_tras_primera) as espacio:
+            dialogo = self._crear(resultado)
+        espacio.assert_called_once_with(
+            dialogo.txt_resumen, len("OBS quedó preparado."))
+        lineas = dialogo.txt_resumen.GetValue().splitlines()
+        self.assertEqual(lineas[0], "OBS quedó preparado.")
+        self.assertEqual(lineas[1], "Guyrapu horizontal")
 
     def _visible(self, dialogo):
         dialogo.Show()
@@ -330,13 +356,6 @@ class TestDialogoResumen(unittest.TestCase):
         dialogo.Layout()
         wx.Yield()
         return dialogo.txt_resumen
-
-    def _cuenta_renglones(self, campo, ancho):
-        dc = wx.ClientDC(campo)
-        dc.SetFont(campo.GetFont())
-        return texto_a_medida.renglones(
-            campo.GetValue(), ancho,
-            lambda texto: dc.GetTextExtent(texto).width)
 
     def _comprobar(self, cuantos):
         perfiles = []
@@ -357,18 +376,21 @@ class TestDialogoResumen(unittest.TestCase):
         rect = desplazamiento._rect(campo)
         ancho = max(1, rect.right - rect.left)
         total = desplazamiento.alto_texto(campo, ancho)
-        cuenta = self._cuenta_renglones(campo, ancho)
-        renglon_texto = max(1, total // max(1, cuenta))
-        self.assertEqual(
-            (rect.bottom - rect.top) % renglon_texto, 0, rect)
+        self.assertGreater(rect.bottom - rect.top, 0)
+        self.assertLessEqual(rect.bottom - rect.top, total)
         texto = campo.GetValue()
+        self.assertEqual(texto.splitlines()[0], "OBS quedó preparado.")
+        atributo = wx.TextAttr()
+        self.assertTrue(campo.GetStyle(0, atributo))
+        self.assertEqual(
+            atributo.GetFont().GetWeight(), wx.FONTWEIGHT_BOLD)
         for indice in range(cuantos):
             pos = texto.index("Casa " + str(indice))
             atributo = wx.TextAttr()
             self.assertTrue(campo.GetStyle(pos, atributo))
             self.assertEqual(
                 atributo.GetFont().GetWeight(), wx.FONTWEIGHT_BOLD)
-        inicio = texto.index("\n") + 1
+        inicio = texto.index("Para transmitir", texto.index("Casa 0"))
         atributo = wx.TextAttr()
         self.assertTrue(campo.GetStyle(inicio, atributo))
         self.assertNotEqual(
@@ -393,7 +415,9 @@ class TestDialogoResumen(unittest.TestCase):
             panel._mostrar_resumen(resultado)
         _padre, texto, negritas = ventana.call_args.args
         lineas = texto.split("\n")
-        self.assertEqual([lineas[i] for i in negritas], ["Casa", "Archivo"])
+        self.assertEqual(
+            [lineas[i] for i in negritas],
+            ["OBS quedó preparado.", "Casa", "Archivo"])
 
     def test_escape_cierra_como_el_boton_cerrar(self):
         dialogo = self._dialogo()

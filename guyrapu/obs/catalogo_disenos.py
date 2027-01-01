@@ -33,7 +33,8 @@ class EntradaDiseno:
     @property
     def etiqueta(self):
         if self.tipo == DISPOSICION:
-            return _("{nombre} (disposición)").format(nombre=self.nombre)
+            return _("{nombre}, disposición guardada").format(
+                nombre=self.nombre)
         return self.nombre
 
 

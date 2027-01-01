@@ -581,12 +581,14 @@ class TestAcabado(unittest.TestCase):
         dialogo.Layout()
         wx.Yield()
         self.assertEqual(rect_visible(campo).height,
-                         alto_24 + 2 * alto_16 + aire)
+                         alto_24 + 2 * alto_16 + aire
+                         + campo.FromDIP(12))
         dialogo.avance("\n".join(f"Línea {n}" for n in range(20)))
         dialogo.Layout()
         wx.Yield()
         self.assertEqual(rect_visible(campo).height,
-                         alto_24 + 3 * alto_16 + aire)
+                         alto_24 + 3 * alto_16 + aire
+                         + campo.FromDIP(12))
 
     def test_traer_al_frente_enfoca_accion_si_se_ve_y_sino_cerrar(self):
         dialogo = self._dialogo()

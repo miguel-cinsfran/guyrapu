@@ -6673,7 +6673,7 @@ msgstr "Allowed values:"
 msgid "Profile {perfil} already had those values."
 msgstr "Profile {perfil} already had those values."
 
-#: guyrapu/mcp/obs_perfil.py guyrapu/ui/dialogo_ajustes_perfil.py
+#: guyrapu/mcp/obs_perfil.py
 msgid ""
 "Este perfil está en modo Avanzado. El codificador, la tasa de bits de vídeo"
 " y el preset se cambian pasándolo a modo Sencillo."
@@ -7404,11 +7404,6 @@ msgstr "Could not delete: {nombres}."
 
 #: guyrapu/obs/asistente_perfiles.py
 #, python-brace-format
-msgid "grabación en formato {formato}, calidad alta para archivo mediano"
-msgstr "recording in {formato} format, high quality for medium file"
-
-#: guyrapu/obs/asistente_perfiles.py
-#, python-brace-format
 msgid "Prueba del equipo: {cambios}"
 msgstr "Computer test: {cambios}"
 
@@ -7416,6 +7411,11 @@ msgstr "Computer test: {cambios}"
 #, python-brace-format
 msgid "Antes ese uso lo tenía «{anterior}»."
 msgstr "That use previously belonged to “{anterior}”."
+
+#: guyrapu/obs/asistente_perfiles.py
+#, python-brace-format
+msgid "Grabación: formato {formato}, calidad alta para archivo mediano"
+msgstr "Recording: {formato} format, high quality for medium file"
 
 #: guyrapu/obs/asistente_perfiles.py
 #, python-brace-format
@@ -7442,8 +7442,8 @@ msgstr "Creating the profile {nombre}…"
 
 #: guyrapu/obs/catalogo_disenos.py
 #, python-brace-format
-msgid "{nombre} (disposición)"
-msgstr "{nombre} (arrangement)"
+msgid "{nombre}, disposición guardada"
+msgstr "{nombre}, saved arrangement"
 
 #: guyrapu/obs/complemento_fondo.py
 msgid "Instalado por otro camino. Dos copias del mismo filtro chocan."
@@ -7742,11 +7742,31 @@ msgstr[1] "{n} hours"
 #: guyrapu/obs/escalones_equipo.py
 #, python-brace-format
 msgid ""
-"codificador {codificador}, preset {preset}, {fps} fotogramas por segundo y "
-"salida de {ancho} por {alto}"
+"codificador {codificador}, preajuste {preajuste}, {fps} fotogramas por "
+"segundo y salida de {ancho} por {alto}"
 msgstr ""
-"encoder {codificador}, preset {preset}, {fps} frames per second and output "
-"{ancho} by {alto}"
+"encoder {codificador}, preset {preajuste}, {fps} frames per second and "
+"output {ancho} by {alto}"
+
+#: guyrapu/obs/escalones_equipo.py
+#, python-brace-format
+msgid "Codificador: {codificador}"
+msgstr "Encoder: {codificador}"
+
+#: guyrapu/obs/escalones_equipo.py
+#, python-brace-format
+msgid "Preajuste: {preajuste}"
+msgstr "Preset: {preajuste}"
+
+#: guyrapu/obs/escalones_equipo.py
+#, python-brace-format
+msgid "Fotogramas por segundo: {fps}"
+msgstr "Frames per second: {fps}"
+
+#: guyrapu/obs/escalones_equipo.py
+#, python-brace-format
+msgid "Salida: {ancho} × {alto}"
+msgstr "Output: {ancho} × {alto}"
 
 #: guyrapu/obs/escalones_equipo.py
 #, python-brace-format
@@ -12667,6 +12687,14 @@ msgid "Vaciar l&ista"
 msgstr "Clear l&ist"
 
 #: guyrapu/ui/dialogo_ajustes_perfil.py
+msgid ""
+"Este perfil está en modo Avanzado. El codificador, la tasa de bits de vídeo"
+" y el preajuste se cambian pasándolo a modo Sencillo."
+msgstr ""
+"This profile is in Advanced mode. The encoder, the video bitrate and the "
+"preset are changed by switching it to Simple mode."
+
+#: guyrapu/ui/dialogo_ajustes_perfil.py
 #, python-brace-format
 msgid "Ajustes del perfil {nombre}"
 msgstr "Settings for profile {nombre}"
@@ -12706,7 +12734,7 @@ msgid "Tasa de bits de vídeo (&kbps):"
 msgstr "Video bitrate (&kbps):"
 
 #: guyrapu/ui/dialogo_ajustes_perfil.py
-msgid "Pr&eset:"
+msgid "Pr&eajuste:"
 msgstr "&Preset:"
 
 #: guyrapu/ui/dialogo_ajustes_perfil.py
@@ -13072,21 +13100,20 @@ msgstr ""
 "once"
 
 #: guyrapu/ui/dialogo_prueba_equipo.py
-msgid ""
-"Si incluyes el lienzo vertical, se graban los dos y se borran las dos "
-"grabaciones."
+msgid "Si lo incluyes, se graban los dos lienzos y se borran las dos grabaciones."
 msgstr ""
-"If you include the vertical canvas, both are recorded and both recordings "
-"are deleted."
+"If you include it, both canvases are recorded and both recordings are "
+"deleted."
 
 #: guyrapu/ui/dialogo_prueba_equipo.py
 #, python-brace-format
-msgid ""
-"Se va a probar el perfil «{perfil}» con {ajustes}. La prueba tarda como "
-"mucho {segundos} segundos."
-msgstr ""
-"Profile “{perfil}” will be tested with {ajustes}. The test takes at most "
-"{segundos} seconds."
+msgid "Se va a probar el perfil «{perfil}»."
+msgstr "Profile “{perfil}” will be tested."
+
+#: guyrapu/ui/dialogo_prueba_equipo.py
+#, python-brace-format
+msgid "Duración máxima: {segundos} segundos"
+msgstr "Maximum duration: {segundos} seconds"
 
 #: guyrapu/ui/dialogo_prueba_equipo.py
 msgid "Ningún escalón llegó a medirse."
@@ -22061,13 +22088,15 @@ msgstr "Install OBS"
 #: guyrapu/ui/instalar_obs.py
 #, python-brace-format
 msgid ""
-"OBS no está instalado. Guyrapu lo descarga de su sitio oficial, lo instala "
-"y lo deja configurado. La descarga pesa {megas} MB y Windows va a pedir "
-"permiso una vez."
+"OBS no está instalado.\n"
+"Descarga: {megas} MB, del sitio oficial de OBS.\n"
+"Permiso: Windows lo pide una vez.\n"
+"Después: Guyrapu deja OBS configurado para este equipo."
 msgstr ""
-"OBS is not installed. Guyrapu downloads it from its official site, installs"
-" it, and sets it up. The download is {megas} MB and Windows will ask for "
-"permission once."
+"OBS is not installed.\n"
+"Download: {megas} MB, from the official OBS site.\n"
+"Permission: Windows will ask once.\n"
+"Afterward: Guyrapu leaves OBS configured for this computer."
 
 #: guyrapu/ui/instalar_obs.py
 msgid "OBS ya está instalado."
@@ -23701,9 +23730,8 @@ msgid "Falta hacer a mano:"
 msgstr "Still to do by hand:"
 
 #: guyrapu/obs/asistente_perfiles.py
-#, python-brace-format
-msgid "{uso}: {ajustes}."
-msgstr "{uso}: {ajustes}."
+msgid "OBS quedó preparado."
+msgstr "OBS is ready."
 
 #: guyrapu/core/resumen_asistente.py
 msgid "Sin voz elegida."

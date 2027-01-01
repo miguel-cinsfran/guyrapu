@@ -133,8 +133,13 @@ class DialogoResumenAsistente(wx.Dialog):
         formulario.agregar_pie(caja, [self.btn_cerrar])
         formulario.ajustar_tamano(self, panel, caja)
         paleta.pintar_ventana(self)
+        titulo = 0 if (self._lineas and self._lineas[0] == _(
+            asistente_perfiles.PREPARADO)) else None
         texto_vestido.aplicar_estilos(
-            self.txt_resumen, self._lineas, negritas)
+            self.txt_resumen, self._lineas, negritas, titulo=titulo)
+        if titulo == 0:
+            texto_vestido._espacio_tras_primera(
+                self.txt_resumen, len(self._lineas[0]))
         self._ajustar_alto()
         self.Centre()
         self.Bind(wx.EVT_CHAR_HOOK, self._al_tecla)

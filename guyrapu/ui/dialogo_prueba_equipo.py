@@ -16,18 +16,19 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.obs import (escalones_equipo, lienzo_vertical, perfiles_obs,
                          prueba_equipo, prueba_vertical)
 from guyrapu.ui import (formulario, paleta, tecla_escape, tema,
-                        texto_a_medida)
+                        texto_a_medida, texto_vestido)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.preferencias_comun import boton, nombre_de_etiqueta
 from guyrapu.ui.ventana_espera import VentanaEspera
 
 _PROPIEDADES_TEXTO = wx.TE_MULTILINE | wx.TE_READONLY
+_PROPIEDADES_DETALLE = _PROPIEDADES_TEXTO | wx.TE_RICH2
 
 ROTULO_VERTICAL = N_(
     "Incluir el lienzo &vertical, para transmitir en horizontal y vertical "
     "a la vez")
 DETALLE_VERTICAL = N_(
-    "Si incluyes el lienzo vertical, se graban los dos y se borran las dos "
+    "Si lo incluyes, se graban los dos lienzos y se borran las dos "
     "grabaciones.")
 
 
@@ -38,11 +39,13 @@ def _boton(dialogo, etiqueta, manejador):
 
 
 def _texto_detalle(perfil, ajustes, segundos) -> str:
-    return _(
-        "Se va a probar el perfil «{perfil}» con {ajustes}. La prueba "
-        "tarda como mucho {segundos} segundos.").format(
-            perfil=perfil, ajustes=escalones_equipo.describir(ajustes),
-            segundos=segundos)
+    lineas = [
+        _("Se va a probar el perfil «{perfil}».").format(perfil=perfil),
+        "",
+        *escalones_equipo.lineas(ajustes),
+        _("Duración máxima: {segundos} segundos").format(segundos=segundos),
+    ]
+    return "\n".join(lineas)
 
 
 def texto_resultado(resultado) -> str:
@@ -92,20 +95,26 @@ class DialogoPruebaEquipo(wx.Dialog):
         panel = wx.Panel(self, name="PanelPruebaEquipo")
         caja = wx.BoxSizer(wx.VERTICAL)
         self.txt_detalle = wx.TextCtrl(
-            panel, style=_PROPIEDADES_TEXTO, name=_("Detalle de la prueba"))
+            panel, style=_PROPIEDADES_DETALLE,
+            name=_("Detalle de la prueba"))
         nombre_accesible(self.txt_detalle, _("Detalle de la prueba"))
         detalle = _texto_detalle(perfil, ajustes, segundos_maximos)
         self.chk_vertical = None
+        self.nota_vertical = None
         if vertical:
+            etiqueta = _(ROTULO_VERTICAL)
             self.chk_vertical = wx.CheckBox(
-                panel, label=_(ROTULO_VERTICAL),
-                name=nombre_de_etiqueta(_(ROTULO_VERTICAL)))
-            nombre_accesible(self.chk_vertical, self.chk_vertical.GetName())
-            detalle += " " + _(DETALLE_VERTICAL)
+                panel, label=etiqueta, name=nombre_de_etiqueta(etiqueta))
+            nombre_accesible(
+                self.chk_vertical,
+                f"{self.chk_vertical.GetName()}. {_(DETALLE_VERTICAL)}")
+            self.nota_vertical = wx.StaticText(
+                panel, label=_(DETALLE_VERTICAL))
         self.txt_detalle.SetValue(detalle)
         formulario.agregar_fila(caja, None, self.txt_detalle)
         if self.chk_vertical is not None:
             formulario.agregar_casillas(caja, (self.chk_vertical,))
+            formulario.agregar_nota(caja, self.nota_vertical)
         self.btn_empezar = _boton(panel, _("&Iniciar"), self._empezar)
         self.btn_cancelar = wx.Button(
             panel, wx.ID_CANCEL, _("&Cancelar"),
@@ -115,6 +124,8 @@ class DialogoPruebaEquipo(wx.Dialog):
         formulario.agregar_pie(caja, [self.btn_empezar, self.btn_cancelar])
         formulario.ajustar_tamano(self, panel, caja)
         paleta.pintar_ventana(self)
+        texto_vestido.aplicar_estilos(
+            self.txt_detalle, detalle.split("\n"), (0,))
         texto_a_medida.a_medida(self.txt_detalle, 2, 8)
         texto_a_medida.acomodar_ventana(self)
         self.Centre()

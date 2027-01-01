@@ -82,6 +82,8 @@ class TestDescripciones(unittest.TestCase):
         self.assertIn("Procesador (x264)", frase)
         self.assertIn("60 fotogramas", frase)
         self.assertIn("1920 por 1080", frase)
+        self.assertIn("preajuste Muy rápido", frase)
+        self.assertNotIn("preset", frase)
         self.assertIn(
             textos_perfil.decir_preset(antes.codificador, antes.preset), frase)
         cambios = escalones_equipo.diferencias(antes, despues)
@@ -90,6 +92,14 @@ class TestDescripciones(unittest.TestCase):
         self.assertIn("1280 por 720", cambios)
         self.assertEqual(escalones_equipo.diferencias(antes, antes),
                          "Sin cambios.")
+
+    def test_p3_lineas_devuelve_los_cuatro_datos_ya_escritos(self):
+        self.assertEqual(escalones_equipo.lineas(_ajustes()), (
+            "Codificador: Procesador (x264)",
+            "Preajuste: Muy rápido",
+            "Fotogramas por segundo: 60",
+            "Salida: 1920 × 1080",
+        ))
 
 
 if __name__ == "__main__":

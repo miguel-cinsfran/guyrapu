@@ -53,6 +53,10 @@ class DisenoEscenaDialog(wx.Dialog):
         self._cargar_diseno(0)
         formulario.ajustar_tamano(self, self._panel, self._contenido)
         paleta.pintar_ventana(self)
+        ancho = self.GetClientSize().width + formulario.ENTRE_COLUMNAS
+        self.SetMinSize((ancho, -1))
+        self.SetClientSize((ancho, self.GetClientSize().height))
+        self._panel.Layout()
         self.Centre()
         self.cho_diseno.SetFocus()
 
@@ -127,9 +131,9 @@ class DisenoEscenaDialog(wx.Dialog):
 
     def _crear_botones(self, caja):
         for nombre, etiqueta, identificador in (
-                ("btn_aplicar", _("&Aceptar"), wx.ID_OK),
                 ("btn_guardar", _("&Guardar como…"), wx.ID_ANY),
                 ("btn_eliminar", _("Eli&minar"), wx.ID_ANY),
+                ("btn_aplicar", _("&Aceptar"), wx.ID_OK),
                 ("btn_cancelar", _("Cance&lar"), wx.ID_CANCEL)):
             setattr(self, nombre, boton(
                 self._panel, etiqueta, nombre_de_etiqueta(etiqueta),
@@ -137,11 +141,8 @@ class DisenoEscenaDialog(wx.Dialog):
         tema.boton_peligro(self.btn_eliminar)
         self.btn_aplicar.SetDefault()
         formulario.agregar_pie(
-            caja, [self.btn_eliminar, self.btn_guardar,
-                   self.btn_aplicar, self.btn_cancelar])
-        fila = caja.GetItem(caja.GetItemCount() - 1)
-        fila.SetFlag(wx.EXPAND | wx.TOP)
-        fila.GetSizer().Insert(2, formulario.ENTRE_COLUMNAS, 0, 1)
+            caja, [self.btn_aplicar, self.btn_cancelar],
+            aparte=[self.btn_guardar, self.btn_eliminar])
 
     def _rehacer_lista(self):
         self._entradas = catalogo_disenos.entradas(
