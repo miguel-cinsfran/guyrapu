@@ -37,6 +37,7 @@ def con_directo(datos, frame):
     parche = datos.pila.enter_context
     frame.txt_url.SetValue("https://www.youtube.com/watch?v=abcdefghijk")
     frame._conectado = True
+    frame._voz_nombre = "Valentina"
     frame._mostrar_zona(True)
     frame._set_conectado_ui(True)
     frame.set_titulo_stream(
@@ -52,6 +53,7 @@ def con_directo(datos, frame):
         frame.agregar_mensaje_chat(autor, texto, "20:15:00", tipo, monto, plataforma="youtube")
     parche(mock.patch.object(chat_vivo.wx.Window, "FindFocus", return_value=None))
     frame.chat_vivo.volcar()
+    frame._actualizar_sb()
     parche(mock.patch.object(gui.wx, "GetMousePosition",
                              side_effect=lambda: frame._boton_chat.centro(1)))
 
