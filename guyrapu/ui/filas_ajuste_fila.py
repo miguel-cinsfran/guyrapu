@@ -69,7 +69,7 @@ def _limitar_desplegable(control):
         control.Bind(evento, _fijar_ancho_lista)
 
 
-def _fondo_fila(ventana) -> None:
+def fondo_fila(ventana) -> None:
     if not tema.ALTO_CONTRASTE:
         setattr(ventana, "_fondo_grupo", _T.field)
         tema._pintar(ventana, bg=_T.field)
@@ -102,7 +102,7 @@ def _es_boton(control, ventanas, rotulo) -> bool:
 def _agregar_rotulo(linea, rotulo, d, en_superficie, ancho_rotulo):
     setattr(rotulo, "_ancho_fila", ancho_rotulo)
     if en_superficie:
-        _fondo_fila(rotulo)
+        fondo_fila(rotulo)
     linea.Add(rotulo, 0, wx.ALIGN_CENTER_VERTICAL)
 
 
@@ -129,7 +129,7 @@ def _agregar_control(linea, control, rotulo, fijo, d):
 
 def _envolver_en_superficie(fila_sizer, linea, controles, d):
     for ventana in controles:
-        _fondo_fila(ventana)
+        fondo_fila(ventana)
     linea.AddSpacer(d(MARGEN))
     arriba = fila_sizer.AddSpacer(d(MARGEN_FILA))
     fila_sizer.Add(linea, 0, wx.EXPAND)
@@ -157,13 +157,13 @@ def _crear_fila_apilada(panel, rotulo, control, controles, dentro,
     ventanas = list(controles)
     if rotulo is not None:
         if en_superficie:
-            _fondo_fila(rotulo)
+            fondo_fila(rotulo)
         columna.Add(rotulo, 0, wx.EXPAND)
         ventanas.insert(0, rotulo)
     _preparar_desplegables(control)
     if en_superficie:
         for ventana in controles:
-            _fondo_fila(ventana)
+            fondo_fila(ventana)
     if rotulo is not None:
         columna.Add(control, 1, wx.EXPAND | wx.TOP,
                     d(formulario.ETIQUETA_A_CONTROL))
@@ -319,7 +319,7 @@ def crear_fila_grupo(panel, control, al_mostrar=None):
     linea.AddSpacer(d(MARGEN))
     fila_sizer.Add(linea, 0, wx.EXPAND | wx.TOP | wx.BOTTOM,
                    d(MARGEN_FILA))
-    _fondo_fila(control)
+    fondo_fila(control)
     fila = SimpleNamespace(
         control=control, kind="grupo", windows=(control,),
         control_windows=(control,), row_sizer=fila_sizer, sizer=None,

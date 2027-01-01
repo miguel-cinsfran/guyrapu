@@ -17,7 +17,7 @@ import wx
 
 from guyrapu.core import catalogo_ajustes
 from guyrapu.core.idioma import N_, _
-from guyrapu.ui import filas_ajuste, formulario, tema
+from guyrapu.ui import filas_ajuste, filas_ajuste_fila, formulario, tema
 from guyrapu.ui.skin import filas, letra, lienzo
 from guyrapu.ui.skin.filas import Fila
 
@@ -204,6 +204,7 @@ def colocar(panel, contador):
     """Crea la muestra debajo del contador, en su misma superficie."""
     padre = contador.GetParent()
     rotulo = wx.StaticText(padre, label=_("Vista previa:"))
+    filas_ajuste_fila.fondo_fila(rotulo)
     tema._pintar(rotulo, fg=tema._T.dim)
     muestra = MuestraChat(padre)
     estado = getattr(panel, "_filas_ajuste", None)

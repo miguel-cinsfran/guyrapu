@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import datetime
 import unittest
+from unittest import mock
 
 import wx
 
@@ -20,11 +21,27 @@ class TestEstampaGuy(unittest.TestCase):
         self.ventana = wx.Frame(None)
         self.addCleanup(destruir, self.ventana)
 
-    def _estampa(self, hora):
+    def _estampa(self, hora, radio=0):
         panel = estampa.EstampaGuy(
-            self.ventana, reloj=lambda: hora)
+            self.ventana, reloj=lambda: hora, radio=radio)
         self.addCleanup(destruir, panel)
         return panel
+
+    @staticmethod
+    def _pixel(imagen, x, y):
+        return (imagen.GetRed(x, y), imagen.GetGreen(x, y),
+                imagen.GetBlue(x, y))
+
+    def _pintar_en_memoria(self, panel, fondo, ancho=160, alto=224):
+        panel.SetSize((ancho, alto))
+        bitmap = wx.Bitmap(ancho, alto, 24)
+        dc = wx.MemoryDC(bitmap)
+        dc.SetBackground(wx.Brush(fondo))
+        dc.Clear()
+        with mock.patch.object(wx, "PaintDC", return_value=dc):
+            panel._al_pintar(None)
+        dc.SelectObject(wx.NullBitmap)
+        return bitmap.ConvertToImage()
 
     def test_pinta_el_paisaje_con_la_hora_del_dia(self):
         for hora, fase in (
@@ -69,6 +86,32 @@ class TestEstampaGuy(unittest.TestCase):
         # El 42 % de 401 menos media franja.
         esperada = escena.GetSubImage(wx.Rect(38, 0, 260, 560))
         self.assertEqual(bytes(franja.GetData()), bytes(esperada.GetData()))
+
+    def test_p1_con_radio_pinta_el_paisaje_redondeado_y_sin_radio_entero(self):
+        fondo = wx.Colour(255, 0, 255)
+        self.ventana.SetBackgroundColour(fondo)
+        rgb_fondo = (fondo.Red(), fondo.Green(), fondo.Blue())
+        panel = self._estampa(datetime.time(12, 0), radio=8)
+        imagen = self._pintar_en_memoria(panel, fondo)
+        self.assertNotEqual(self._pixel(imagen, 80, 112), rgb_fondo)
+        self.assertEqual(self._pixel(imagen, 0, 0), rgb_fondo)
+        entera = self._estampa(datetime.time(12, 0))
+        imagen_entera = self._pintar_en_memoria(entera, fondo)
+        esperada = entera.mapa(160, 224).ConvertToImage()
+        self.assertEqual(self._pixel(imagen_entera, 0, 0),
+                         self._pixel(esperada, 0, 0))
+
+    def test_con_radio_el_paisaje_cambia_cuando_cambia_la_hora(self):
+        hora = [datetime.time(12, 0)]
+        panel = estampa.EstampaGuy(
+            self.ventana, reloj=lambda: hora[0], radio=8)
+        self.addCleanup(destruir, panel)
+        fondo = wx.Colour(255, 0, 255)
+        de_dia = self._pintar_en_memoria(panel, fondo)
+        hora[0] = datetime.time(22, 0)
+        de_noche = self._pintar_en_memoria(panel, fondo)
+        self.assertNotEqual(bytes(de_dia.GetData()),
+                            bytes(de_noche.GetData()))
 
     def test_pinta_de_verdad_y_no_deja_relojes_andando(self):
         panel = self._estampa(datetime.time(12, 0))

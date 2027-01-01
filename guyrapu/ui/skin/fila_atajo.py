@@ -80,7 +80,7 @@ def _curva(ruta, control_uno, control_dos, fin):
                          control_dos[0], control_dos[1], fin[0], fin[1])
 
 
-def _ruta_relleno(gc, ancho, alto, radio, primera, ultima):
+def _recorrido(gc, ancho, alto, radio, primera, ultima, borde):
     x0 = y0 = 0.5
     x1, y1 = ancho - 0.5, alto - 0.5
     r = radio
@@ -99,37 +99,22 @@ def _ruta_relleno(gc, ancho, alto, radio, primera, ultima):
         _curva(ruta, (x1, y1 - r + k), (x1 - r + k, y1), (x1 - r, y1))
         ruta.AddLineToPoint(x0 + r, y1)
         _curva(ruta, (x0 + r - k, y1), (x0, y1 - r + k), (x0, y1 - r))
+        if borde:
+            ruta.AddLineToPoint(x0, y0 + r if primera else y0)
     else:
         ruta.AddLineToPoint(x1, y1)
-        ruta.AddLineToPoint(x0, y1)
-    ruta.CloseSubpath()
+        if borde:
+            ruta.MoveToPoint(x0, y1)
+            ruta.AddLineToPoint(x0, y0 + r if primera else y0)
+        else:
+            ruta.AddLineToPoint(x0, y1)
+    if not borde:
+        ruta.CloseSubpath()
     return ruta
 
 
 def _borde(gc, ancho, alto, radio, primera, ultima, color):
-    x0 = y0 = 0.5
-    x1, y1 = ancho - 0.5, alto - 0.5
-    r = radio
-    k = r * _KAPPA
-    ruta = gc.CreatePath()
-    if primera:
-        ruta.MoveToPoint(x0, y0 + r)
-        _curva(ruta, (x0, y0 + r - k), (x0 + r - k, y0), (x0 + r, y0))
-        ruta.AddLineToPoint(x1 - r, y0)
-        _curva(ruta, (x1 - r + k, y0), (x1, y0 + r - k), (x1, y0 + r))
-    else:
-        ruta.MoveToPoint(x0, y0)
-        ruta.AddLineToPoint(x1, y0)
-    if ultima:
-        ruta.AddLineToPoint(x1, y1 - r)
-        _curva(ruta, (x1, y1 - r + k), (x1 - r + k, y1), (x1 - r, y1))
-        ruta.AddLineToPoint(x0 + r, y1)
-        _curva(ruta, (x0 + r - k, y1), (x0, y1 - r + k), (x0, y1 - r))
-        ruta.AddLineToPoint(x0, y0 + r if primera else y0)
-    else:
-        ruta.AddLineToPoint(x1, y1)
-        ruta.MoveToPoint(x0, y1)
-        ruta.AddLineToPoint(x0, y0 + r if primera else y0)
+    ruta = _recorrido(gc, ancho, alto, radio, primera, ultima, True)
     pluma = wx.GraphicsPenInfo(color).Width(1)
     gc.SetPen(gc.CreatePen(pluma))
     gc.SetBrush(wx.TRANSPARENT_BRUSH)
@@ -147,7 +132,7 @@ def dibujar(w, dc, gc, tamano) -> None:
     ultima = getattr(w, "_fila_ultima", True)
     radio = min(d(8), max(0.0, (tamano.x - 1) / 2),
                 max(0.0, (tamano.y - 1) / 2))
-    ruta = _ruta_relleno(gc, tamano.x, tamano.y, radio, primera, ultima)
+    ruta = _recorrido(gc, tamano.x, tamano.y, radio, primera, ultima, False)
     gc.SetPen(wx.TRANSPARENT_PEN)
     gc.SetBrush(wx.Brush(relleno))
     gc.FillPath(ruta)

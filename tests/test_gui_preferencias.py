@@ -1310,6 +1310,16 @@ class TestRitmoDeLasSeisPaginas(unittest.TestCase):
         self.assertLess(alturas[12], alturas[24])
         self.assertLess(virtuales[8], virtuales[24])
 
+    def test_p2_el_rotulo_de_la_vista_previa_tiene_el_fondo_de_la_tarjeta(self):
+        dialogo = self.dialogo
+        pagina = pagina_por_titulo(dialogo, "Interfaz")
+        paleta.pintar_ventana(pagina)
+        rotulo = next(h for h in pagina.GetChildren()
+                      if isinstance(h, wx.StaticText)
+                      and h.GetLabel() == "Vista previa:")
+        self.assertEqual(rotulo.GetBackgroundColour(), _T.field)
+        self.assertEqual(rotulo.GetForegroundColour(), _T.dim)
+
     def test_cambiar_el_contador_cambia_la_muestra_y_el_invalido_no(self):
         dialogo = self.dialogo
         self.addCleanup(dialogo.sp_fuente.SetValue,

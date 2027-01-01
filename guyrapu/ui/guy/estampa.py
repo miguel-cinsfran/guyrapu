@@ -9,11 +9,9 @@ from datetime import datetime
 
 import wx
 
-from guyrapu.core import diagnostico
 from guyrapu.ui.guy import dibujo, estados, figura, momento, movimiento, vida
 from guyrapu.ui.skin import lienzo
-
-logger = diagnostico.obtener_logger(__name__)
+from guyrapu.ui.tema import _T
 
 FONDO = "rosa"
 ANCHO_FRANJA = 260
@@ -33,6 +31,7 @@ class EstampaGuy(wx.Panel):
         self._dibujo = dibujo.Dibujo()
         self._pose = movimiento.pose(None, 0, estados.SIN_CONEXION)
         self._radio = radio
+        self._redondos = {}
         self.SetMinSize((figura.ANCHO, -1))
         self.SetBackgroundStyle(wx.BG_STYLE_PAINT)
         self.Bind(wx.EVT_PAINT, self._al_pintar)
@@ -71,27 +70,46 @@ class EstampaGuy(wx.Panel):
         arriba = max(0, (alto_escena - alto) // 2)
         return mapa.GetSubBitmap(wx.Rect(izq, arriba, ancho, alto))
 
+    def _mapa_redondo(self, ancho: int, alto: int):
+        clave = (ancho, alto, self._par())
+        mapa = self._redondos.get(clave)
+        if mapa is not None:
+            return mapa
+        base = self.mapa(ancho, alto)
+        transparente = wx.Image(ancho, alto)
+        transparente.InitAlpha()
+        alfa = transparente.GetAlphaBuffer()
+        alfa[:] = bytes(len(alfa))
+        mascara = transparente.ConvertToBitmap()
+        dc = wx.MemoryDC(mascara)
+        gc = wx.GraphicsContext.Create(dc)
+        gc.SetPen(wx.TRANSPARENT_PEN)
+        gc.SetBrush(wx.Brush(_T.primary_t))
+        gc.DrawRoundedRectangle(
+            0, 0, ancho, alto, self.FromDIP(self._radio))
+        gc.Flush()
+        del gc
+        dc.SelectObject(wx.NullBitmap)
+        imagen = base.ConvertToImage()
+        if not imagen.HasAlpha():
+            imagen.InitAlpha()
+        imagen.GetAlphaBuffer()[:] = bytes(
+            mascara.ConvertToImage().GetAlpha())
+        mapa = imagen.ConvertToBitmap()
+        self._redondos = {
+            k: v for k, v in self._redondos.items()
+            if k[:2] == (ancho, alto)}
+        self._redondos[clave] = mapa
+        return mapa
+
     def _al_pintar(self, evento):
         ancho, alto = self.GetClientSize()
         if ancho <= 0 or alto <= 0:
             return
-        try:
-            dc = wx.PaintDC(self)
-            mapa = self.mapa(ancho, alto)
-            if not self._radio:
-                dc.DrawBitmap(mapa, 0, 0)
-                return
-            dc.SetBackground(wx.Brush(lienzo.fondo_de(self)))
-            dc.Clear()
-            gc = wx.GraphicsContext.Create(dc)
-            if gc is None:
-                dc.DrawBitmap(mapa, 0, 0)
-                return
-            ruta = gc.CreatePath()
-            ruta.AddRoundedRectangle(
-                0, 0, ancho, alto, self.FromDIP(self._radio))
-            gc.Clip(ruta)
-            gc.DrawBitmap(mapa, 0, 0, ancho, alto)
-            del gc
-        except Exception as exc:
-            logger.warning("No se pudo dibujar la estampa de Guy: %s", exc)
+        dc = wx.PaintDC(self)
+        if not self._radio:
+            dc.DrawBitmap(self.mapa(ancho, alto), 0, 0)
+            return
+        dc.SetBackground(wx.Brush(lienzo.fondo_de(self)))
+        dc.Clear()
+        dc.DrawBitmap(self._mapa_redondo(ancho, alto), 0, 0, True)

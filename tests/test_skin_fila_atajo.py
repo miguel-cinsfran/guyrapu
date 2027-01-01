@@ -326,6 +326,10 @@ class TestDibujoFilaAtajo(_Base):
         self.assertTrue(_cerca(
             _pixel(imagen_media, imagen_media.GetWidth() // 2, 0),
             _T.edge, 30))
+        # Entre dos filas hay una sola línea: la de arriba de cada una.
+        self.assertTrue(_cerca(
+            _pixel(imagen_media, imagen_media.GetWidth() // 2,
+                   imagen_media.GetHeight() - 1), _T.field, 8))
 
     def test_p4_filas_a_dos_de_separacion_con_tope_de_640(self):
         panel, pagina = self._pagina_en_cuadro(1100)
