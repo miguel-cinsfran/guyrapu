@@ -65,6 +65,8 @@ class Ave:
         self.gordo = 1 + .13 * p["plumas"]
         self.baja = 4 + 9 * p["agacha"]
         self.r = 19.2
+        # De frente la cabeza es más ancha que el cuello: si no, parece la de un buitre.
+        self.ancha = 1 + .13 * max(0, self._cara[0] * self._cabeceo[0]) ** 3
         self.centro = self.torso(9 + 2 * p["cuello"], 0, 100 + 9 * p["cuello"])
         self.cx, self.cy, _z = self.ver(self.centro)
 
@@ -88,7 +90,7 @@ class Ave:
 
     def cara(self, lon, lat, lejos=1.0):
         """Punto sobre la cabeza, respecto de su centro y con y hacia arriba."""
-        v = (coseno(lat) * coseno(lon), coseno(lat) * seno(lon), seno(lat))
+        v = (coseno(lat) * coseno(lon), coseno(lat) * seno(lon) * self.ancha, seno(lat))
         a, b = self._cabeceo
         v = (v[0] * a - v[2] * b, v[1], v[0] * b + v[2] * a)
         b, a = self._cara

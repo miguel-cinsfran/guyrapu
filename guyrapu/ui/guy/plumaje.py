@@ -121,7 +121,7 @@ def _cuerpo(a):
         ((7 + k, 0, 82 + 5 * k), 17 * (1 + .1 * a.p["plumas"]) - 2.5 * fino),
     ]
     cs = [a.bola(a.torso(*p), r)[0] for p, r in esferas] + [
-        (a.cx, a.cy, a.r)]
+        (a.cx, a.cy + a.r * (a.ancha - 1), a.r * a.ancha)]
     return ([capsula(p, q) for p, q in zip(cs, cs[1:])],
             _vestir(a, esferas, 17 * (1 + .12 * a.p["plumas"])))
 

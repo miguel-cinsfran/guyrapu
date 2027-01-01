@@ -14,7 +14,7 @@ PIEL_MEDIA = "#5FB5A5"
 FRUTA = "#7A3B8F"
 FRUTA_OSCURA = "#4E1F60"
 CEJA_REPOSO = .35
-SUAVIZADO_CEJA_FRENTE = .24
+SUAVIZADO_CEJA_FRENTE = .36
 
 
 def garganta(a):
@@ -91,7 +91,8 @@ BORDE = [mezcla(p, q, i / 5)
 
 def mancha(a):
     """La piel de la cara, cortada por el borde visible de la cabeza y cerrada por el arco corto."""
-    puntos = [a.cara(*p) for p in BORDE]
+    angosta = 1 - .16 * _de_frente(a)
+    puntos = [a.cara(lon * angosta, lat) for lon, lat in BORDE]
     ve = [p[2] > 0 for p in puntos]
     if not any(ve):
         return
@@ -117,7 +118,7 @@ def _de_frente(a):
 
 def _lon_ojo(a):
     # De frente los ojos se juntan apenas: muy a los costados parecen de reptil.
-    return 48 - 7 * _de_frente(a)
+    return 48 - 16 * _de_frente(a)
 
 
 def ojo(a, lado, abre):
@@ -126,7 +127,8 @@ def ojo(a, lado, abre):
     if ve < .26:
         return
     ex, ey = a.en((x, y))
-    rx, ry = 6.0 * min(1, ve * 1.2), 6.5
+    frente = _de_frente(a)
+    rx, ry = (6.0 - .6 * frente) * min(1, ve * 1.2), 6.5
     L = a.lamina
     if a.p["feliz"] > .5 or abre < .16:
         alto = 5.4 if a.p["feliz"] > .5 else -4.2
@@ -137,7 +139,7 @@ def ojo(a, lado, abre):
         L.forma(12.1, [(ex + rx * .92 * t, ey + .8 - alto * (1 - t * t) * .75)
                        for t in (-1, -.7, -.35, 0, .35, .7, 1)], None, OJO_CERRADO, 2.2)
         return
-    L.elipse(12, ex, ey, rx * 1.62, ry * 1.55, radial(
+    L.elipse(12, ex, ey, rx * (1.62 - .22 * frente), ry * (1.55 - .15 * frente), radial(
         ex, ey, ry * 1.62, PIEL_OSCURA, PIEL_OSCURA + "E0", PIEL_OSCURA + "00"))
     ay = ry * max(1, abre) if abre > 1 else ry
     L.elipse(12.1, ex, ey, rx, ay, radial(ex, ey + 2, max(rx, ay) + 2.4, IRIS, "#5A2C17", OJO))
