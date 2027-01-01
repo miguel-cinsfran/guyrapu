@@ -97,7 +97,7 @@ class TestVentanaParticipacion(unittest.TestCase):
         self.assertTrue(dialogo.lista_vacia.vacia())
         self.assertEqual(dialogo.lb_participacion.GetString(0),
                          "No hay mensajes en este directo. Aquí aparece cuántos "
-                         "mensajes y regalos escribió cada persona. Conecta un "
+                         "mensajes y regalos envió cada persona. Conecta un "
                          "directo y espera a que lleguen mensajes.")
 
     def test_muestra_las_lineas_ordenadas(self):
@@ -210,7 +210,7 @@ class TestVentanaParticipacion(unittest.TestCase):
         crear.assert_not_called()
         anunciar.assert_called_once_with(
             "No hay mensajes en este directo. Aquí aparece cuántos mensajes y "
-            "regalos escribió cada persona. Conecta un directo y espera a que "
+            "regalos envió cada persona. Conecta un directo y espera a que "
             "lleguen mensajes.")
 
     def test_si_falla_avisa_con_el_sonido_de_error(self):
