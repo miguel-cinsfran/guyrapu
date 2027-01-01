@@ -194,9 +194,11 @@ class TestDetectores(unittest.TestCase):
             texto = "__WX__.Choice"
             otro.Choice(self)
             __WX__.ComboBox(self)
+            self._agregar(panel, __WX__.Choice)
+            isinstance(otro, __WX__.Choice)
             """.replace("__WX__", WX)
         hallazgos = _hallazgos(reglas.detectar_choice, codigo)
-        self.assertEqual([1, 4, 5], _lineas(hallazgos))
+        self.assertEqual([1, 4, 5, 10], _lineas(hallazgos))
 
     def test_set_column_width(self):
         hallazgos = _hallazgos(reglas.detectar_set_column_width, """\

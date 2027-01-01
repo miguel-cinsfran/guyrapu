@@ -16,8 +16,8 @@ from guyrapu.interaction import ensayo, informe_ensayo
 from guyrapu.obs import (conexion_corta, obs_activacion, obs_cliente,
                          obs_lanzador)
 from guyrapu.ui import (
-    ayuda_manual, confirmar, encuesta_en_vivo, ensayo_captura, formulario,
-    gui_envio_chat, ia_consulta_rapida, lista_acciones, preguntas_en_vivo,
+    ayuda_manual, confirmar, desplegable, encuesta_en_vivo, ensayo_captura,
+    formulario, gui_envio_chat, ia_consulta_rapida, lista_acciones, preguntas_en_vivo,
     tecla_escape)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.aviso_importante import avisar
@@ -124,23 +124,23 @@ class VentanaEnsayo(wx.Dialog):
         panel = wx.Panel(self, name="PanelEnsayo")
         vs = wx.BoxSizer(wx.VERTICAL)
         self._rotulos = {}
-        self._agregar(vs, panel, _("P&lataforma:"), "cho_plataforma", wx.Choice,
+        self._agregar(vs, panel, _("P&lataforma:"), "cho_plataforma",
                       opciones=[plataformas.nombre(plataformas.YOUTUBE),
                                 plataformas.nombre(plataformas.TIKTOK)])
         self.cho_plataforma.SetSelection(0)
         self.cho_plataforma.Bind(wx.EVT_CHOICE, self._al_cambiar_plataforma)
-        self._agregar(vs, panel, _("&Tipo:"), "cho_tipo", wx.Choice)
+        self._agregar(vs, panel, _("&Tipo:"), "cho_tipo", opciones=())
         self.cho_tipo.Bind(wx.EVT_CHOICE, self._al_cambiar_tipo)
-        self._agregar(vs, panel, _("&Rol:"), "cho_rol", wx.Choice,
+        self._agregar(vs, panel, _("&Rol:"), "cho_rol",
                       opciones=[_(rotulo) for rotulo, _valor in ensayo.ROLES])
-        self._agregar(vs, panel, _("&Autor:"), "txt_autor", wx.TextCtrl)
+        self._agregar(vs, panel, _("&Autor:"), "txt_autor")
         self.txt_autor.SetValue(_(ensayo.AUTOR_PREDETERMINADO))
         self._campos = {}
         for rotulo, nombre in (
                 (_("&Nombre del regalo:"), "txt_regalo"),
                 (_("Canti&dad:"), "txt_cantidad"),
                 (_("M&ensaje:"), "txt_mensaje")):
-            self._agregar(vs, panel, rotulo, nombre, wx.TextCtrl)
+            self._agregar(vs, panel, rotulo, nombre)
             self._campos[nombre.removeprefix("txt_")] = getattr(self, nombre)
         self.btn_enviar = self._boton(panel, _("En&viar"))
         self.btn_enviar.SetDefault()
@@ -160,11 +160,16 @@ class VentanaEnsayo(wx.Dialog):
         self._vacia.fijar([])
         formulario.ajustar_tamano(self, panel, vs)
 
-    def _agregar(self, vs, panel, etiqueta, nombre, clase, opciones=()):
+    def _agregar(self, vs, panel, etiqueta, nombre, clase=wx.TextCtrl,
+                 opciones=None):
+        """Agrega un campo de esa clase o, con `opciones`, un desplegable."""
         rotulo = fila_label(panel, etiqueta)
-        control = clase(panel, choices=list(opciones), name=nombre) \
-            if opciones else clase(panel, name=nombre)
-        nombre_accesible(control, nombre_de_etiqueta(etiqueta))
+        accesible = nombre_de_etiqueta(etiqueta)
+        if opciones is None:
+            control = clase(panel, name=nombre)
+            nombre_accesible(control, accesible)
+        else:
+            control = desplegable.crear(panel, accesible, opciones)
         setattr(self, nombre, control)
         self._rotulos[nombre] = rotulo
         formulario.agregar_fila(vs, rotulo, control)
@@ -193,7 +198,8 @@ class VentanaEnsayo(wx.Dialog):
 
     def _actualizar_tipos(self):
         tipos = ensayo.tipos_de(self._plataforma())
-        self.cho_tipo.SetItems([_(tipo.rotulo) for tipo in tipos])
+        desplegable.llenar(
+            self.cho_tipo, [_(tipo.rotulo) for tipo in tipos])
         self.cho_tipo.SetSelection(0)
         self.cho_rol.SetSelection(0)
         self._actualizar_campos()

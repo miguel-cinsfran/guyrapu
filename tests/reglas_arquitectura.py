@@ -189,10 +189,18 @@ def _es_wx_choice(nodo: ast.expr) -> bool:
     return isinstance(nodo.value, ast.Attribute) and nodo.value.attr == "wx"
 
 
+def _pasa_wx_choice(llamada: ast.Call) -> bool:
+    """Si la llamada recibe `wx.Choice` para que otro lo cree."""
+    nombre = getattr(llamada.func, "id", None)
+    return nombre not in ("isinstance", "issubclass") and any(
+        _es_wx_choice(argumento) for argumento in llamada.args)
+
+
 def detectar_choice(archivo: str, arbol: ast.Module) -> list[Hallazgo]:
     hallazgos = []
     for nodo in ast.walk(arbol):
-        if isinstance(nodo, ast.Call) and _es_wx_choice(nodo.func):
+        if isinstance(nodo, ast.Call) and (
+                _es_wx_choice(nodo.func) or _pasa_wx_choice(nodo)):
             hallazgos.append(Hallazgo(archivo, nodo.lineno))
         elif (isinstance(nodo, ast.ClassDef)
               and any(_es_wx_choice(base) for base in nodo.bases)):
