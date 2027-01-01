@@ -147,7 +147,7 @@ quien escribe y para el dinero. `--borde` conserva su blanco translúcido.
 
 La letra es la de la aplicación, Atkinson Hyperlegible Next, que la página
 pide al mismo servidor que sirve el chat, con Segoe UI de respaldo. El mensaje
-mide 19 px en Tarjetas, 20 en Burbujas y 21 en Subtítulos, que lleva un
+mide 19 px en Tarjetas, 20 en Burbujas y 26 en Subtítulos, que lleva un
 contorno negro suave para leerse sobre cualquier vídeo.
 
 Colores de autor (`PALETA_NOMBRES` en `overlay_datos.py` y `PALETA` en el
