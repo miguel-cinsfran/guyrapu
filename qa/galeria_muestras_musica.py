@@ -26,15 +26,17 @@ def _temas_musica():
     )
 
 
-def _musica(datos, tiempo=0, aleatorio=False, repetir="no"):
+def _musica(datos, tiempo=0, aleatorio=False, repetir="no", vacia=False):
     from guyrapu.music.biblioteca import Biblioteca
     from guyrapu.music.modelo import EstadoMusica
     from guyrapu.ui import musica_ventana
     from tests.test_musica_ventana import ControlFalso
 
     biblioteca = Biblioteca("C:/Musica")
-    biblioteca._temas = _temas_musica()
-    estado = EstadoMusica(biblioteca._temas[:4], 1, False, False, 50, aleatorio, repetir)
+    biblioteca._temas = () if vacia else _temas_musica()
+    temas = biblioteca._temas
+    estado = EstadoMusica(temas[:4], None if vacia else 1, False, False, 50,
+                          aleatorio, repetir)
     control = ControlFalso(biblioteca=biblioteca, estado=estado,
                            cola_visible=True, tiempo=tiempo)
     control.cola = estado.cola

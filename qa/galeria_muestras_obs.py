@@ -70,14 +70,14 @@ def _elementos_de_muestra():
     }
 
 
-def _gestor_muestra():
+def _gestor_muestra(en_vivo=False):
     """Gestor falso de las cuatro escenas, los tres audios y el perfil."""
     from guyrapu.obs import obs_escena
     from tests.test_gui_transmision import GestorFalso
 
     elementos = _elementos_de_muestra()
     gestor = GestorFalso()
-    gestor._cliente = object()
+    gestor._cliente, gestor.transmitiendo, gestor.grabando = object(), en_vivo, en_vivo
     gestor.perfil = "Casa"
     gestor.escenas = lambda parada=None: tuple(elementos)
     gestor.escena_al_aire = lambda parada=None: "Principal"
@@ -90,11 +90,11 @@ def _gestor_muestra():
                                    al_aire=escena == "Principal"))
     gestor.fuentes_audio = lambda parada=None: (
         "Mic/Aux", "Audio del escritorio", "Música")
-    gestor.silenciada = lambda fuente, parada=None: fuente == "Música"
+    gestor.silenciada = lambda fuente, parada=None: fuente == ("Mic/Aux" if en_vivo else "Música")
     return gestor
 
 
-def _obs_conectada(datos):
+def _obs_conectada(datos, gestor=None, destino=""):
     from guyrapu.obs import filtros_microfono, perfiles_obs
     from guyrapu.ui import escena_pagina_fuentes, obs_ventana
     from tests.test_gui_transmision import PrincipalFalsa
@@ -126,9 +126,9 @@ def _obs_conectada(datos):
     )
     for objeto, nombre, valor in pendientes:
         datos.pila.enter_context(mock.patch.object(objeto, nombre, valor))
-    config = {"tiktok_usuario": "", "obs_microfono": "Mic/Aux",
+    config = {"tiktok_usuario": "", "obs_microfono": "Mic/Aux", "transmision_destino": destino,
               "perfil_horizontal": "Casa", "perfil_grabar": "Grabación"}
-    ventana = obs_ventana.VentanaObs(None, PrincipalFalsa(config), gestor=_gestor_muestra())
+    ventana = obs_ventana.VentanaObs(None, PrincipalFalsa(config), gestor or _gestor_muestra())
     ventana._franja._medidor_nivel.poner(-12.0)
     return ventana
 

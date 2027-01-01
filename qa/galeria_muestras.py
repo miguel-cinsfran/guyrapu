@@ -24,6 +24,7 @@ from galeria_muestras_obs import (
 from galeria_muestras_pedidos import MUESTRAS as MUESTRAS_PEDIDOS
 from galeria_muestras_restream import MUESTRAS as MUESTRAS_RESTREAM
 import galeria_muestras_buscar, galeria_muestras_mcp, galeria_muestras_varios
+import galeria_muestras_estados
 
 MUESTRAS = []
 SIN_MUESTRA = {}
@@ -84,7 +85,7 @@ def _sembrar_interaccion():
     filtro_publico.guardar(paths.palabras_bloqueadas(), ["spam", "publicidad"])
 
 
-def _padre_interaccion():
+def _padre_interaccion(con_preguntas=True):
     import wx
 
     padre = wx.Frame(None)
@@ -97,6 +98,8 @@ def _padre_interaccion():
                      autor="Un espectador con un nombre bastante largo",
                      plataforma="youtube",
                      texto="¿Qué actividad prefieren para el próximo directo?")]
+    if not con_preguntas:
+        preguntas = []
     cola = SimpleNamespace(pendientes=lambda: preguntas,
                            suscribir=lambda aviso: None,
                            desuscribir=lambda aviso: None,
@@ -152,11 +155,13 @@ def _preferencias(datos):
     return gui_preferencias.PreferenciasDialog(None, {})
 
 
-def _interaccion(datos):
+def _interaccion(datos, vacia=False):
     from guyrapu.ui import interaccion_ventana
 
-    _sembrar_interaccion()
-    return interaccion_ventana.VentanaInteraccion(_padre_interaccion())
+    if not vacia:
+        _sembrar_interaccion()
+    return interaccion_ventana.VentanaInteraccion(
+        _padre_interaccion(not vacia))
 
 
 def _obs(datos, sin_conexion=True):
@@ -202,11 +207,11 @@ def _ia(datos, con_datos=True):
     return ventana
 
 
-def _descargas(datos):
+def _descargas(datos, vacia=False):
     from guyrapu.downloads import descargas
     from guyrapu.ui import (descargas_acciones, descargas_buscador, descargas_listas, gui_descargas)
 
-    historial = [
+    historial = [] if vacia else [
         {"id": "completa", "nombre": "Cierre.mp4",
          "fecha": "2026-12-20T18:00:00", "estado": "completado"},
         {"id": "mala", "nombre": "Error.mp4", "fecha": "2026-12-19T16:30:00",
@@ -223,14 +228,15 @@ def _descargas(datos):
     descargas.reiniciar_gestor()
     datos.pila.callback(descargas.reiniciar_gestor)
     datos.pila.callback(setattr, gui_descargas, "_dialogo_activo", None)
-    for item in (
-            descargas.ItemDescarga(
-                "en-curso", "https://x/1", "video", estado="descargando",
-                progreso=42.0, velocidad=870400, eta=125, nombre="Documental.mp4"),
-            descargas.ItemDescarga("en-espera", "https://x/2", "video", nombre="Charla.mp4"),
-            descargas.ItemDescarga("en-espera-2", "https://x/3", "video", nombre="Música.mp4")):
-        descargas.gestor()._items[item.id] = item
-        descargas.gestor()._orden.append(item.id)
+    if not vacia:
+        for item in (
+                descargas.ItemDescarga(
+                    "en-curso", "https://x/1", "video", estado="descargando",
+                    progreso=42.0, velocidad=870400, eta=125, nombre="Documental.mp4"),
+                descargas.ItemDescarga("en-espera", "https://x/2", "video", nombre="Charla.mp4"),
+                descargas.ItemDescarga("en-espera-2", "https://x/3", "video", nombre="Música.mp4")):
+            descargas.gestor()._items[item.id] = item
+            descargas.gestor()._orden.append(item.id)
     return gui_descargas.GestorDescargasDialog(None)
 
 
@@ -251,12 +257,12 @@ def _entradas_historial():
     return entradas
 
 
-def _historial(datos):
+def _historial(datos, vacio=False):
     from guyrapu.core import historial
     from guyrapu.ui import gui_historial
 
     ruta = datos.carpeta / "historial.json"
-    historial.guardar(ruta, _entradas_historial())
+    historial.guardar(ruta, [] if vacio else _entradas_historial())
     _parche(datos, gui_historial.wx, "CallAfter", lambda *a, **k: None)
     return gui_historial.HistorialDialog(None, ruta, mock.Mock())
 
@@ -370,6 +376,7 @@ def _final_chica_con_faltas(datos):
 
 _registrar("preparar_final_chica_con_faltas", "VentanaPreparar",
            "paso_final_chica_con_faltas", _final_chica_con_faltas)
+MUESTRAS.extend(galeria_muestras_estados.MUESTRAS)
 
 # Las bases de las que cuelgan otros cuadros y la ventana que no se puede
 # armar fuera de la app sin tocar guyrapu/. El motivo nunca puede quedar vacío.
