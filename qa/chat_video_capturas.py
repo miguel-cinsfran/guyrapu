@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Capturas de cada diseño del chat en el vídeo sobre fondo claro y oscuro.
 
-Corre Microsoft Edge sin ventana en modo muestra, a 480 por 720, y guarda
-un PNG por diseño y fondo en `qa/salida/chat_video/<fecha>/`. Si no
-encuentra Edge en sus rutas de instalación, lo dice y sale con código 2.
+Corre Microsoft Edge sin ventana sobre una página temporal con un marco de
+480 por 720 y recorta el PNG a esa medida. Guarda un archivo por diseño y
+fondo en `qa/salida/chat_video/<fecha>/`. Si no encuentra Edge en sus rutas
+de instalación, lo dice y sale con código 2.
 """
 
 from __future__ import annotations
@@ -26,6 +27,7 @@ from guyrapu.obs import disenos_chat  # noqa: E402
 ANCHO = 480
 ALTO = 720
 FONDOS = ("claro", "oscuro")
+MARGEN_VENTANA = 120
 
 
 def rutas_de_edge():
@@ -65,19 +67,59 @@ def direccion_de_muestra(clave, fondo):
     return (f"{base}?muestra=1&diseno={clave}&fondo={fondo}")
 
 
-def argumentos_de_edge(edge, destino, perfil, clave, fondo):
+def pagina_de_marco(clave, fondo):
+    """Página temporal con el marco de 480 por 720 arriba a la izquierda."""
+    return (
+        "<!doctype html><meta charset=\"utf-8\">"
+        "<style>html,body{margin:0;overflow:hidden}"
+        f"iframe{{position:fixed;top:0;left:0;width:{ANCHO}px;"
+        f"height:{ALTO}px;border:0}}</style>"
+        f'<iframe src="{direccion_de_muestra(clave, fondo)}"></iframe>'
+    )
+
+
+def argumentos_de_edge(edge, destino, perfil, pagina):
     return [
         str(edge),
         "--headless=new",
         "--disable-gpu",
         "--hide-scrollbars",
         "--no-first-run",
+        "--allow-file-access-from-files",
         "--force-device-scale-factor=1",
-        f"--window-size={ANCHO},{ALTO}",
+        f"--window-size={ANCHO + MARGEN_VENTANA},{ALTO + MARGEN_VENTANA}",
         f"--user-data-dir={perfil}",
         f"--screenshot={destino}",
-        direccion_de_muestra(clave, fondo),
+        Path(pagina).resolve().as_uri(),
     ]
+
+
+_APP_CONSOLA = None
+
+
+def _wx_consola():
+    global _APP_CONSOLA
+    import wx
+
+    if _APP_CONSOLA is None and wx.GetApp() is None:
+        _APP_CONSOLA = wx.AppConsole()
+    return wx
+
+
+def recortar_png(ruta):
+    """Recorta el PNG a 480 por 720 desde la esquina superior izquierda."""
+    wx = _wx_consola()
+
+    imagen = wx.Image(str(ruta), wx.BITMAP_TYPE_PNG)
+    if not imagen.IsOk():
+        raise RuntimeError(f"No se pudo leer la captura {ruta}")
+    if imagen.GetWidth() < ANCHO or imagen.GetHeight() < ALTO:
+        raise RuntimeError(
+            f"La captura mide {imagen.GetWidth()}x{imagen.GetHeight()}; "
+            f"hacen falta {ANCHO}x{ALTO}")
+    recorte = imagen.GetSubImage(wx.Rect(0, 0, ANCHO, ALTO))
+    if not recorte.SaveFile(str(ruta), wx.BITMAP_TYPE_PNG):
+        raise RuntimeError(f"No se pudo guardar la captura {ruta}")
 
 
 def capturar(edge, carpeta, clave, fondo):
@@ -85,9 +127,13 @@ def capturar(edge, carpeta, clave, fondo):
     destino = carpeta / f"{clave}_{fondo}.png"
     anterior = destino.stat().st_mtime_ns if destino.is_file() else None
     with tempfile.TemporaryDirectory(
-            prefix="guyrapu-edge-", ignore_cleanup_errors=True) as perfil:
+            prefix="guyrapu-edge-", ignore_cleanup_errors=True) as temporal:
+        perfil = Path(temporal) / "perfil"
+        perfil.mkdir()
+        pagina = Path(temporal) / "marco.html"
+        pagina.write_text(pagina_de_marco(clave, fondo), encoding="utf-8")
         proceso = subprocess.run(
-            argumentos_de_edge(edge, destino, perfil, clave, fondo),
+            argumentos_de_edge(edge, destino, perfil, pagina),
             capture_output=True, text=True, timeout=90, check=False)
         limite = time.monotonic() + 30
         while time.monotonic() < limite:
@@ -104,6 +150,7 @@ def capturar(edge, carpeta, clave, fondo):
         raise RuntimeError(
             f"No se pudo capturar {clave} sobre fondo {fondo}: "
             f"{detalle or 'Edge no generó la imagen'}")
+    recortar_png(destino)
     return destino
 
 

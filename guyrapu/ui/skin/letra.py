@@ -12,10 +12,6 @@ from guyrapu.core import diagnostico, rutas_letra
 logger = diagnostico.obtener_logger(__name__)
 
 NOMBRE_LETRA = " ".join(("Atkinson", "Hyperlegible", "Next"))
-_ARCHIVOS = (
-    "AtkinsonHyperlegibleNext-Regular.ttf",
-    "AtkinsonHyperlegibleNext-Bold.ttf",
-)
 
 _registrada = False
 _cargada = False
@@ -31,7 +27,7 @@ def _cargar() -> bool:
     _registrada = True
     carpeta = rutas_letra.carpeta_letra()
     cargada = True
-    for nombre in _ARCHIVOS:
+    for nombre in rutas_letra.ARCHIVOS_LETRA:
         ruta = carpeta / nombre
         try:
             if not ruta.is_file():

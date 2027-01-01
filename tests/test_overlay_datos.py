@@ -8,8 +8,7 @@ from pathlib import Path
 from guyrapu.obs.overlay_datos import (
     COLOR_CUERPO,
     COLOR_DORADO,
-    COLOR_TIKTOK,
-    COLOR_YOUTUBE,
+    COLOR_PLATAFORMA,
     FONDO_PEOR,
     PALETA_NOMBRES,
     color_de_nombre,
@@ -56,7 +55,7 @@ class OverlayDatosTests(unittest.TestCase):
             evento_de_mensaje("Ana", "Hola", "otra")
 
     def test_contraste_de_todos_los_colores_de_texto(self):
-        colores = (*PALETA_NOMBRES, COLOR_YOUTUBE, COLOR_TIKTOK,
+        colores = (*PALETA_NOMBRES, COLOR_PLATAFORMA,
                    COLOR_DORADO, COLOR_CUERPO)
         for color in colores:
             with self.subTest(color=color):

@@ -11,19 +11,25 @@
   entra en el Tab.
 -->
 <style>
+@font-face{
+  font-family:"Atkinson Hyperlegible Next";
+  src:url("../fonts/AtkinsonHyperlegibleNext-Regular.ttf") format("truetype");
+  font-weight:400;font-style:normal;
+}
+@font-face{
+  font-family:"Atkinson Hyperlegible Next";
+  src:url("../fonts/AtkinsonHyperlegibleNext-Bold.ttf") format("truetype");
+  font-weight:700;font-style:normal;
+}
 :root{
   --tinta:#EEF3F3; --caja-alta:rgba(26,32,34,.93); --caja-baja:rgba(20,25,27,.93);
   --borde:rgba(255,255,255,.08);
-  --yt:#E8745C; --tk:#2D9D8F; --oro:#E0AE4E;
-  /* variantes para TEXTO. Las de marca no llegan a 4.5 de contraste sobre
-     la tarjeta: #E8745C da 4.56 y #2D9D8F da 4.08. Las barras si pueden
-     usar las de marca, porque una forma solida no es texto. */
-  --yt-txt:#ED8068; --tk-txt:#3FB8A8;
-  --cuerpo:17px; --nombre:12.5px; --radio:14px;
+  --yt:#E8745C; --oro:#E0AE4E;
+  --cuerpo:17px; --nombre:12.5px; --radio:14px; --monto-letra:18px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;
-  font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  font-family:"Atkinson Hyperlegible Next","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
   -webkit-font-smoothing:antialiased}
 body{background:transparent}
 body.muestra.fondo-claro{background:#F2F2F2}
@@ -54,7 +60,7 @@ body.muestra.fondo-oscuro{background:#1A1A1A}
 .av{
   width:36px;height:36px;border-radius:50%;
   display:var(--av-display,grid);place-items:center;
-  font-size:15.5px;font-weight:700;color:#14100E;
+  font-size:17px;font-weight:700;color:#14100E;
   background:var(--quien,var(--yt));
   box-shadow:0 0 0 2px rgba(0,0,0,.4), 0 2px 6px rgba(0,0,0,.45);
 }
@@ -68,10 +74,8 @@ body.muestra.fondo-oscuro{background:#1A1A1A}
 }
 .nom::after{content:var(--nom-despues,"")}
 .eti{
-  font-size:var(--eti-letra,9.5px);font-weight:800;
-  padding:2px 6px;border-radius:5px;color:var(--plat-txt,var(--yt-txt));
-  border:1px solid var(--plat,var(--yt));background:rgba(0,0,0,.3);
-  flex:none;display:var(--eti-display,inline-block);
+  font-size:var(--eti-letra,14px);font-weight:400;padding:0;
+  color:#A9B8B8;flex:none;display:var(--eti-display,inline-block);
 }
 .txt{
   display:var(--txt-display,block);
@@ -82,11 +86,10 @@ body.muestra.fondo-oscuro{background:#1A1A1A}
   word-break:break-word;overflow-wrap:anywhere;
 }
 
-.tk{--plat:var(--tk); --plat-txt:var(--tk-txt)}
-.dona{--plat:var(--oro); --plat-txt:var(--oro); --quien:var(--oro);
+.dona{--quien:var(--oro);
   background:var(--dona-fondo);
   border-color:var(--dona-borde)}
-.dona .monto{font-size:16px;font-weight:800;color:var(--monto-color,var(--oro));
+.dona .monto{font-size:var(--monto-letra,18px);font-weight:700;color:var(--monto-color,var(--oro));
   letter-spacing:.02em;margin-left:var(--monto-margen,auto);
   margin-right:var(--monto-despues,0);flex:none;
   text-shadow:var(--txt-sombra);
@@ -98,8 +101,8 @@ body[data-diseno="tarjetas"]{
   --msg-fondo:linear-gradient(180deg,var(--caja-alta),var(--caja-baja));
   --msg-borde:1px solid var(--borde);
   --msg-sombra:0 12px 26px -10px rgba(0,0,0,.75), 0 2px 6px rgba(0,0,0,.4);
-  --cuerpo:17px; --nombre:12.5px; --linea:1.36;
-  --av-display:grid; --eti-display:inline-block;
+  --cuerpo:19px; --nombre:16px; --linea:1.3;
+  --av-display:grid; --eti-display:inline-block; --eti-letra:14px;
   --cab-display:flex; --cab-gap:7px; --cab-margen:3px;
   --nom-display:block;
   --nom-sombra:none; --nom-despues:"";
@@ -115,16 +118,14 @@ body[data-diseno="subtitulos"]{
   --msg-display:block; --msg-columnas:1fr; --msg-gap:0;
   --msg-padding:2px 4px; --radio:0;
   --msg-fondo:transparent; --msg-borde:0 solid transparent; --msg-sombra:none;
-  --cuerpo:17px; --nombre:17px; --linea:1.3;
+  --cuerpo:21px; --nombre:21px; --linea:1.3; --monto-letra:21px;
   --av-display:none; --eti-display:none;
   --cab-display:inline; --cab-gap:0; --cab-margen:0;
   --nom-display:inline;
-  --nom-sombra:0 -2px 0 #000, 0 2px 0 #000, -2px 0 0 #000, 2px 0 0 #000,
-    -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000;
+  --nom-sombra:0 0 2px #000, 0 0 3px #000, 1px 1px 2px #000, -1px -1px 2px #000, 1px -1px 2px #000, -1px 1px 2px #000, 0 2px 6px rgba(0,0,0,.7);
   --nom-despues:": ";
   --txt-display:inline; --txt-color:#FFFFFF;
-  --txt-sombra:0 -2px 0 #000, 0 2px 0 #000, -2px 0 0 #000, 2px 0 0 #000,
-    -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000;
+  --txt-sombra:0 0 2px #000, 0 0 3px #000, 1px 1px 2px #000, -1px -1px 2px #000, 1px -1px 2px #000, -1px 1px 2px #000, 0 2px 6px rgba(0,0,0,.7);
   --dona-fondo:transparent; --dona-borde:transparent;
   --monto-color:var(--oro); --monto-display:inline-block;
   --monto-margen:0; --monto-despues:.4em;
@@ -137,7 +138,7 @@ body[data-diseno="burbujas"]{
   --msg-fondo:rgba(255,255,255,.95);
   --msg-borde:0 solid transparent;
   --msg-sombra:0 2px 8px rgba(0,0,0,.18);
-  --cuerpo:20px; --nombre:15px; --linea:1.3;
+  --cuerpo:20px; --nombre:16px; --linea:1.3;
   --av-display:grid; --eti-display:none;
   --cab-display:flex; --cab-gap:7px; --cab-margen:2px;
   --nom-display:block; --nom-color:#6B3F1D;

@@ -137,15 +137,18 @@ parte de la interfaz accesible (no recibe foco), pero el texto cumple igual
 | `--caja-alta` | `rgba(26,32,34,.93)` | Carbón frío. Primera parada del degradado de la tarjeta. |
 | `--caja-baja` | `rgba(20,25,27,.93)` | Carbón frío. Segunda parada del degradado. |
 | `FONDO_PEOR` | `#2A3031` | La caja alta al 93 % sobre blanco puro, para medir el peor caso. |
-| `--yt` | `#E8745C` | Marca YouTube. Solo barras y bordes (4,52 sobre la tarjeta). |
-| `--yt-txt` / `COLOR_YOUTUBE` | `#ED8068` | Variante de texto de YouTube (5,04). |
-| `--tk` | `#2D9D8F` | Marca TikTok. Solo barras y bordes (4,04). |
-| `--tk-txt` / `COLOR_TIKTOK` | `#3FB8A8` | Variante de texto de TikTok (5,51). |
+| `--yt` | `#E8745C` | Fondo del círculo con la inicial cuando el mensaje no trae color de autor. |
+| `COLOR_PLATAFORMA` | `#A9B8B8` | El nombre de la plataforma, en Tarjetas, sin recuadro (6,54 sobre el peor fondo, 6,48 sobre la caja del Super Chat). |
 | `--oro` / `COLOR_DORADO` | `#E0AE4E` | Super Chat y miembros nuevos (6,60). |
 | `--dona-fondo` / `FONDO_SUPERCHAT_TARJETA` | `#3A2E12` | Caja opaca del Super Chat en Tarjetas: el nombre y el importe se leen igual sobre un vídeo claro (6,54 el dorado, 11,87 el texto). |
 
-Los colores de plataforma no cambian: el turquesa como acento se confundiría
-con el de TikTok. `--borde` conserva su blanco translúcido.
+La plataforma va en gris porque es un dato secundario: el color queda para
+quien escribe y para el dinero. `--borde` conserva su blanco translúcido.
+
+La letra es la de la aplicación, Atkinson Hyperlegible Next, que la página
+pide al mismo servidor que sirve el chat, con Segoe UI de respaldo. El mensaje
+mide 19 px en Tarjetas, 20 en Burbujas y 21 en Subtítulos, que lleva un
+contorno negro suave para leerse sobre cualquier vídeo.
 
 Colores de autor (`PALETA_NOMBRES` en `overlay_datos.py` y `PALETA` en el
 HTML): doce tonos claros que se asignan a cada nombre de usuario por un hash

@@ -17,8 +17,7 @@ from guyrapu.core.idioma import N_
 from guyrapu.obs.overlay_datos import (
     COLOR_CUERPO,
     COLOR_DORADO,
-    COLOR_TIKTOK,
-    COLOR_YOUTUBE,
+    COLOR_PLATAFORMA,
     FONDO_PEOR,
     PALETA_NOMBRES,
 )
@@ -96,10 +95,11 @@ _TINTA_AVATAR = "#14100E"
 PARES_CONTRASTE = {
     TARJETAS: (
         *((color, FONDO_PEOR)
-          for color in (*PALETA_NOMBRES, COLOR_YOUTUBE, COLOR_TIKTOK,
+          for color in (*PALETA_NOMBRES, COLOR_PLATAFORMA,
                         COLOR_DORADO, COLOR_CUERPO)),
         (COLOR_DORADO, FONDO_SUPERCHAT_TARJETA),
         (COLOR_CUERPO, FONDO_SUPERCHAT_TARJETA),
+        (COLOR_PLATAFORMA, FONDO_SUPERCHAT_TARJETA),
     ),
     BURBUJAS: (
         (COLOR_TEXTO_BURBUJA, FONDO_BURBUJA),

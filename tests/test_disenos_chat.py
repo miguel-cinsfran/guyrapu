@@ -321,6 +321,7 @@ class TestReglasDeLaPagina(unittest.TestCase):
             self.assertIn(ejemplo, self.html)
 
 
+
 class TestCapturasDelChatEnVideo(unittest.TestCase):
 
     def test_sin_edge_lo_dice_y_sale_con_codigo_dos(self):
@@ -346,12 +347,42 @@ class TestCapturasDelChatEnVideo(unittest.TestCase):
         self.assertEqual(carpeta.name, "2026-12-19_10-30")
         argumentos = capturas.argumentos_de_edge(
             Path("msedge.exe"), Path("salida.png"), Path("perfil"),
-            "burbujas", "oscuro")
+            Path("marco.html"))
         self.assertIn("--headless=new", argumentos)
         self.assertIn("--user-data-dir=perfil", argumentos)
-        self.assertIn("--window-size=480,720", argumentos)
-        self.assertTrue(any("muestra=1" in arg and "diseno=burbujas" in arg
-                            and "fondo=oscuro" in arg for arg in argumentos))
+        self.assertIn("--allow-file-access-from-files", argumentos)
+        ventana = next(arg for arg in argumentos
+                       if arg.startswith("--window-size="))
+        ancho, alto = (int(valor) for valor in
+                       ventana.split("=", 1)[1].split(","))
+        self.assertGreater(ancho, capturas.ANCHO)
+        self.assertGreater(alto, capturas.ALTO)
+        self.assertTrue(any(arg.endswith("marco.html") for arg in argumentos))
+
+    def test_la_pagina_temporal_es_un_marco_de_480_por_720_sin_borde(self):
+        from qa import chat_video_capturas as capturas
+
+        html = capturas.pagina_de_marco("burbujas", "oscuro")
+        for trozo in ("width:480px", "height:720px", "border:0",
+                      "top:0", "left:0", "muestra=1", "diseno=burbujas",
+                      "fondo=oscuro"):
+            with self.subTest(trozo=trozo):
+                self.assertIn(trozo, html)
+
+    def test_recorta_la_captura_a_480_por_720(self):
+        import wx
+        from qa import chat_video_capturas as capturas
+
+        wx.GetApp() or wx.AppConsole()
+        with tempfile.TemporaryDirectory() as tmp:
+            ruta = Path(tmp) / "captura.png"
+            imagen = wx.Image(capturas.ANCHO + 120, capturas.ALTO + 80)
+            self.assertTrue(imagen.SaveFile(str(ruta), wx.BITMAP_TYPE_PNG))
+            capturas.recortar_png(ruta)
+            recortada = wx.Image(str(ruta), wx.BITMAP_TYPE_PNG)
+            self.assertEqual(
+                (recortada.GetWidth(), recortada.GetHeight()),
+                (capturas.ANCHO, capturas.ALTO))
 
 
 if __name__ == "__main__":

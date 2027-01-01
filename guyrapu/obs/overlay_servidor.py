@@ -10,8 +10,10 @@ import queue
 import secrets
 import threading
 
-from guyrapu.core import diagnostico, paths, rutas_escena
+from guyrapu.core import diagnostico, paths, rutas_escena, rutas_letra
 from guyrapu.obs import disenos_chat, disenos_chat_propios
+
+logger = diagnostico.obtener_logger(__name__)
 
 INTERVALO_LATIDO = 15
 # Eventos que un espectador puede dejar sin leer antes de que se le corte.
@@ -55,8 +57,28 @@ class _Manejador(http.server.BaseHTTPRequestHandler):
             self.wfile.write(contenido)
         elif self.path == "/eventos":
             self._eventos()
+        elif self.path.startswith("/fonts/"):
+            self._letra(self.path[len("/fonts/"):])
         else:
             self.send_error(404)
+
+    def _letra(self, nombre):
+        if nombre not in rutas_letra.ARCHIVOS_LETRA:
+            self.send_error(404)
+            return
+        ruta = rutas_letra.carpeta_letra() / nombre
+        try:
+            contenido = ruta.read_bytes()
+        except OSError as exc:
+            logger.warning("No se pudo leer la letra %s: %s", ruta, exc)
+            self.send_error(404)
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", "font/ttf")
+        self.send_header("Content-Length", str(len(contenido)))
+        self.send_header("Cache-Control", "max-age=86400")
+        self.end_headers()
+        self.wfile.write(contenido)
 
     def _eventos(self):
         propietario = self.server.propietario
