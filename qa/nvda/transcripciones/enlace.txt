@@ -9,4 +9,4 @@ tecla=shift+tab fase=vuelta dijo='Agregar a la cola botón Alt+ c' foco={nombre=
 tecla=shift+tab fase=vuelta dijo='A continuación botón Alt+ n' foco={nombre='A continuación', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+n'}
 tecla=shift+tab fase=vuelta dijo='Reproducir ahora botón Alt+ a' foco={nombre='Reproducir ahora', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+a'}
 tecla=shift+tab fase=vuelta dijo='Enlace de YouTube edición Alt+ d en blanco' foco={nombre='Enlace de YouTube', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+d'}
-tecla=alt+l fase=accion dijo='Música diálogo No hay música sonando Colecciones: Buscar: Canciones: Abrir enlace… botón Alt+ e' foco={nombre='Abrir enlace…', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+e'} espera='Abrir enlace…' oída=True
+tecla=alt+l fase=accion dijo='Música diálogo No hay música sonando Colecciones: Buscar: Canciones: Cola de reproducción: Abrir enlace… botón Alt+ e' foco={nombre='Abrir enlace…', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+e'} espera='Abrir enlace…' oída=True

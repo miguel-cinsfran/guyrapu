@@ -1,37 +1,37 @@
-tecla=space fase=pulsar dijo='Agregar comando diálogo Activación Contenido Puedes usar {usuario}, {contador} y {texto}. Permiso y espera Palabra edición Alt+ b en blanco' foco={nombre='Palabra', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+b'}
-tecla=tab fase=ida dijo='Alias edición Alt+ l en blanco' foco={nombre='Alias', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+l'}
+tecla=space fase=pulsar dijo='Agregar comando diálogo Activación Separa los alias con comas. Contenido Puedes usar {usuario}, {contador} y {texto}. Permiso y espera Palabra edición Alt+ b en blanco' foco={nombre='Palabra', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+b'}
+tecla=tab fase=ida dijo='Alias. Separa los alias con comas. edición Alt+ l en blanco' foco={nombre='Alias. Separa los alias con comas.', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+l'}
 tecla=tab fase=ida dijo='Ubicación cuadro combinado Al principio del mensaje contraído Alt+ u' foco={nombre='Ubicación', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Al principio del mensaje', atajo='Alt+u'}
 tecla=tab fase=ida dijo='Atajo cuadro combinado Ninguno contraído Alt+ j' foco={nombre='Atajo', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Ninguno', atajo='Alt+j'}
-tecla=tab fase=ida dijo='Activado casilla de verificación marcado Alt+ v' foco={nombre='Activado', rol='CHECKBOX', estados=['CHECKED', 'FOCUSABLE'], valor='', atajo='Alt+v'}
-tecla=tab fase=ida dijo='Mostrar en la lista de comandos casilla de verificación marcado Alt+ i' foco={nombre='Mostrar en la lista de comandos', rol='CHECKBOX', estados=['CHECKED', 'FOCUSABLE'], valor='', atajo='Alt+i'}
 tecla=tab fase=ida dijo='Texto edición Alt+ t en blanco' foco={nombre='Texto', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+t'}
 tecla=tab fase=ida dijo='Mostrar en cuadro combinado Vídeo contraído Alt+ m' foco={nombre='Mostrar en', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Vídeo', atajo='Alt+m'}
 tecla=tab fase=ida dijo='Medio cuadro combinado Ninguno contraído Alt+ d' foco={nombre='Medio', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Ninguno', atajo='Alt+d'}
 tecla=tab fase=ida dijo='Segundos en pantalla: edición Alt+ s seleccionado 8' foco={nombre='Segundos en pantalla:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='8', atajo='Alt+s'}
 tecla=tab fase=ida dijo='Estilo cuadro combinado Predeterminado (Banda) contraído Alt+ e' foco={nombre='Estilo', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Predeterminado (Banda)', atajo='Alt+e'}
-tecla=tab fase=ida dijo='Permiso cuadro combinado Todos contraído Alt+ p' foco={nombre='Permiso', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Todos', atajo='Alt+p'}
-tecla=tab fase=ida dijo='Nombres edición Alt+ n en blanco' foco={nombre='Nombres', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+n'}
-tecla=tab fase=ida dijo='Espera entre usos (segundos): edición Alt+ r seleccionado 5' foco={nombre='Espera entre usos (segundos):', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='5', atajo='Alt+r'}
+tecla=tab fase=ida dijo='Permiso cuadro combinado Todos contraído Alt+ r' foco={nombre='Permiso', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Todos', atajo='Alt+r'}
+tecla=tab fase=ida dijo='Nombres permitidos edición Alt+ p en blanco' foco={nombre='Nombres permitidos', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+p'}
+tecla=tab fase=ida dijo='Espera general (segundos): edición Alt+ g seleccionado 5' foco={nombre='Espera general (segundos):', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='5', atajo='Alt+g'}
 tecla=tab fase=ida dijo='Espera por persona (segundos): edición Alt+ o seleccionado 30' foco={nombre='Espera por persona (segundos):', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='30', atajo='Alt+o'}
+tecla=tab fase=ida dijo='Activado casilla de verificación marcado Alt+ v' foco={nombre='Activado', rol='CHECKBOX', estados=['CHECKED', 'FOCUSABLE'], valor='', atajo='Alt+v'}
+tecla=tab fase=ida dijo='Mostrar en la lista de comandos casilla de verificación marcado Alt+ i' foco={nombre='Mostrar en la lista de comandos', rol='CHECKBOX', estados=['CHECKED', 'FOCUSABLE'], valor='', atajo='Alt+i'}
 tecla=tab fase=ida dijo='Aceptar botón Alt+ a' foco={nombre='Aceptar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+a'}
 tecla=tab fase=ida dijo='Cancelar botón Alt+ c' foco={nombre='Cancelar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
 tecla=tab fase=ida dijo='Palabra edición Alt+ b en blanco' foco={nombre='Palabra', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+b'}
 tecla=shift+tab fase=vuelta dijo='Cancelar botón Alt+ c' foco={nombre='Cancelar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
 tecla=shift+tab fase=vuelta dijo='Aceptar botón Alt+ a' foco={nombre='Aceptar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+a'}
+tecla=shift+tab fase=vuelta dijo='Mostrar en la lista de comandos casilla de verificación marcado Alt+ i' foco={nombre='Mostrar en la lista de comandos', rol='CHECKBOX', estados=['CHECKED', 'FOCUSABLE'], valor='', atajo='Alt+i'}
+tecla=shift+tab fase=vuelta dijo='Activado casilla de verificación marcado Alt+ v' foco={nombre='Activado', rol='CHECKBOX', estados=['CHECKED', 'FOCUSABLE'], valor='', atajo='Alt+v'}
 tecla=shift+tab fase=vuelta dijo='Espera por persona (segundos): edición Alt+ o seleccionado 30' foco={nombre='Espera por persona (segundos):', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='30', atajo='Alt+o'}
-tecla=shift+tab fase=vuelta dijo='Espera entre usos (segundos): edición Alt+ r seleccionado 5' foco={nombre='Espera entre usos (segundos):', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='5', atajo='Alt+r'}
-tecla=shift+tab fase=vuelta dijo='Nombres edición Alt+ n en blanco' foco={nombre='Nombres', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+n'}
-tecla=shift+tab fase=vuelta dijo='Permiso cuadro combinado Todos contraído Alt+ p' foco={nombre='Permiso', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Todos', atajo='Alt+p'}
+tecla=shift+tab fase=vuelta dijo='Espera general (segundos): edición Alt+ g seleccionado 5' foco={nombre='Espera general (segundos):', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='5', atajo='Alt+g'}
+tecla=shift+tab fase=vuelta dijo='Nombres permitidos edición Alt+ p en blanco' foco={nombre='Nombres permitidos', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+p'}
+tecla=shift+tab fase=vuelta dijo='Permiso cuadro combinado Todos contraído Alt+ r' foco={nombre='Permiso', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Todos', atajo='Alt+r'}
 tecla=shift+tab fase=vuelta dijo='Estilo cuadro combinado Predeterminado (Banda) contraído Alt+ e' foco={nombre='Estilo', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Predeterminado (Banda)', atajo='Alt+e'}
 tecla=shift+tab fase=vuelta dijo='Segundos en pantalla: edición Alt+ s seleccionado 8' foco={nombre='Segundos en pantalla:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='8', atajo='Alt+s'}
 tecla=shift+tab fase=vuelta dijo='Medio cuadro combinado Ninguno contraído Alt+ d' foco={nombre='Medio', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Ninguno', atajo='Alt+d'}
 tecla=shift+tab fase=vuelta dijo='Mostrar en cuadro combinado Vídeo contraído Alt+ m' foco={nombre='Mostrar en', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Vídeo', atajo='Alt+m'}
 tecla=shift+tab fase=vuelta dijo='Texto edición Alt+ t en blanco' foco={nombre='Texto', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+t'}
-tecla=shift+tab fase=vuelta dijo='Mostrar en la lista de comandos casilla de verificación marcado Alt+ i' foco={nombre='Mostrar en la lista de comandos', rol='CHECKBOX', estados=['CHECKED', 'FOCUSABLE'], valor='', atajo='Alt+i'}
-tecla=shift+tab fase=vuelta dijo='Activado casilla de verificación marcado Alt+ v' foco={nombre='Activado', rol='CHECKBOX', estados=['CHECKED', 'FOCUSABLE'], valor='', atajo='Alt+v'}
 tecla=shift+tab fase=vuelta dijo='Atajo cuadro combinado Ninguno contraído Alt+ j' foco={nombre='Atajo', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Ninguno', atajo='Alt+j'}
 tecla=shift+tab fase=vuelta dijo='Ubicación cuadro combinado Al principio del mensaje contraído Alt+ u' foco={nombre='Ubicación', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Al principio del mensaje', atajo='Alt+u'}
-tecla=shift+tab fase=vuelta dijo='Alias edición Alt+ l en blanco' foco={nombre='Alias', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+l'}
+tecla=shift+tab fase=vuelta dijo='Alias. Separa los alias con comas. edición Alt+ l en blanco' foco={nombre='Alias. Separa los alias con comas.', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+l'}
 tecla=shift+tab fase=vuelta dijo='Palabra edición Alt+ b en blanco' foco={nombre='Palabra', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+b'}
 tecla=space fase=accion dijo='El comando necesita un nombre. Palabra edición Alt+ b en blanco' foco={nombre='Palabra', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+b'} espera='El comando necesita un nombre' oída=True
 tecla=alt+c fase=accion dijo='Interacción diálogo Agregar botón Alt+ g' foco={nombre='Agregar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+g'} espera='Agregar' oída=True

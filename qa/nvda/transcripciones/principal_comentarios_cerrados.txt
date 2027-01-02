@@ -2,7 +2,7 @@ tecla=tab fase=ida dijo='Desconectar botón Alt+ d' foco={nombre='Desconectar', 
 tecla=tab fase=ida dijo='lista de pestañas Comentarios pestaña seleccionado' foco={nombre='Comentarios', rol='TAB', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Orden de comentarios cuadro combinado Más relevantes contraído Alt+ o' foco={nombre='Orden de comentarios', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Más relevantes', atajo='Alt+o'}
 tecla=tab fase=ida dijo='Aplicar orden botón Alt+ p' foco={nombre='Aplicar orden', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+p'}
-tecla=tab fase=ida dijo='Recargar comentarios botón Alt+ r' foco={nombre='Recargar comentarios', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+r'}
+tecla=tab fase=ida dijo='Recargar botón Alt+ r' foco={nombre='Recargar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+r'}
 tecla=tab fase=ida dijo='Comentarios: lista Alt+ m Los comentarios están desactivados en este vídeo.' foco={nombre='Los comentarios están desactivados en este vídeo.', rol='LISTITEM', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Cargar más (este vídeo tiene los comentarios desactivados) botón Alt+ g' foco={nombre='Cargar más (este vídeo tiene los comentarios desactivados)', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+g'}
 tecla=tab fase=ida dijo='Comentar en el vídeo (este vídeo tiene los comentarios desactivados) botón Alt+ t' foco={nombre='Comentar en el vídeo (este vídeo tiene los comentarios desactivados)', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+t'}
@@ -32,7 +32,7 @@ tecla=shift+tab fase=vuelta dijo='Reproducir botón' foco={nombre='Reproducir', 
 tecla=shift+tab fase=vuelta dijo='lista de pestañas Comentar en el vídeo (este vídeo tiene los comentarios desactivados) botón Alt+ t' foco={nombre='Comentar en el vídeo (este vídeo tiene los comentarios desactivados)', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+t'}
 tecla=shift+tab fase=vuelta dijo='Cargar más (este vídeo tiene los comentarios desactivados) botón Alt+ g' foco={nombre='Cargar más (este vídeo tiene los comentarios desactivados)', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+g'}
 tecla=shift+tab fase=vuelta dijo='Comentarios: lista Alt+ m Los comentarios están desactivados en este vídeo.' foco={nombre='Los comentarios están desactivados en este vídeo.', rol='LISTITEM', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
-tecla=shift+tab fase=vuelta dijo='Recargar comentarios botón Alt+ r' foco={nombre='Recargar comentarios', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+r'}
+tecla=shift+tab fase=vuelta dijo='Recargar botón Alt+ r' foco={nombre='Recargar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+r'}
 tecla=shift+tab fase=vuelta dijo='Aplicar orden botón Alt+ p' foco={nombre='Aplicar orden', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+p'}
 tecla=shift+tab fase=vuelta dijo='Orden de comentarios cuadro combinado Más relevantes contraído Alt+ o' foco={nombre='Orden de comentarios', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Más relevantes', atajo='Alt+o'}
 tecla=shift+tab fase=vuelta dijo='Comentarios pestaña seleccionado' foco={nombre='Comentarios', rol='TAB', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
