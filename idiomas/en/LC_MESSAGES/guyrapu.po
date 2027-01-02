@@ -24073,3 +24073,7 @@ msgstr "{usuario} asks: {texto}"
 msgid "{numero}. {opcion}"
 msgstr "{numero}. {opcion}"
 
+#: guyrapu/ui/cuadro_tiktok.py
+msgid "Mensaje para TikTok"
+msgstr "Message for TikTok"
+

@@ -91,6 +91,7 @@ SUPERFICIES = {
     "gui_elegir_destino.py": "transmitir_destino",
     "gui_envio_chat.py": "redactar",
     "envio_redes.py": "redactar",
+    "cuadro_tiktok.py": "redactar",
     "gui_estado.py": "principal",
     "dialogo_estado.py": "principal",
     "dialogo_informe_problema.py": "principal",
