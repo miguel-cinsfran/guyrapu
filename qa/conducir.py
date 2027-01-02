@@ -81,15 +81,15 @@ from musica_real import aguja_grupo, agujas_unicas  # noqa: E402, F401
 from escenarios_obs import (  # noqa: E402
     cerrar_obs_del_banco, debe_cerrar_obs_al_final, escenario_encuadre,
     escenario_escena, escenario_grabacion, escenario_microfono,
-    escenario_overlay, escenario_restream, escenario_transmision,
-    escenario_transmitir_destino, limpiar_sentinel_obs,  # noqa: F401
-    obs_abierto,
+    escenario_overlay, escenario_transmision, escenario_transmitir_destino,
+    limpiar_sentinel_obs, obs_abierto,  # noqa: F401
 )
 from escenarios_preferencias import (  # noqa: E402
     escenario_preferencias, escenario_preferencias_categorias,
     escenario_preferencias_persisten)
 from escenarios_mensajes_automaticos import escenario_mensajes_automaticos  # noqa: E402
 from escenarios_estilos import escenario_estilos  # noqa: E402
+from escenarios_restream import escenario_restream  # noqa: E402
 from escenarios_comandos import escenario_comandos  # noqa: E402
 # Cada modulo de interfaz con el escenario que lo recorre. Los `gui*.py` NO se
 # listan aca: se descubren del disco en `superficies_sin_escenario`, y esa es

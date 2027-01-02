@@ -24,6 +24,7 @@ import banco_app  # noqa: E402
 import banco_auditoria  # noqa: E402
 import escenarios_app  # noqa: E402
 import escenarios_obs  # noqa: E402
+import escenarios_restream  # noqa: E402
 import superficies  # noqa: E402
 from superficies_sin_escena import SIN_ESCENARIO  # noqa: E402
 from guyrapu.core import idioma  # noqa: E402
@@ -468,7 +469,7 @@ class TestPestanaDeRestream(unittest.TestCase):
             llamadas.append(kwargs)
             return True
 
-        with mock.patch.object(escenarios_obs, "auditar_dialogo",
+        with mock.patch.object(escenarios_restream, "auditar_dialogo",
                                side_effect=auditar_falso):
             conducir.escenario_restream(mock.Mock(), None,
                                        conducir.Resultado())

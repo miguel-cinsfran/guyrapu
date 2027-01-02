@@ -16,7 +16,7 @@ from banco_app import (
     pulsar_boton_nativo,
 )
 from banco_auditoria import (
-    VUELTAS_TAB_TRANSMISION, auditar_dialogo, faltan_habilitados,
+    VUELTAS_TAB_TRANSMISION, faltan_habilitados,
     recorrer_tab, revisar_nombres,
 )
 
@@ -25,24 +25,6 @@ from encuadre_imagenes import (  # noqa: E402
 )
 import ventanas_obs  # noqa: E402
 from ventanas_obs import obs_abierto  # noqa: E402
-
-def escenario_restream(app: Aplicacion, args, res: Resultado):
-    """La ventana de Restream: la pestaña que abre sola y la de destinos.
-
-    La ventana abre en Cuenta; después se elige Destinos con la orden
-    `pestanas`. Los controles de una pestaña que no está seleccionada no
-    existen para el servicio de accesibilidad de Windows.
-    """
-    cuenta = ("Estado de la cuenta", "Conectar", "Cerrar")
-    auditar_dialogo(app, res, "Transmisión > Restream…", "Restream",
-                    vueltas_tab=12, esperados=cuenta,
-                    esperados_en_tab=cuenta)
-    # Con la cuenta conectada se agregan destinos; sin ella, se la conecta.
-    destinos = ("Destinos", "Agregar destino|Conectar cuenta",
-                "Actualizar|Conectar cuenta", "Cerrar")
-    auditar_dialogo(app, res, "Transmisión > Restream…", "Restream",
-                    vueltas_tab=12, esperados_en_tab=destinos,
-                    pestana="Destinos")
 
 
 def limpiar_sentinel_obs() -> int:
