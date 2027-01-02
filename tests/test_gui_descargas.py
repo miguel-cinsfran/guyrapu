@@ -409,9 +409,12 @@ class TestPaginaUnica(unittest.TestCase):
         alto = lista.GetSize().height
         ancho = min(area.width, dialogo.GetSize().width + 120)
         alto_nuevo = min(area.height, dialogo.GetSize().height + 120)
+        hay_lugar = alto_nuevo > dialogo.GetSize().height
         dialogo.SetSize((ancho, alto_nuevo))
         wx.Yield()
-        self.assertGreater(lista.GetSize().height, alto)
+        # En una pantalla de 768 la ventana se abre ocupando todo el alto.
+        if hay_lugar:
+            self.assertGreater(lista.GetSize().height, alto)
         dialogo.Hide()
 
     def test_dos_pestanas_buscador_y_descargas_con_columnas(self):
