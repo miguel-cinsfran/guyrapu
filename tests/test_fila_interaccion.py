@@ -177,7 +177,8 @@ class TestEstilo(unittest.TestCase):
             Fila("Mío", "", "", "", "", ""))
 
     def test_p1_p2_p3_un_estilo_de_fabrica_con_predeterminados(self):
-        estilo = estilos_aviso.FABRICA[0]
+        estilo = next(e for e in estilos_aviso.FABRICA
+                      if e["clave"] == "clasico")
         self.assertEqual(
             fila_interaccion.estilo(
                 estilo, True, {"comando": estilo["clave"],

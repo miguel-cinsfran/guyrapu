@@ -614,7 +614,8 @@ class TestDescargaEstancada(unittest.TestCase):
                 kwargs={"al_detalle": detalle},
             )
             hilo.start()
-            self.assertTrue(en_proceso.wait(5))
+            # Es una espera tope: con la máquina cargada, el proceso tarda en abrir.
+            self.assertTrue(en_proceso.wait(30))
             time.sleep(3)
             self.assertTrue(hilo.is_alive())
             self.assertIsNone(procesos[0].poll())

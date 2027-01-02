@@ -88,6 +88,7 @@ class _Base(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls.servidor.cerrar()
+        del cls.servidor
 
     def setUp(self):
         self.servidor.pedidos.clear()

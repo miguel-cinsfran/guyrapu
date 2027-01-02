@@ -13,8 +13,8 @@ class TestOpciones(unittest.TestCase):
     def test_empiezan_por_el_predeterminado_y_siguen_los_estilos(self):
         self.assertEqual(
             estilo_elegido.opciones([], {"comando": "banda"}, "comando"),
-            ["Predeterminado (Banda)", "Clásico", "Banda", "Tarjeta",
-             "Alto contraste"])
+            ["Predeterminado (Banda)", "Guyrapu", "Clásico", "Banda",
+             "Tarjeta", "Alto contraste"])
 
     def test_sin_predeterminado_dicen_clasico(self):
         self.assertEqual(
@@ -31,8 +31,8 @@ class TestClavesEIndices(unittest.TestCase):
         self.assertEqual(estilo_elegido.clave_de(0, self.estilos), "")
 
     def test_una_clave_da_su_indice_y_vuelve(self):
-        self.assertEqual(estilo_elegido.clave_de(2, self.estilos), "banda")
-        self.assertEqual(estilo_elegido.indice_de("banda", self.estilos), 2)
+        self.assertEqual(estilo_elegido.clave_de(3, self.estilos), "banda")
+        self.assertEqual(estilo_elegido.indice_de("banda", self.estilos), 3)
 
     def test_una_clave_que_no_esta_da_el_indice_cero(self):
         self.assertEqual(estilo_elegido.indice_de("", self.estilos), 0)
