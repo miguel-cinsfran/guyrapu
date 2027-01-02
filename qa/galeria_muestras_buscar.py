@@ -113,3 +113,30 @@ _registrar("buscar_para_empezar", "para_empezar", _para_empezar)
 _registrar("buscar_sin_resultados", "sin_resultados", _sin_resultados)
 _registrar("buscar_nombre_largo", "nombre_largo", _nombre_largo)
 _registrar("buscar_no_disponible", "no_disponible", _no_disponible)
+
+
+def _descargas_con_resultados(datos):
+    import galeria_muestras
+    from guyrapu.downloads import busqueda_youtube
+
+    dialogo = galeria_muestras._descargas(datos, vacia=True)
+    pagina = dialogo.pagina_buscador
+    pagina._texto = "cumbia"
+    pagina._resultados = [
+        busqueda_youtube.Resultado(
+            id=f"v{i}", url=f"https://www.youtube.com/watch?v=v{i}",
+            titulo=titulo, canal=canal, duracion=duracion, vistas=vistas,
+            marca_tiempo=1700000000, descripcion="", tipo="video",
+            en_directo=False, programado=False)
+        for i, (titulo, canal, duracion, vistas) in enumerate((
+            ("Cumbia del río con una letra bastante larga para cortar",
+             "Canal uno", 1068, 4353830),
+            ("Cumbia villera en vivo", "Canal dos", 3725, 12500),
+            ("Cumbia sureña", "Canal tres", 245, 981),
+            ("Cumbia mix", "Canal cuatro", None, None)))]
+    pagina._poner_filas()
+    return dialogo
+
+
+MUESTRAS.append(("buscar_descargas_con_resultados", "GestorDescargasDialog",
+                 "con_resultados", _descargas_con_resultados))

@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import wx
 
-from guyrapu.core.idioma import N_
-from guyrapu.ui import buscador_acciones
+from guyrapu.core.idioma import N_, _
+from guyrapu.ui import buscador_acciones, filas_enteras, formulario
 from guyrapu.ui.lista_pura import Accion
 
 # Traductores: fila antes de buscar; «Buscar» es el botón de la búsqueda.
@@ -43,10 +43,46 @@ def mostrar_detalles(pagina, visible) -> None:
     pagina.Layout()
 
 
+def mostrar_mas(pagina, visible) -> None:
+    """Mostrar más solo con filas o una lista abierta; si tenía el foco, va a la lista."""
+    if not visible and wx.Window.FindFocus() is pagina.btn_mas:
+        pagina.lista.SetFocus()
+    pagina.btn_mas.Show(visible)
+
+
+def ajustar_lista(pagina) -> None:
+    """La lista toma filas enteras; lo que sobra queda abajo, como aire.
+
+    El alto libre es lo que queda del panel sin contar la lista: así no se
+    queda con el alto de antes si ya no cabe.
+    """
+    demas = (pagina.GetSizer().CalcMin().height
+             - pagina.lista.GetEffectiveMinSize().height)
+    libre = pagina.GetClientSize().height - demas
+    filas_enteras.ajustar(pagina.lista, libre)
+    wx.Window.Layout(pagina)
+
+
 def poner_error(pagina, texto) -> None:
     """Deja el error en la fila vacía de la lista y oculta Detalles."""
     pagina._lista_acciones.fijar([], vacio=texto)
     mostrar_detalles(pagina, False)
+
+
+def crear_retorno(pagina):
+    """Los botones de volver y de la lista entera, juntos a la izquierda.
+
+    Van arriba de la tabla y solo ocupan lugar cuando se ven.
+    """
+    fila = wx.BoxSizer(wx.HORIZONTAL)
+    volver = wx.Button(
+        pagina, label=_("&Volver a los resultados"), name="VolverResultados")
+    todo = wx.Button(
+        pagina, label=_("Agregar l&ista entera"), name="AgregarListaEntera")
+    for boton in (volver, todo):
+        boton.Show(False)
+        fila.Add(boton, 0, wx.RIGHT | wx.BOTTOM, formulario.ENTRE_BOTONES)
+    return fila, volver, todo
 
 
 def _unico(resultados):

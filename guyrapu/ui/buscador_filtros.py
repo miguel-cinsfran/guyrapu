@@ -13,7 +13,9 @@ from __future__ import annotations
 import wx
 
 from guyrapu.core.idioma import N_, _
-from guyrapu.downloads.busqueda_youtube import Filtros
+from guyrapu.downloads import busqueda_youtube
+from guyrapu.downloads.busqueda_youtube import (
+    CANTIDAD_DEFECTO, Filtros)
 from guyrapu.ui import formulario
 from guyrapu.ui.desplegable import crear, llenar
 from guyrapu.ui.tema import _T, _pintar, _tc
@@ -28,6 +30,10 @@ _FECHAS = ((N_("Cualquiera"), ""), (N_("Hoy"), "hoy"),
            (N_("Este año"), "anio"))
 _ORDENES = ((N_("Relevancia"), "relevancia"), (N_("Fecha"), "fecha"),
             (N_("Vistas"), "vistas"), (N_("Duración"), "duracion"))
+_CANTIDADES = tuple(str(n) for n in busqueda_youtube.CANTIDADES)
+# Lo que separa el rótulo de su cuadro, el cuadro del siguiente par, y el
+# borde de arriba de los cuadros frente a la casilla.
+ARRIBA_DE_LOS_FILTROS = 8
 
 
 class FiltrosBusqueda:
@@ -52,11 +58,18 @@ class FiltrosBusqueda:
             _pintar(lbl, fg=_T.text)
             cho = crear(panel, nombre)
             _tc(cho)
-            formulario.agregar_en_renglon(fila, lbl, cho)
+            formulario.agregar_par_en_renglon(fila, lbl, cho, arriba=ARRIBA_DE_LOS_FILTROS)
             self._controles_filtros.extend((lbl, cho))
             elecciones.append(cho)
         (self.cho_tipo, self.cho_duracion,
          self.cho_fecha, self.cho_orden) = elecciones
+        lbl_cantidad = wx.StaticText(panel, label=_("Ca&ntidad:"))
+        _pintar(lbl_cantidad, fg=_T.text)
+        self.cho_cantidad = crear(panel, _("Cantidad"), _CANTIDADES)
+        _tc(self.cho_cantidad)
+        formulario.agregar_par_en_renglon(fila, lbl_cantidad, self.cho_cantidad, expandir=False,
+                    arriba=ARRIBA_DE_LOS_FILTROS)
+        self._controles_filtros.extend((lbl_cantidad, self.cho_cantidad))
         if callable(al_cambiar_orden):
             self.cho_orden.Bind(wx.EVT_CHOICE, al_cambiar_orden)
         for control in self._controles_filtros:
@@ -88,14 +101,35 @@ class FiltrosBusqueda:
             fecha=_elegido(self.cho_fecha, _FECHAS),
             orden=_elegido(self.cho_orden, _ORDENES))
 
+    def cantidad(self) -> int:
+        """La tanda elegida, aunque los filtros estén ocultos."""
+        idx = self.cho_cantidad.GetSelection()
+        if 0 <= idx < len(_CANTIDADES):
+            return int(_CANTIDADES[idx])
+        return CANTIDAD_DEFECTO
+
+    def fijar_cantidad(self, valor) -> None:
+        """Pone la tanda dada, o la de fábrica si no está entre las opciones."""
+        try:
+            idx = _CANTIDADES.index(str(valor))
+        except ValueError:
+            idx = _CANTIDADES.index(str(CANTIDAD_DEFECTO))
+        self.cho_cantidad.SetSelection(idx)
+
     def orden_elegido(self) -> str:
         """El orden elegido en su cuadro, o relevancia si no hay elección."""
         idx = self.cho_orden.GetSelection()
         return _ORDENES[idx][1] if 0 <= idx < len(_ORDENES) else "relevancia"
 
     def aplicar_visibilidad(self) -> None:
-        """Muestra u oculta los cuadros según la casilla."""
+        """Muestra u oculta los cuadros según la casilla.
+
+        Si el foco estaba en un cuadro que se oculta, pasa a la casilla.
+        """
         mostrar = self.chk_filtros.GetValue()
+        foco = wx.Window.FindFocus()
         for control in self._controles_filtros:
             control.Show(mostrar)
+        if not mostrar and foco in self._controles_filtros:
+            self.chk_filtros.SetFocus()
         self._panel.Layout()

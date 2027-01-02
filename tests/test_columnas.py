@@ -15,6 +15,16 @@ except Exception:
     _HAY_WX = False
 
 
+class TestAlineacion(unittest.TestCase):
+
+    def test_a_la_derecha_solo_las_pedidas_y_sin_pedido_son_izquierda(self):
+        lista = type("Lista", (), {})()
+        lista._columnas_derecha = frozenset((2, 3))
+        self.assertEqual([columnas.a_la_derecha(lista, i) for i in range(5)],
+                         [False, False, True, True, False])
+        self.assertFalse(columnas.a_la_derecha(object(), 0))
+
+
 class TestRepartir(unittest.TestCase):
 
     def test_suma_exacta_con_cualquier_ancho_de_200_a_2000(self):
@@ -142,6 +152,52 @@ class TestLlenar(unittest.TestCase):
         medidos = len(columnas._MEDIDOS)
         columnas.llenar(lista, (0, 1, 2, 0))
         self.assertEqual(len(columnas._MEDIDOS), medidos)
+
+
+@unittest.skipUnless(_HAY_WX, "wxPython no está instalado")
+class TestPreparar(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+
+    def test_las_columnas_pedidas_se_alinean_a_la_derecha(self):
+        marco = wx.Frame(None, size=(500, 220))
+        self.addCleanup(destruir, marco)
+        lista = wx.ListCtrl(marco, style=wx.LC_REPORT)
+        columnas.preparar(
+            lista, ("Título", "Canal", "Duración", "Vistas"),
+            (2, 1, 0, 0), derecha=(2, 3))
+        self.assertEqual(
+            [lista.GetColumn(i).GetAlign() for i in range(4)],
+            [wx.LIST_FORMAT_LEFT, wx.LIST_FORMAT_LEFT,
+             wx.LIST_FORMAT_RIGHT, wx.LIST_FORMAT_RIGHT])
+
+
+
+@unittest.skipUnless(_HAY_WX, "wxPython no está instalado")
+class TestDibujoDeCeldas(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+
+    def test_la_celda_de_la_columna_a_la_derecha_se_dibuja_alineada_a_la_derecha(self):
+        from guyrapu.ui.skin import tablas
+        marco = wx.Frame(None, size=(500, 220))
+        self.addCleanup(destruir, marco)
+        lista = wx.ListCtrl(marco, style=wx.LC_REPORT)
+        columnas.preparar(lista, ("Título", "Vistas"), (2, 0), derecha=(1,))
+        lista.InsertItem(0, "uno")
+        lista.SetItem(0, 1, "42")
+        dc = mock.Mock()
+        with mock.patch.object(tablas.wx.Control, "Ellipsize",
+                               side_effect=lambda texto, *_resto: texto):
+            tablas._pintar_columnas_tabla(
+                lista, dc, wx.Rect(0, 0, 500, 30), wx.Size(500, 30), 0, 0,
+                0, 2, wx.Colour(0, 0, 0))
+        alineaciones = [llamada.args[2] for llamada in dc.DrawLabel.call_args_list]
+        self.assertEqual(len(alineaciones), 2)
+        self.assertFalse(alineaciones[0] & wx.ALIGN_RIGHT)
+        self.assertTrue(alineaciones[1] & wx.ALIGN_RIGHT)
 
 
 if __name__ == "__main__":

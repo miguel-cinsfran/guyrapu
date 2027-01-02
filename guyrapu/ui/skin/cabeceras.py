@@ -16,6 +16,7 @@ from ctypes import wintypes
 import wx
 
 from guyrapu.core import diagnostico
+from guyrapu.ui import columnas
 from guyrapu.ui import tema
 from guyrapu.ui.skin import subclase
 from guyrapu.ui.tema import _T
@@ -41,6 +42,7 @@ _DT_VCENTER = 0x0004
 _DT_SINGLELINE = 0x0020
 _DT_NOPREFIX = 0x0800
 _DT_END_ELLIPSIS = 0x8000
+_DT_RIGHT = 0x0002
 _TRANSPARENTE = 1
 
 _USER32.SendMessageW.argtypes = [
@@ -86,6 +88,13 @@ class _NMCUSTOMDRAW(ctypes.Structure):
                 ("dwItemSpec", ctypes.c_size_t),
                 ("uItemState", wintypes.UINT),
                 ("lItemlParam", ctypes.c_ssize_t)]
+
+
+def banderas_de_texto(derecha: bool) -> int:
+    """Banderas de DrawText para la cabecera, alineada a la derecha o no."""
+    banderas = (_DT_VCENTER | _DT_SINGLELINE | _DT_NOPREFIX
+                | _DT_END_ELLIPSIS)
+    return banderas | _DT_RIGHT if derecha else banderas
 
 
 def _colorref(color) -> int:
@@ -209,8 +218,8 @@ class _Cabecera:
             hueco = self._control.FromDIP(8)
             rect = wintypes.RECT(rc_item.left + hueco, rc_item.top,
                                  rc_item.right - hueco, rc_item.bottom)
-            banderas = (_DT_VCENTER | _DT_SINGLELINE | _DT_NOPREFIX
-                        | _DT_END_ELLIPSIS)
+            banderas = banderas_de_texto(
+                columnas.a_la_derecha(self._control, indice))
             _USER32.DrawTextW(hdc, texto, -1, ctypes.byref(rect),
                               banderas)
         finally:

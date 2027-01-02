@@ -43,14 +43,15 @@ class SelectorFormato:
         self.cho_calidad = crear(padre, _("Calidad"))
         self._on_formato()   # llena la calidad
 
-    def renglon(self, botones=()):
-        """Arma el renglón Formato, Calidad y los botones dados, en ese orden."""
+    def renglon(self, derecha=()):
+        """Arma el renglón Formato y Calidad, con los botones dados a la derecha."""
         fila = wx.BoxSizer(wx.HORIZONTAL)
-        formulario.agregar_en_renglon(
-            fila, self._etiqueta_formato, self.cho_formato)
-        formulario.agregar_en_renglon(
-            fila, self._etiqueta_calidad, self.cho_calidad)
-        for boton in botones:
+        formulario.agregar_par_en_renglon(fila, self._etiqueta_formato, self.cho_formato,
+                    expandir=False)
+        formulario.agregar_par_en_renglon(fila, self._etiqueta_calidad, self.cho_calidad,
+                    expandir=False)
+        fila.AddStretchSpacer(1)
+        for boton in derecha:
             fila.Add(boton, 0, wx.LEFT, formulario.ENTRE_BOTONES)
         return fila
 

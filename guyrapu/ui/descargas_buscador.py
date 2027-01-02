@@ -16,7 +16,7 @@ from guyrapu.downloads import busqueda_youtube
 from guyrapu.downloads.busqueda_youtube import (
     CANTIDAD_DEFECTO, Filtros, clasificar_entrada, es_enlace_de_lista, ordenar)
 from guyrapu.downloads.textos_busqueda import (
-    texto_detalles, texto_duracion, texto_fecha, texto_vistas)
+    texto_detalles, texto_duracion, texto_fecha, texto_vistas_columna)
 from guyrapu.downloads import busquedas_recientes
 from guyrapu.ui.accesibilidad import anunciar, entregar_intro, nombre_accesible
 from guyrapu.ui import (buscador_acciones, buscador_escucha, buscador_lista,
@@ -25,18 +25,20 @@ from guyrapu.ui.buscador_acciones import AccionesResultado
 from guyrapu.ui import buscador_contenido
 from guyrapu.ui import buscador_tandas
 from guyrapu.ui.buscador_filtros import FiltrosBusqueda
-from guyrapu.ui.desplegable import crear
 from guyrapu.ui.lista_acciones import ListaConAcciones
 from guyrapu.ui.tema import boton_principal, boton_secundario
 
-_CANTIDADES = tuple(str(n) for n in busqueda_youtube.CANTIDADES)
+# Entre los tres bloques: buscar, resultados y descargar.
+ENTRE_BLOQUES = formulario.ENTRE_COLUMNAS
+# Título, Canal, Duración, Vistas y Fecha; Duración y Vistas son cifras.
+_DERECHA = (2, 3)
 
 
 def _celdas(resultados) -> list:
     """Las celdas de la lista, una tupla por resultado."""
     ahora = time.time()
     return [(r.titulo, r.canal, texto_duracion(r.duracion),
-             texto_vistas(r.vistas), texto_fecha(r.marca_tiempo, ahora))
+             texto_vistas_columna(r.vistas), texto_fecha(r.marca_tiempo, ahora))
             for r in resultados]
 
 
@@ -64,52 +66,49 @@ class PaginaBuscador(wx.Panel):
         self._tandas = buscador_tandas.Tandas(self.btn_mas)
         self._vista = buscador_contenido.VistaContenido(
             self, self._sincronizar_contenido, self._restaurar_vista,
-            self._agregar_urls, self._cantidad_actual)
+            self._agregar_urls, self.filtros.cantidad)
         self.btn_volver.Bind(wx.EVT_BUTTON, self._vista.volver)
         self.btn_todo.Bind(wx.EVT_BUTTON, self._vista.todo)
         self._cargar_opciones()
 
     def _crear_controles(self):
+        # El orden de creación es el de Tab: buscar, filtros, resultados y descargar.
         vs = wx.BoxSizer(wx.VERTICAL)
-        self._crear_filtros(vs, self._crear_campo(vs))
-        self._crear_lista(vs)
-        self._crear_pie(vs)
+        self._crear_buscar(vs)
+        self._crear_resultados(vs)
+        self._crear_descargar(vs)
+        vs.AddStretchSpacer(1)
         self.SetSizer(vs)
         buscador_lista.mostrar_detalles(self, False)
         self._pintar_botones()
+        self.Bind(wx.EVT_SIZE, self._al_cambiar_tamano)
 
-    def _crear_campo(self, vs):
+    def _crear_buscar(self, vs):
         fila = wx.BoxSizer(wx.HORIZONTAL)
         lbl = wx.StaticText(self, label=_("B&uscar o pegar enlace:"))
         self.campo = wx.ComboBox(
             self, style=wx.CB_DROPDOWN | wx.TE_PROCESS_ENTER,
             name=_("Buscar o pegar enlace"))
         self.campo.Bind(wx.EVT_TEXT_ENTER, self._on_buscar)
-        formulario.agregar_en_renglon(fila, lbl, self.campo)
+        formulario.agregar_par_en_renglon(fila, lbl, self.campo)
         self.btn_buscar = wx.Button(self, label=_("&Buscar"), name="BuscarYoutube")
         self.btn_buscar.Bind(wx.EVT_BUTTON, self._on_buscar)
         fila.Add(self.btn_buscar, 0, wx.LEFT, 8)
-        vs.Add(fila, 0, wx.EXPAND | wx.TOP | wx.BOTTOM, 8)
         self.filtros = FiltrosBusqueda(self, self._on_orden)
         self.filtros.chk_filtros.Bind(wx.EVT_CHECKBOX, self._on_filtros)
-        return fila
-
-    def _crear_filtros(self, vs, fila):
-        """Van en el renglón de la búsqueda, para dejarle alto a la lista."""
         fila.Add(self.filtros.chk_filtros, 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT, 16)
-        lbl_cantidad = wx.StaticText(self, label=_("Ca&ntidad:"))
-        self.cho_cantidad = crear(self, _("Cantidad"), _CANTIDADES)
-        formulario.agregar_en_renglon(
-            fila, lbl_cantidad, self.cho_cantidad, expandir=False)
-        self.cho_cantidad.MoveAfterInTabOrder(self.filtros.chk_filtros)
-        vs.Add(self.filtros.sizer, 0, wx.EXPAND | wx.TOP | wx.BOTTOM, 8)
+        vs.Add(fila, 0, wx.EXPAND | wx.TOP, 8)
+        vs.Add(self.filtros.sizer, 0, wx.EXPAND)
 
-    def _crear_lista(self, vs):
+    def _crear_resultados(self, vs):
+        bloque = wx.BoxSizer(wx.VERTICAL)
+        retorno, self.btn_volver, self.btn_todo = buscador_lista.crear_retorno(self)
+        bloque.Add(retorno, 0, wx.EXPAND)
         self.lista = wx.ListCtrl(self, style=wx.LC_REPORT,
                                  name="ListaResultados")
         nombre_accesible(self.lista, _("Resultados de la búsqueda"))
         columnas.preparar(self.lista, (_("Título"), _("Canal"), _("Duración"),
-            _("Vistas"), _("Fecha")), (2, 1, 0, 0, 0))
+            _("Vistas"), _("Fecha")), (2, 1, 0, 0, 0), derecha=_DERECHA)
         self.lista.Bind(wx.EVT_LIST_ITEM_SELECTED, self._on_elegir)
         self.lista.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self._on_activar)
         self.lista.Bind(wx.EVT_KEY_DOWN, self._on_key)
@@ -123,37 +122,47 @@ class PaginaBuscador(wx.Panel):
             _(buscador_lista.VACIO))
         self._lista_acciones.fijar([])
         entregar_intro(self.lista, self._on_activar)
-        vs.Add(self.lista, 1, wx.EXPAND | wx.BOTTOM, 8)
+        bloque.Add(self.lista, 0, wx.EXPAND | wx.BOTTOM, ENTRE_BLOQUES)
+        vs.Add(bloque, 0, wx.EXPAND | wx.TOP, ENTRE_BLOQUES)
 
-    def _crear_pie(self, vs):
+    def _crear_descargar(self, vs):
         detalles = wx.BoxSizer(wx.HORIZONTAL)
         self.lbl_detalles = wx.StaticText(self, label=_("D&etalles:"))
-        detalles.Add(self.lbl_detalles, 0, wx.RIGHT, 8)
+        self.btn_mas = wx.Button(self, label=_("Mostrar &más"), name="MostrarMas")
+        self.btn_mas.Bind(wx.EVT_BUTTON, self._on_mas)
+        # El rótulo va pegado a su cuadro: por eso se alinea abajo.
+        detalles.Add(self.lbl_detalles, 0, wx.ALIGN_BOTTOM | wx.RIGHT, 8)
+        detalles.Add(self.btn_mas, 0)
+        vs.Add(detalles, 0, wx.EXPAND)
         self.txt_detalles = wx.TextCtrl(
             self, style=wx.TE_MULTILINE | wx.TE_READONLY,
             name=_("Detalles"))
-        self.txt_detalles.SetMinSize((-1, 3 * self.txt_detalles.GetCharHeight() + 8))
-        detalles.Add(self.txt_detalles, 1, wx.EXPAND)
-        vs.Add(detalles, 0, wx.EXPAND)
-        retorno = wx.BoxSizer(wx.HORIZONTAL)
-        self.btn_volver = wx.Button(
-            self, label=_("&Volver a los resultados"), name="VolverResultados")
-        self.btn_todo = wx.Button(
-            self, label=_("Agregar l&ista entera"), name="AgregarListaEntera")
-        for boton in (self.btn_volver, self.btn_todo):
-            boton.Show(False)
-            retorno.Add(boton, 0, wx.RIGHT | wx.TOP, 8)
-        vs.Add(retorno, 0, wx.EXPAND)
+        self.txt_detalles.SetMinSize((-1, 2 * self.txt_detalles.GetCharHeight() + 8))
+        vs.Add(self.txt_detalles, 0, wx.EXPAND | wx.TOP, 4)
         self.selector_formato = descargas_formato.SelectorFormato(self, self._opciones)
         self.btn_descargar = wx.Button(self, label=_("Desc&argar"),
                                        name="DescargarElegidos")
         self.btn_descargar.Bind(wx.EVT_BUTTON, lambda _e: self._on_agregar(None))
-        self.btn_mas = wx.Button(self, label=_("Mostrar &más"), name="MostrarMas")
-        self.btn_mas.Bind(wx.EVT_BUTTON, self._on_mas)
-        vs.Add(self.selector_formato.renglon((self.btn_descargar, self.btn_mas)),
-               0, wx.EXPAND | wx.TOP | wx.BOTTOM, 8)
+        vs.Add(self.selector_formato.renglon((self.btn_descargar,)),
+               0, wx.EXPAND | wx.TOP, ENTRE_BLOQUES)
+
+    def Layout(self):
+        """Además de acomodar, deja Mostrar más y la lista como corresponde."""
+        if self.GetSizer() is None:
+            return wx.Window.Layout(self)
+        buscador_lista.mostrar_mas(self, self._con_filas())
+        return buscador_lista.ajustar_lista(self)
+
+    def _con_filas(self) -> bool:
+        vista = getattr(self, "_vista", None)
+        return not self._lista_acciones.vacia() or bool(vista and vista.activa)
+
+    def _al_cambiar_tamano(self, evento):
+        evento.Skip()
+        buscador_lista.ajustar_lista(self)
 
     def _pintar_botones(self):
+        buscador_lista.mostrar_mas(self, self._con_filas())
         hay = not self._lista_acciones.vacia()
         boton_principal(self.btn_descargar if hay else self.btn_buscar)
         boton_secundario(self.btn_buscar if hay else self.btn_descargar)
@@ -162,17 +171,7 @@ class PaginaBuscador(wx.Panel):
         self.campo.Set(self._recientes)
         self.campo.SetValue("")
         self.filtros.cargar_opciones()
-        try:
-            inicial = _CANTIDADES.index(str(self._cantidad))
-        except ValueError:
-            inicial = _CANTIDADES.index(str(CANTIDAD_DEFECTO))
-        self.cho_cantidad.SetSelection(inicial)
-
-    def _cantidad_actual(self) -> int:
-        idx = self.cho_cantidad.GetSelection()
-        if 0 <= idx < len(_CANTIDADES):
-            return int(_CANTIDADES[idx])
-        return CANTIDAD_DEFECTO
+        self.filtros.fijar_cantidad(self._cantidad)
 
     def _on_buscar(self, _event):
         texto = self.campo.GetValue()
@@ -196,7 +195,7 @@ class PaginaBuscador(wx.Panel):
         self.campo.SetValue(valor)
         self._texto = valor
         self._filtros = self.filtros.actuales()
-        self._cantidad = self._cantidad_actual()
+        self._cantidad = self.filtros.cantidad()
         buscador_tandas.sonar("busqueda_iniciada")
         anunciar(_("Buscando"))
         self._lanzar(mas=False)

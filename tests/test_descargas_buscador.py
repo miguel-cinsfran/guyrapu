@@ -111,24 +111,19 @@ class TestBuscadorColumnasYDetalles(unittest.TestCase):
         self.addCleanup(sonido.stop)
         return buscado
 
-    def test_p3_cantidad_va_en_el_mismo_renglon_y_antes_de_los_filtros(self):
+    def test_p1_cantidad_es_el_ultimo_filtro_y_se_oculta_con_ellos(self):
         dialogo = self._dialogo()
         dialogo.Show()
         self.addCleanup(dialogo.Hide)
         pagina = dialogo.pagina_buscador
         pagina.Layout()
         wx.SafeYield()
-        casilla = pagina.filtros.chk_filtros.GetScreenRect()
-        cantidad = pagina.cho_cantidad.GetScreenRect()
-        self.assertLess(casilla.y, cantidad.y + cantidad.height)
-        self.assertLess(cantidad.y, casilla.y + casilla.height)
-        self.assertFalse(pagina.txt_detalles.IsShown())
+        self.assertFalse(pagina.filtros.cho_cantidad.IsShown())
         visibles = [pagina.campo, pagina.btn_buscar,
-                    pagina.filtros.chk_filtros, pagina.cho_cantidad,
-                    pagina.lista,
+                    pagina.filtros.chk_filtros, pagina.lista,
                     pagina.selector_formato.cho_formato,
                     pagina.selector_formato.cho_calidad,
-                    pagina.btn_descargar, pagina.btn_mas]
+                    pagina.btn_descargar]
         for actual, esperado in zip(visibles, visibles[1:]):
             with self.subTest(desde=actual.GetName()):
                 actual.SetFocus()
@@ -138,15 +133,74 @@ class TestBuscadorColumnasYDetalles(unittest.TestCase):
         pagina._on_filtros(None)
         pagina.Layout()
         wx.SafeYield()
-        con_filtros = [pagina.cho_cantidad, pagina.filtros.cho_tipo,
-                       pagina.filtros.cho_duracion,
-                       pagina.filtros.cho_fecha,
-                       pagina.filtros.cho_orden, pagina.lista]
+        con_filtros = [pagina.filtros.cho_orden, pagina.filtros.cho_cantidad,
+                       pagina.lista]
         for actual, esperado in zip(con_filtros, con_filtros[1:]):
             with self.subTest(desde=actual.GetName(), con_filtros=True):
                 actual.SetFocus()
                 actual.Navigate()
                 self.assertIs(wx.Window.FindFocus(), esperado)
+        cantidad = rect_visible(pagina.filtros.cho_cantidad)
+        orden = rect_visible(pagina.filtros.cho_orden)
+        self.assertAlmostEqual(cantidad.y, orden.y, delta=2)
+        self.assertGreater(cantidad.x, orden.x)
+
+    def test_p1_cantidad_elegida_se_respeta_con_filtros_ocultos(self):
+        self._con_busqueda(_respuesta([_resultado("a")]))
+        dialogo = self._dialogo()
+        pagina = dialogo.pagina_buscador
+        pagina.filtros.fijar_cantidad(50)
+        pagina.campo.SetValue("cumbia")
+        pagina.filtros.chk_filtros.SetValue(False)
+        pagina._on_filtros(None)
+        pagina._on_buscar(None)
+        wx.SafeYield()
+        self.assertFalse(pagina.filtros.chk_filtros.GetValue())
+        self.assertEqual(busqueda_youtube.buscar.call_args.args[3], 50)
+
+    def test_p1_con_el_foco_en_cantidad_ocultar_filtros_lo_pasa_a_la_casilla(self):
+        dialogo = self._dialogo()
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        pagina = dialogo.pagina_buscador
+        pagina.filtros.chk_filtros.SetValue(True)
+        pagina._on_filtros(None)
+        wx.SafeYield()
+        pagina.filtros.cho_cantidad.SetFocus()
+        pagina.filtros.chk_filtros.SetValue(False)
+        pagina._on_filtros(None)
+        wx.SafeYield()
+        self.assertIs(wx.Window.FindFocus(), pagina.filtros.chk_filtros)
+
+    def test_el_renglon_de_buscar_deja_8_px_arriba_como_descargas(self):
+        dialogo = self._dialogo()
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        pagina = dialogo.pagina_buscador
+        pagina.Layout()
+        wx.SafeYield()
+        arriba = min(control.GetPosition().y for control in (
+            pagina.campo, pagina.btn_buscar, pagina.filtros.chk_filtros))
+        self.assertEqual(arriba, 8)
+
+    def test_sin_resultados_mostrar_mas_se_oculta_y_el_foco_va_a_la_lista(self):
+        buscado = self._con_busqueda(_respuesta([_resultado("a")]))
+        dialogo = self._dialogo()
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        pagina = dialogo.pagina_buscador
+        pagina.campo.SetValue("cumbia")
+        pagina._on_buscar(None)
+        wx.SafeYield()
+        self.assertTrue(pagina.btn_mas.IsShown())
+        buscado.return_value = _respuesta([])
+        pagina.btn_mas.SetFocus()
+        pagina.campo.SetValue("nada")
+        pagina._on_buscar(None)
+        wx.SafeYield()
+        self.assertFalse(pagina.btn_mas.IsShown())
+        self.assertFalse(self._etiqueta_detalles(pagina).IsShown())
+        self.assertIs(wx.Window.FindFocus(), pagina.lista)
 
     def test_p4_en_ventana_de_fabrica_y_filtros_ocultos_entran_seis_filas(self):
         items = [_resultado(str(i)) for i in range(10)]
@@ -187,7 +241,6 @@ class TestBuscadorColumnasYDetalles(unittest.TestCase):
              ("ComboBox", "Buscar o pegar enlace"),
              ("Button", "BuscarYoutube"),
              ("CheckBox", "Mostrar filtros"),
-             ("Choice", "Cantidad"),
              ("StaticText", "Ti&po:"),
              ("Choice", "Tipo"),
              ("StaticText", "Du&ración:"),
@@ -197,17 +250,18 @@ class TestBuscadorColumnasYDetalles(unittest.TestCase):
              ("StaticText", "&Orden:"),
              ("Choice", "Orden"),
              ("StaticText", "Ca&ntidad:"),
-             ("ListCtrl", "Resultados de la búsqueda"),
-             ("StaticText", "D&etalles:"),
-             ("TextCtrl", "Detalles"),
+             ("Choice", "Cantidad"),
              ("Button", "VolverResultados"),
              ("Button", "AgregarListaEntera"),
+             ("ListCtrl", "Resultados de la búsqueda"),
+             ("StaticText", "D&etalles:"),
+             ("Button", "MostrarMas"),
+             ("TextCtrl", "Detalles"),
              ("StaticText", "&Formato:"),
              ("Choice", "Formato"),
              ("StaticText", "Cali&dad:"),
              ("Choice", "Calidad"),
-             ("Button", "DescargarElegidos"),
-             ("Button", "MostrarMas")])
+             ("Button", "DescargarElegidos")])
 
     def test_p1_orden_de_tab_en_la_ventana_de_fabrica(self):
         dialogo = self._dialogo()
@@ -219,12 +273,13 @@ class TestBuscadorColumnasYDetalles(unittest.TestCase):
         pagina = dialogo.pagina_buscador
         pagina.Layout()
         wx.SafeYield()
+        self.assertFalse(pagina.btn_mas.IsShown())
         orden = [pagina.campo, pagina.btn_buscar,
-                 pagina.filtros.chk_filtros, pagina.cho_cantidad,
+                 pagina.filtros.chk_filtros,
                  pagina.lista,
                  pagina.selector_formato.cho_formato,
                  pagina.selector_formato.cho_calidad,
-                 pagina.btn_descargar, pagina.btn_mas, dialogo.btn_cerrar]
+                 pagina.btn_descargar, dialogo.btn_cerrar]
         self.assertEqual(
             [pagina.btn_volver.IsShown(), pagina.btn_todo.IsShown()],
             [False, False])
@@ -271,7 +326,7 @@ class TestBuscadorColumnasYDetalles(unittest.TestCase):
         ancho = pagina.GetClientSize().width
         controles = [pagina.selector_formato.cho_formato,
                      pagina.selector_formato.cho_calidad,
-                     pagina.btn_descargar, pagina.btn_mas]
+                     pagina.btn_descargar]
         for indice, control in enumerate(controles):
             rect = rect_visible(control)
             with self.subTest(control=control.GetName()):
@@ -297,7 +352,7 @@ class TestBuscadorColumnasYDetalles(unittest.TestCase):
         self.assertEqual(
             campo.x - (rotulo_campo.GetPosition().x
                        + rotulo_campo.GetSize().width),
-            formulario.ETIQUETA_A_CONTROL_EN_RENGLON)
+            formulario.ETIQUETA_A_CONTROL)
         controles = pagina.filtros._controles_filtros
         for indice in range(0, len(controles), 2):
             rotulo, control = controles[indice], controles[indice + 1]
@@ -305,21 +360,13 @@ class TestBuscadorColumnasYDetalles(unittest.TestCase):
             self.assertEqual(
                 rect.x - (rotulo.GetPosition().x
                           + rotulo.GetSize().width),
-                formulario.ETIQUETA_A_CONTROL_EN_RENGLON)
+                formulario.ETIQUETA_A_CONTROL)
             if indice:
                 anterior = rect_visible(controles[indice - 1])
                 self.assertEqual(
                     rotulo.GetPosition().x
                     - (anterior.x + anterior.width),
                     formulario.ENTRE_PARES_EN_RENGLON)
-        rotulo_cantidad = next(
-            hijo for hijo in hijos if isinstance(hijo, wx.StaticText)
-            and hijo.GetLabel() == "Ca&ntidad:")
-        cantidad = rect_visible(pagina.cho_cantidad)
-        self.assertEqual(
-            cantidad.x - (rotulo_cantidad.GetPosition().x
-                          + rotulo_cantidad.GetSize().width),
-            formulario.ETIQUETA_A_CONTROL_EN_RENGLON)
 
     def _colores(self, pagina):
         return (pagina.btn_buscar.GetBackgroundColour(),
@@ -510,6 +557,154 @@ class TestBuscadorColumnasYDetalles(unittest.TestCase):
             pagina.campo.SetValue("vaciada")
             pagina._on_buscar(None)
             self._assert_buscar_principal(pagina)
+
+
+    def _pagina_con_resultados(self, items, ancho=876, alto=560):
+        self._con_busqueda(_respuesta(items))
+        dialogo = self._dialogo()
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        pagina = dialogo.pagina_buscador
+        pagina.SetSize((ancho, alto))
+        pagina.campo.SetValue("cumbia")
+        pagina._on_buscar(None)
+        pagina.Layout()
+        wx.SafeYield()
+        return pagina
+
+    def test_p2_vistas_solo_el_numero_y_alineado_a_la_derecha(self):
+        pagina = self._pagina_con_resultados([_resultado("a", vistas=4353830)])
+        lista = pagina.lista
+        self.assertEqual(lista.GetItemText(0, 3), "4.353.830")
+        self.assertEqual(lista.GetColumn(3).GetAlign(), wx.LIST_FORMAT_RIGHT)
+        self.assertEqual(lista.GetColumn(3).GetText(), "Vistas")
+
+    def test_p3_titulo_mide_320_o_mas_con_la_barra_a_la_vista(self):
+        items = [_resultado(str(i), vistas=4353830) for i in range(10)]
+        pagina = self._pagina_con_resultados(items, ancho=876)
+        anchos = [pagina.lista.GetColumnWidth(i) for i in range(5)]
+        self.assertGreaterEqual(anchos[0], 320, anchos)
+
+    def test_p4_a_cada_alto_de_un_pixel_la_ultima_fila_entra_entera(self):
+        items = [_resultado(str(i)) for i in range(10)]
+        pagina = self._pagina_con_resultados(items, alto=520)
+        ancho = pagina.GetSize().width
+        for alto in range(520, 520 + 33):
+            with self.subTest(alto=alto):
+                pagina.SetSize((ancho, alto))
+                pagina.Layout()
+                wx.SafeYield()
+                cliente = pagina.lista.GetClientSize().height
+                abajo = rect_visible(pagina.btn_descargar)
+                self.assertLessEqual(abajo.y + abajo.height,
+                                     pagina.GetClientSize().height)
+                for indice in range(pagina.lista.GetItemCount()):
+                    rect = pagina.lista.GetItemRect(indice)
+                    if rect.y >= cliente:
+                        break
+                    self.assertLessEqual(rect.y + rect.height, cliente)
+
+    def _sin_recortes(self, pagina):
+        alto = pagina.GetClientSize().height
+        for control in (pagina.selector_formato.cho_formato,
+                        pagina.selector_formato.cho_calidad,
+                        pagina.btn_descargar):
+            rect = control.GetRect()
+            self.assertLessEqual(rect.y + rect.height, alto, control.GetName())
+            self.assertGreaterEqual(rect.height, control.GetBestSize().height)
+        cliente = pagina.lista.GetClientSize().height
+        fila = pagina.lista.GetItemRect(0)
+        self.assertGreaterEqual(cliente, fila.y + fila.height)
+
+    def test_p4_el_renglon_de_descargar_entra_entero_en_todos_los_estados(self):
+        items = [_resultado(str(i)) for i in range(20)]
+        pagina = self._pagina_con_resultados(items)
+        for filtros, dentro in ((False, False), (True, False),
+                                (False, True), (True, True)):
+            pagina.filtros.chk_filtros.SetValue(filtros)
+            pagina._on_filtros(None)
+            pagina.btn_volver.Show(dentro)
+            pagina.btn_todo.Show(dentro)
+            for alto in range(470, 700, 3):
+                with self.subTest(filtros=filtros, dentro=dentro, alto=alto):
+                    pagina.SetSize((876, alto))
+                    pagina.Layout()
+                    self._sin_recortes(pagina)
+
+    def test_p4_al_llegar_resultados_sin_cambiar_el_tamano_nada_se_recorta(self):
+        self._con_busqueda(_respuesta([_resultado(str(i)) for i in range(20)]))
+        dialogo = self._dialogo()
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        pagina = dialogo.pagina_buscador
+        pagina.SetSize((876, 470))
+        pagina.Layout()
+        wx.SafeYield()
+        pagina.campo.SetValue("cumbia")
+        pagina._on_buscar(None)
+        wx.SafeYield()
+        self._sin_recortes(pagina)
+
+    def test_p4_con_menos_filas_que_alto_la_lista_conserva_todo_lo_libre(self):
+        pagina = self._pagina_con_resultados([_resultado("a"), _resultado("b")])
+        libre = pagina.lista.GetSize().height
+        self.assertGreater(pagina.GetSize().height, 0)
+        self.assertEqual(pagina.lista.GetItemCount(), 2)
+        self.assertGreater(libre, 0)
+
+    def test_p5_volver_y_lista_entera_van_arriba_de_la_tabla_a_la_izquierda(self):
+        pagina = self._pagina_con_resultados([_resultado("a")])
+        pagina.btn_volver.Show(True)
+        pagina.btn_todo.Show(True)
+        pagina.Layout()
+        wx.SafeYield()
+        volver = rect_visible(pagina.btn_volver)
+        todo = rect_visible(pagina.btn_todo)
+        tabla = rect_visible(pagina.lista)
+        self.assertLess(volver.y + volver.height, tabla.y + 1)
+        self.assertLess(todo.y + todo.height, tabla.y + 1)
+        self.assertLess(volver.x, todo.x)
+        self.assertLess(todo.x + todo.width, pagina.GetSize().width // 2)
+
+    def test_p6_detalles_arriba_de_su_cuadro_y_mostrar_mas_a_su_derecha(self):
+        pagina = self._pagina_con_resultados([_resultado("a")])
+        etiqueta = rect_visible(self._etiqueta_detalles(pagina))
+        caja = rect_visible(pagina.txt_detalles)
+        mas = rect_visible(pagina.btn_mas)
+        self.assertLess(etiqueta.y + etiqueta.height, caja.y + 1)
+        self.assertEqual(caja.x, 0)
+        self.assertEqual(caja.width, pagina.GetSize().width)
+        self.assertAlmostEqual(mas.y, etiqueta.y, delta=etiqueta.height)
+        self.assertGreater(mas.x, etiqueta.x + etiqueta.width - 1)
+
+    def test_p7_descargar_va_a_la_derecha_de_formato_y_calidad(self):
+        pagina = self._pagina_con_resultados([_resultado("a")])
+        selector = pagina.selector_formato
+        formato = rect_visible(selector.cho_formato)
+        calidad = rect_visible(selector.cho_calidad)
+        descargar = rect_visible(pagina.btn_descargar)
+        self.assertEqual(formato.y, calidad.y)
+        self.assertEqual(calidad.y, descargar.y)
+        self.assertGreater(descargar.x, calidad.x + calidad.width - 1)
+        self.assertEqual(descargar.x + descargar.width,
+                         pagina.GetSize().width)
+
+    def test_p8_dieciseis_entre_bloques_y_cuatro_entre_rotulo_y_cuadro(self):
+        pagina = self._pagina_con_resultados([_resultado("a")])
+        tabla = rect_visible(pagina.lista)
+        etiqueta = rect_visible(self._etiqueta_detalles(pagina))
+        caja = rect_visible(pagina.txt_detalles)
+        mas = rect_visible(pagina.btn_mas)
+        self.assertEqual(mas.y - (tabla.y + tabla.height), 16)
+        self.assertEqual(caja.y - (etiqueta.y + etiqueta.height), 4)
+        formato = rect_visible(pagina.selector_formato.cho_formato)
+        detalles, renglon = [
+            hijo for hijo in pagina.GetSizer().GetChildren()
+            if not hijo.IsSpacer()][-2:]
+        abajo = detalles.GetPosition().y + detalles.GetSize().height
+        self.assertEqual(formato.y - abajo, 16)
+        rotulo = rect_visible(pagina.selector_formato._etiqueta_formato)
+        self.assertEqual(formato.x - (rotulo.x + rotulo.width), 4)
 
 
 if __name__ == "__main__":

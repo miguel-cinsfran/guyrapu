@@ -165,12 +165,12 @@ class GestorDescargasDialog(wx.Dialog):
         global _dialogo_activo
         super().__init__(
             parent, title=_("Administrador de descargas"),
-            size=(940, 700),
+            size=(940, 720),
             style=(wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
                    | wx.MAXIMIZE_BOX),
             name="DialogoGestorDescargas")
         area = wx.Display().GetClientArea()
-        self.SetMinSize((min(940, area.width), min(700, area.height)))
+        self.SetMinSize((min(940, area.width), min(720, area.height)))
         self._alive = True
         self._abrir_en_app, self._musica = abrir_en_app, musica
         self._opciones = cfg.obtener_opciones_descarga()

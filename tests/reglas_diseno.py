@@ -211,7 +211,7 @@ def detectar_colores_de_paleta(archivo: str,
 
 PENDIENTES_BORDES: dict[str, tuple[int, str]] = {
     "guyrapu/ui/gui_preferencias.py": (1, MOTIVO),
-    "guyrapu/ui/descargas_buscador.py": (8, MOTIVO),
+    "guyrapu/ui/descargas_buscador.py": (5, MOTIVO),
     "guyrapu/ui/gui_construccion.py": (7, MOTIVO),
     "guyrapu/ui/gui.py": (2, MOTIVO),
     "guyrapu/ui/escena_pagina_audio.py": (1, MOTIVO),

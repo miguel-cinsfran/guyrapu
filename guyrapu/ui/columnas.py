@@ -103,8 +103,19 @@ def llenar(lista, pesos, vacio=None) -> list[int]:
     return anchos
 
 
-def preparar(lista, titulos, pesos) -> list[int]:
-    """Crea las columnas con sus títulos y reparte su ancho."""
+def preparar(lista, titulos, pesos, derecha=()) -> list[int]:
+    """Crea las columnas con sus títulos y reparte su ancho.
+
+    Las de `derecha` se alinean a la derecha, como las cifras.
+    """
     for indice, titulo in enumerate(titulos):
-        lista.InsertColumn(indice, titulo, width=0)
+        alineacion = (wx.LIST_FORMAT_RIGHT if indice in derecha
+                      else wx.LIST_FORMAT_LEFT)
+        lista.InsertColumn(indice, titulo, alineacion, width=0)
+    lista._columnas_derecha = frozenset(derecha)
     return llenar(lista, pesos)
+
+
+def a_la_derecha(lista, indice) -> bool:
+    """Si la columna se alinea a la derecha, como la pidió `preparar`."""
+    return indice in getattr(lista, "_columnas_derecha", ())

@@ -30,6 +30,7 @@ from guyrapu.downloads.textos_busqueda import (
     texto_detalles,
     texto_fecha,
     texto_vistas,
+    texto_vistas_columna,
 )
 
 
@@ -350,6 +351,13 @@ class TestTextos(unittest.TestCase):
         self.assertEqual(texto_vistas(None), "")
         self.assertEqual(texto_vistas(1), "1 vista")
         self.assertEqual(texto_vistas(2), "2 vistas")
+        self.assertEqual(texto_vistas(4353830), "4.353.830 vistas")
+
+    def test_vistas_de_la_columna_solo_el_numero(self):
+        self.assertEqual(texto_vistas_columna(None), "")
+        self.assertEqual(texto_vistas_columna(1), "1")
+        self.assertEqual(texto_vistas_columna(2), "2")
+        self.assertEqual(texto_vistas_columna(4353830), "4.353.830")
         self.assertEqual(texto_vistas(4353830), "4.353.830 vistas")
 
     def test_fecha_tramos_y_bordes(self):

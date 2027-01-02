@@ -9,28 +9,13 @@ otra ventana.
 
 from __future__ import annotations
 
-import time
-
 import wx
 
 from guyrapu.core.idioma import _
 from guyrapu.downloads.busqueda_youtube import contenido
-from guyrapu.downloads.textos_busqueda import (
-    texto_duracion, texto_fecha, texto_vistas)
 from guyrapu.ui import buscador_lista, buscador_tandas
 from guyrapu.ui.buscador_tandas import anunciar_tanda
 from guyrapu.ui.accesibilidad import anunciar
-
-
-def agregar_filas(lista, nuevos) -> None:
-    """Agrega esas filas a la lista: título, canal, duración, vistas y fecha."""
-    ahora = time.time()
-    for resultado in nuevos:
-        i = lista.InsertItem(lista.GetItemCount(), resultado.titulo)
-        lista.SetItem(i, 1, resultado.canal)
-        lista.SetItem(i, 2, texto_duracion(resultado.duracion))
-        lista.SetItem(i, 3, texto_vistas(resultado.vistas))
-        lista.SetItem(i, 4, texto_fecha(resultado.marca_tiempo, ahora))
 
 
 def enfocar_fila(lista, indice) -> None:

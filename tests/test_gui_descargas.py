@@ -457,7 +457,7 @@ class TestPaginaUnica(unittest.TestCase):
         self.assertEqual(
             formato.x - (etiqueta_formato.GetPosition().x
                          + etiqueta_formato.GetSize().width),
-            formulario.ETIQUETA_A_CONTROL_EN_RENGLON)
+            formulario.ETIQUETA_A_CONTROL)
         self.assertEqual(
             etiqueta_calidad.GetPosition().x - (formato.x + formato.width),
             formulario.ENTRE_PARES_EN_RENGLON)
@@ -465,13 +465,13 @@ class TestPaginaUnica(unittest.TestCase):
         self.assertEqual(
             calidad.x - (etiqueta_calidad.GetPosition().x
                          + etiqueta_calidad.GetSize().width),
-            formulario.ETIQUETA_A_CONTROL_EN_RENGLON)
+            formulario.ETIQUETA_A_CONTROL)
         descargar = rect_visible(pagina.btn_descargar)
         self.assertGreaterEqual(descargar.x, calidad.x + calidad.width)
-        mas = rect_visible(pagina.btn_mas)
-        self.assertGreaterEqual(mas.x, descargar.x + descargar.width)
         detalles = rect_visible(pagina.txt_detalles)
         self.assertGreater(formato.y, detalles.y + detalles.height)
+        mas = rect_visible(pagina.btn_mas)
+        self.assertLessEqual(mas.y + mas.height, formato.y)
 
     def test_p2_mostrar_en_descargas_usa_el_renglon_comun_y_su_orden(self):
         dialogo = self._dialogo()
@@ -1475,7 +1475,7 @@ class TestBuscador(unittest.TestCase):
         self.assertEqual(pagina.campo.GetCount(), 0)
         self.assertFalse(pagina.filtros.chk_filtros.GetValue())
         self.assertFalse(pagina.filtros.cho_tipo.IsShown())
-        self.assertEqual(pagina.cho_cantidad.GetStringSelection(), "20")
+        self.assertEqual(pagina.filtros.cho_cantidad.GetStringSelection(), "20")
         self.assertEqual(pagina.lista.GetItemCount(), 1)
         self.assertTrue(pagina.btn_mas.IsEnabled())
         self.assertEqual(pagina.btn_mas.GetLabel(),
@@ -1626,10 +1626,12 @@ class TestBuscador(unittest.TestCase):
         pagina.campo.SetValue("cumbia")
         pagina._on_buscar(None)
         self.assertEqual(wx.Window.FindFocus(), pagina.lista)
-        pagina.cho_cantidad.SetFocus()
+        pagina.filtros.chk_filtros.SetValue(True)
+        pagina._on_filtros(None)
+        pagina.filtros.cho_cantidad.SetFocus()
         pagina.campo.SetValue("polca")
         pagina._on_buscar(None)
-        self.assertEqual(wx.Window.FindFocus(), pagina.cho_cantidad)
+        self.assertEqual(wx.Window.FindFocus(), pagina.filtros.cho_cantidad)
         dialogo.Hide()
 
     def test_mostrar_mas_agrega_sin_repetir(self):
@@ -1809,10 +1811,10 @@ class TestBuscador(unittest.TestCase):
         dialogo = self._dialogo()
         pagina = dialogo.pagina_buscador
         self.assertEqual(
-            [pagina.cho_cantidad.GetString(i)
-             for i in range(pagina.cho_cantidad.GetCount())],
+            [pagina.filtros.cho_cantidad.GetString(i)
+             for i in range(pagina.filtros.cho_cantidad.GetCount())],
             ["10", "20", "30", "50"])
-        pagina.cho_cantidad.SetSelection(3)
+        pagina.filtros.cho_cantidad.SetSelection(3)
         pagina.campo.SetValue("cumbia")
         pagina._on_buscar(None)
         self.assertEqual(buscar.call_args.args[1:], (busqueda_youtube.Filtros(),
@@ -2520,15 +2522,15 @@ class TestMenuYVistaBuscador(BaseMenuYVistaBuscador):
         pagina.Layout()
         wx.SafeYield()
         retorno = rect_visible(pagina.btn_volver)
+        tabla = rect_visible(pagina.lista)
         formato = rect_visible(pagina.selector_formato.cho_formato)
-        self.assertLess(retorno.y + retorno.height, formato.y)
-        detalles = rect_visible(pagina.txt_detalles)
-        self.assertGreaterEqual(
-            retorno.y - (detalles.y + detalles.height), 8)
-        orden = [pagina.txt_detalles, pagina.btn_volver, pagina.btn_todo,
+        self.assertLess(retorno.y + retorno.height, tabla.y)
+        self.assertLess(tabla.y + tabla.height, formato.y)
+        orden = [pagina.btn_volver, pagina.btn_todo, pagina.lista,
+                 pagina.btn_mas, pagina.txt_detalles,
                  pagina.selector_formato.cho_formato,
                  pagina.selector_formato.cho_calidad,
-                 pagina.btn_descargar, pagina.btn_mas]
+                 pagina.btn_descargar]
         for actual, esperado in zip(orden, orden[1:]):
             with self.subTest(con_vista=actual.GetName()):
                 actual.SetFocus()

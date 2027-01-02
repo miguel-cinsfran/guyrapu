@@ -57,16 +57,33 @@ def texto_duracion(segundos: int | None) -> str:
 
 def texto_vistas(n: int | None) -> str:
     """Vistas en español, con punto de miles. Sin dato, cadena vacía."""
-    if n is None:
-        return ""
-    try:
-        cuantos = int(n)
-    except (TypeError, ValueError):
+    cuantos = _cuantas(n)
+    if cuantos is None:
         return ""
     if cuantos == 1:
         return _("1 vista")
-    numero = f"{cuantos:,}".replace(",", ".")
-    return _("{n} vistas").format(n=numero)
+    return _("{n} vistas").format(n=_con_puntos(cuantos))
+
+
+def texto_vistas_columna(n: int | None) -> str:
+    """Solo el número de vistas para su columna. Sin dato, cadena vacía."""
+    cuantos = _cuantas(n)
+    if cuantos is None:
+        return ""
+    return _con_puntos(cuantos)
+
+
+def _cuantas(n: int | None) -> int | None:
+    if n is None:
+        return None
+    try:
+        return int(n)
+    except (TypeError, ValueError):
+        return None
+
+
+def _con_puntos(cuantos: int) -> str:
+    return f"{cuantos:,}".replace(",", ".")
 
 
 def texto_fecha(marca: int | None, ahora: float) -> str:

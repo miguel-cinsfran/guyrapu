@@ -10,6 +10,7 @@ from ctypes import wintypes
 import wx
 
 from guyrapu.core import diagnostico
+from guyrapu.ui import columnas
 from guyrapu.ui.skin import (
     cabeceras, campos, categorias, filas, letra, lienzo, listas, vacio)
 from guyrapu.ui.tema import _T
@@ -142,6 +143,13 @@ def _imagen_de_fila(w, dc, rect, indice) -> int:
     return ancho + w.FromDIP(6)
 
 
+def _alineacion_de(w, columna) -> int:
+    """La alineación que la columna pidió al crearse, a la izquierda por defecto."""
+    if columnas.a_la_derecha(w, columna):
+        return wx.ALIGN_RIGHT
+    return wx.ALIGN_LEFT
+
+
 def _pintar_columnas_tabla(w, dc, rect, tamano, indice, x, corre,
                            columnas, color) -> None:
     for columna in range(columnas):
@@ -159,7 +167,7 @@ def _pintar_columnas_tabla(w, dc, rect, tamano, indice, x, corre,
         dc.DrawLabel(
             texto, wx.Rect(x + corre + w.FromDIP(10), rect.y,
                            ancho_columna - corre - w.FromDIP(12), rect.height),
-            wx.ALIGN_CENTER_VERTICAL)
+            _alineacion_de(w, columna) | wx.ALIGN_CENTER_VERTICAL)
         x += ancho_columna
         corre = 0
 

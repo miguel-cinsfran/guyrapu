@@ -117,6 +117,20 @@ def agregar_en_renglon(sizer, rotulo, control, *, expandir=True):
               ETIQUETA_A_CONTROL_EN_RENGLON)
 
 
+def agregar_par_en_renglon(fila, rotulo, control, *, expandir=True, arriba=0) -> None:
+    """Rótulo y control en un renglón, con 4 px de un rótulo a lo suyo.
+
+    `arriba` separa el renglón de lo de encima. Los espaciadores horizontales
+    no tienen alto, así que el renglón sigue en cero si se ocultan los cuadros.
+    """
+    centrado = wx.ALIGN_CENTER_VERTICAL
+    if fila.GetChildren():
+        fila.AddSpacer(ENTRE_PARES_EN_RENGLON)
+    fila.Add(rotulo, 0, centrado | wx.TOP, arriba)
+    fila.AddSpacer(ETIQUETA_A_CONTROL)
+    fila.Add(control, 1 if expandir else 0, centrado | wx.TOP, arriba)
+
+
 def _agregar_celdas(sizer, campos, huecos):
     """Coloca los campos en celdas iguales, con los huecos indicados."""
     de_sistema = wx.SystemSettings.GetFont(wx.SYS_DEFAULT_GUI_FONT)
