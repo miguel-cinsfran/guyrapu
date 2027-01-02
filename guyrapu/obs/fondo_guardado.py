@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+from pathlib import Path
 
 from guyrapu.core import paths
 
@@ -24,17 +25,10 @@ def _podar(carpeta, actual) -> None:
         archivos.remove(viejo)
 
 
-def guardar_fondo(png, ancho, alto, estilo, escala, barras=None):
+def guardar_fondo(png) -> Path:
+    """Guarda el PNG con un nombre que sale de su contenido y devuelve la ruta."""
     carpeta = paths.fondos_de_avisos()
-    partes = [
-        ancho, alto, str(estilo.get("color_fondo", "#000000")),
-        float(estilo.get("opacidad_fondo", 0) or 0),
-        str(estilo.get("esquinas", "rectas")) == "redondeadas",
-        bool(estilo.get("sombra", False)), escala]
-    if barras is not None:
-        partes.append(barras)
-    valores = "|".join(str(valor) for valor in partes)
-    resumen = hashlib.sha1(valores.encode("utf-8")).hexdigest()[:12]
+    resumen = hashlib.sha1(png).hexdigest()[:16]
     ruta = carpeta / f"fondo-{resumen}.png"
     if ruta.exists():
         os.utime(ruta, None)

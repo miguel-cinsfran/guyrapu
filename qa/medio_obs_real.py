@@ -31,6 +31,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 
+from guyrapu.interaction import partes_tarjeta  # noqa: E402
 from guyrapu.obs import escena_guyrapu  # noqa: E402
 from guyrapu.obs import estilos_aviso  # noqa: E402
 from guyrapu.obs import medio_obs  # noqa: E402
@@ -193,7 +194,8 @@ def _probar(cliente, capa, fallos):
         capa.mostrar_sin_tarjeta()
         _comprobar("escena: sin tarjeta el elemento queda apagado",
                    not _habilitada(cliente, escena_guyrapu.TARJETA), fallos)
-        capa.mostrar("prueba", estilos_aviso.FABRICA[0])
+        capa.mostrar(partes_tarjeta.de_texto("prueba"),
+                     estilos_aviso.buscar("clasico", []))
         _comprobar("escena: mostrar vuelve a encender la tarjeta",
                    _habilitada(cliente, escena_guyrapu.TARJETA), fallos)
         medio.armar(wav, "sonido", -6.0)

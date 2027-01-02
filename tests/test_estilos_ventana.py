@@ -84,8 +84,8 @@ class TestVentana(BaseVentana):
     def test_p1_lista_la_fabrica_primero_y_despues_el_usuario(self):
         panel = self._panel([_estilo("Mío")])
         self.assertEqual(self._textos(panel), [
-            "Clásico (de fábrica)",
-            "Banda (de fábrica), predeterminado de todos los tipos",
+            "Guyrapu (de fábrica), predeterminado de todos los tipos",
+            "Clásico (de fábrica)", "Banda (de fábrica)",
             "Tarjeta (de fábrica)", "Alto contraste (de fábrica)", "Mío"])
 
     def test_p2_la_fila_dice_los_tipos_que_lo_usan(self):
@@ -93,14 +93,14 @@ class TestVentana(BaseVentana):
             paths.estilos_avisos(), {"comando": "banda", "encuesta": "banda"})
         panel = self._panel([])
         self.assertEqual(
-            self._textos(panel)[1],
-            "Banda (de fábrica), predeterminado de todos los tipos")
+            self._textos(panel)[2],
+            "Banda (de fábrica), predeterminado de comandos y encuestas")
 
     def test_p4_la_fila_sigue_el_predeterminado_del_diseno_del_chat(self):
         for diseno, indice, nombre in (
-                ("tarjetas", 1, "Banda"),
-                ("subtitulos", 0, "Clásico"),
-                ("burbujas", 2, "Tarjeta")):
+                ("tarjetas", 0, "Guyrapu"),
+                ("subtitulos", 1, "Clásico"),
+                ("burbujas", 3, "Tarjeta")):
             with self.subTest(diseno=diseno):
                 paths.config_ini().write_text(
                     f"[overlay]\ndiseno_chat = {diseno}\n"
@@ -117,23 +117,23 @@ class TestVentana(BaseVentana):
             paths.estilos_avisos(), {"comando": "clasico"})
         panel = self._panel([])
         self.assertEqual(
-            self._textos(panel)[0],
+            self._textos(panel)[1],
             "Clásico (de fábrica), predeterminado de comandos")
         self.assertEqual(
-            self._textos(panel)[1],
-            "Banda (de fábrica), predeterminado de todos los tipos menos "
+            self._textos(panel)[0],
+            "Guyrapu (de fábrica), predeterminado de todos los tipos menos "
             "comandos")
 
     def test_p2_sin_tipos_la_fila_queda_como_hoy(self):
         panel = self._panel([_estilo("Mío")])
-        self.assertEqual(self._textos(panel)[4], "Mío")
+        self.assertEqual(self._textos(panel)[5], "Mío")
 
     def test_el_panel_funciona_dentro_de_un_frame(self):
         frame = wx.Frame(None)
         self.addCleanup(destruir, frame)
         panel = estilos_ventana.PanelEstilos(frame)
         self.addCleanup(destruir, panel)
-        self.assertEqual(panel.lista.GetCount(), 4)
+        self.assertEqual(panel.lista.GetCount(), 5)
         panel.lista.SetSelection(0)
         with mock.patch.object(estilos_ventana, "anunciar") as decir:
             panel._escuchar()
@@ -207,14 +207,14 @@ class TestAcciones(BaseVentana):
             panel._duplicar()
         estilos = estilos_aviso.cargar_estilos(paths.estilos_avisos())
         self.assertEqual([estilo["nombre"] for estilo in estilos],
-                         ["Clásico (copia)"])
-        self.assertNotEqual(estilos[0]["clave"], "clasico")
-        self.assertEqual(panel.lista.GetSelection(), 4)
+                         ["Guyrapu (copia)"])
+        self.assertNotEqual(estilos[0]["clave"], "guyrapu")
+        self.assertEqual(panel.lista.GetSelection(), 5)
         decir.assert_called_once_with("Estilo duplicado")
 
     def test_renombrar_valida_el_nombre_con_pedir_texto(self):
         panel = self._panel([_estilo("A", clave="a"), _estilo("B", clave="b")])
-        panel.lista.SetSelection(4)
+        panel.lista.SetSelection(5)
         captado = {}
 
         def pedir(padre, titulo, rotulo, inicial="", *, accion, validar=None,
@@ -240,11 +240,11 @@ class TestAcciones(BaseVentana):
     def test_duplicar_un_estilo_del_usuario_lo_deja_debajo(self):
         panel = self._panel([_estilo("A", clave="a"),
                              _estilo("B", clave="b")])
-        panel.lista.SetSelection(4)
+        panel.lista.SetSelection(5)
         with mock.patch.object(estilos_ventana, "anunciar"):
             panel._duplicar()
         self.assertEqual(self._nombres_en_disco(), ["A", "A (copia)", "B"])
-        self.assertEqual(panel.lista.GetSelection(), 5)
+        self.assertEqual(panel.lista.GetSelection(), 6)
 
     def test_p6_escuchar_anuncia_la_descripcion(self):
         panel = self._panel([])
@@ -256,13 +256,13 @@ class TestAcciones(BaseVentana):
 
     def test_p1_probar_arma_el_texto_de_ejemplo_con_el_estilo_elegido(self):
         panel = self._panel([_estilo("Mío", clave="mio")])
-        panel.lista.SetSelection(4)
+        panel.lista.SetSelection(5)
         with mock.patch.object(estilos_ventana.probar_aviso,
                                "probar") as probar:
             panel._probar()
         probar.assert_called_once_with(
             "Así se ve un mensaje con este estilo.",
-            estilos_aviso.todos(panel._usuario)[4])
+            estilos_aviso.todos(panel._usuario)[5])
 
     def test_p1_probar_es_un_boton_con_su_nombre_accesible(self):
         panel = self._panel([])
@@ -276,7 +276,7 @@ class TestAcciones(BaseVentana):
 
     def test_p1_predeterminado_marca_los_tipos_elegidos(self):
         panel = self._panel([_estilo("Mío", clave="mio")])
-        panel.lista.SetSelection(4)
+        panel.lista.SetSelection(5)
         with mock.patch.object(
                 estilos_ventana.estilo_tipos_cuadro, "abrir",
                 return_value={"comando", "encuesta"}) as abrir, \
@@ -287,7 +287,7 @@ class TestAcciones(BaseVentana):
             "mensaje": "", "comando": "mio",
             "disparador": "", "encuesta": "mio",
             "meta": "", "pregunta": ""})
-        self.assertEqual(self._textos(panel)[4],
+        self.assertEqual(self._textos(panel)[5],
                          "Mío, predeterminado de comandos y encuestas")
         decir.assert_called_once_with("Predeterminados guardados")
 
@@ -295,7 +295,7 @@ class TestAcciones(BaseVentana):
         estilos_aviso.guardar_por_tipo(
             paths.estilos_avisos(), {"comando": "mio", "disparador": "mio"})
         panel = self._panel([_estilo("Mío", clave="mio")])
-        panel.lista.SetSelection(4)
+        panel.lista.SetSelection(5)
         with mock.patch.object(
                 estilos_ventana.estilo_tipos_cuadro, "abrir",
                 return_value={"comando"}), \
@@ -308,7 +308,7 @@ class TestAcciones(BaseVentana):
 
     def test_p5_desmarcar_un_tipo_que_sigue_al_chat_no_cambia_el_archivo(self):
         panel = self._panel([])
-        panel.lista.SetSelection(1)
+        panel.lista.SetSelection(0)
         todos = {tipo for tipo, _nombre in estilos_aviso.TIPOS}
         with mock.patch.object(
                 estilos_ventana.estilo_tipos_cuadro, "abrir",
@@ -323,7 +323,7 @@ class TestAcciones(BaseVentana):
         estilos_aviso.guardar_por_tipo(
             paths.estilos_avisos(), {"encuesta": "mio"})
         panel = self._panel([_estilo("Mío", clave="mio")])
-        panel.lista.SetSelection(4)
+        panel.lista.SetSelection(5)
         with mock.patch.object(
                 estilos_ventana.estilo_tipos_cuadro, "abrir",
                 return_value=None) as abrir, \
@@ -336,7 +336,7 @@ class TestAcciones(BaseVentana):
             paths.estilos_avisos(),
             {"comando": "mio", "encuesta": "banda"})
         panel = self._panel([_estilo("Mío", clave="mio")])
-        panel.lista.SetSelection(4)
+        panel.lista.SetSelection(5)
         with mock.patch.object(estilos_ventana.confirmar, "preguntar",
                                return_value=True), \
                 mock.patch.object(estilos_ventana, "anunciar"):
@@ -346,8 +346,8 @@ class TestAcciones(BaseVentana):
             "disparador": "", "encuesta": "banda",
             "meta": "", "pregunta": ""})
         self.assertEqual(
-            self._textos(panel)[1],
-            "Banda (de fábrica), predeterminado de todos los tipos")
+            self._textos(panel)[2],
+            "Banda (de fábrica), predeterminado de encuestas")
 
     def test_p6_agregar_un_estilo_deja_los_tipos_sin_marcar(self):
         panel = self._panel([])
@@ -364,7 +364,7 @@ class TestAcciones(BaseVentana):
             _mensaje("Uno", "mio"), _mensaje("Dos", "mio"),
             _mensaje("Tres", "banda")])
         panel = self._panel([_estilo("Mío", clave="mio")])
-        panel.lista.SetSelection(4)
+        panel.lista.SetSelection(5)
         with mock.patch.object(estilos_ventana.confirmar, "preguntar",
                                return_value=True) as preguntar, \
                 mock.patch.object(estilos_ventana, "anunciar") as decir:
@@ -384,7 +384,7 @@ class TestAcciones(BaseVentana):
         programados.guardar(paths.mensajes_programados(),
                             [_mensaje("Uno", "mio")])
         panel = self._panel([_estilo("Mío", clave="mio")])
-        panel.lista.SetSelection(4)
+        panel.lista.SetSelection(5)
         with mock.patch.object(estilos_ventana.confirmar, "preguntar",
                                return_value=False):
             panel._eliminar()
@@ -395,7 +395,7 @@ class TestAcciones(BaseVentana):
 
     def test_eliminar_un_estilo_sin_uso_no_menciona_mensajes(self):
         panel = self._panel([_estilo("Mío", clave="mio")])
-        panel.lista.SetSelection(4)
+        panel.lista.SetSelection(5)
         with mock.patch.object(estilos_ventana.confirmar, "preguntar",
                                return_value=False) as preguntar, \
                 mock.patch.object(estilos_ventana, "anunciar"):
@@ -687,7 +687,7 @@ class TestCuadro(BaseVentana):
             panel._agregar()
         abrir.assert_called_once()
         self.assertEqual(self._nombres_en_disco(), ["Mío", "Nuevo"])
-        panel.lista.SetSelection(4)
+        panel.lista.SetSelection(5)
         editado = _estilo("Mío", clave="mio", tamano=7)
         with mock.patch.object(estilo_cuadro, "abrir",
                                return_value=editado) as abrir, \

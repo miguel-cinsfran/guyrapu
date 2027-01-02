@@ -10,7 +10,7 @@ from guyrapu.obs import descripcion_estilo, estilos_aviso
 class TestDescripcion(unittest.TestCase):
 
     def test_p6_nombra_todo_lo_pedido(self):
-        texto = descripcion_estilo.describir(estilos_aviso.FABRICA[0])
+        texto = descripcion_estilo.describir(estilos_aviso.clasico())
         for fragmento in ("Clásico", "Segoe UI",
                           "5 % del lado menor del vídeo", "Blanco", "Negro",
                           "opacidad de 0 %", "Según la orientación del vídeo",
@@ -20,15 +20,15 @@ class TestDescripcion(unittest.TestCase):
                 self.assertIn(fragmento, texto)
 
     def test_p6_un_color_personalizado_se_dice_por_su_codigo(self):
-        estilo = dict(estilos_aviso.FABRICA[0], color_texto="#123456")
+        estilo = dict(estilos_aviso.clasico(), color_texto="#123456")
         self.assertIn("#123456", descripcion_estilo.describir(estilo))
 
     def test_p6_los_decimales_van_con_coma(self):
-        estilo = dict(estilos_aviso.FABRICA[0], tamano=4.5)
+        estilo = dict(estilos_aviso.clasico(), tamano=4.5)
         self.assertIn("4,5 %", descripcion_estilo.describir(estilo))
 
     def test_p6_agrega_el_aviso_de_contraste_cuando_lo_hay(self):
-        estilo = dict(estilos_aviso.FABRICA[0], color_texto="#FFFF00",
+        estilo = dict(estilos_aviso.clasico(), color_texto="#FFFF00",
                       color_fondo="#FFFFFF", opacidad_fondo=100,
                       ancho_contorno=0)
         aviso = estilos_aviso.aviso_contraste(estilo)
@@ -36,7 +36,7 @@ class TestDescripcion(unittest.TestCase):
         self.assertIn(aviso, descripcion_estilo.describir(estilo))
 
     def test_p6_sin_contraste_bajo_no_agrega_aviso(self):
-        texto = descripcion_estilo.describir(estilos_aviso.FABRICA[0])
+        texto = descripcion_estilo.describir(estilos_aviso.clasico())
         self.assertNotIn("contraste", texto.lower())
 
 

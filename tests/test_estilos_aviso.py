@@ -18,12 +18,14 @@ CLAVES_DEL_ESTILO = {
 
 
 class TestFabrica(unittest.TestCase):
-    def test_cuatro_estilos_con_sus_claves_y_nombres(self):
+    def test_cinco_estilos_con_sus_claves_y_nombres(self):
         estilos = estilos_aviso.FABRICA
         self.assertEqual([estilo["clave"] for estilo in estilos],
-                         ["clasico", "banda", "tarjeta", "alto_contraste"])
+                         ["guyrapu", "clasico", "banda", "tarjeta",
+                          "alto_contraste"])
         self.assertEqual([estilo["nombre"] for estilo in estilos],
-                         ["Clásico", "Banda", "Tarjeta", "Alto contraste"])
+                         ["Guyrapu", "Clásico", "Banda", "Tarjeta",
+                          "Alto contraste"])
 
     def test_cada_estilo_tiene_las_claves_del_diseno(self):
         for estilo in estilos_aviso.FABRICA:
@@ -31,7 +33,14 @@ class TestFabrica(unittest.TestCase):
                 self.assertEqual(set(estilo), CLAVES_DEL_ESTILO)
 
     def test_valores_del_diseno(self):
-        clasico, banda, tarjeta, contraste = estilos_aviso.FABRICA
+        guyrapu, clasico, banda, tarjeta, contraste = estilos_aviso.FABRICA
+        self.assertEqual(
+            (guyrapu["fuente"], guyrapu["tamano"], guyrapu["negrita"],
+             guyrapu["color_texto"], guyrapu["ancho_contorno"],
+             guyrapu["color_fondo"], guyrapu["opacidad_fondo"],
+             guyrapu["alineacion"], guyrapu["zona"]),
+            ("Atkinson Hyperlegible Next", 4, False, "#FFFFFF", 0,
+             "#0A3634", 93, "izquierda", "automatica"))
         self.assertEqual(
             (clasico["fuente"], clasico["tamano"], clasico["negrita"],
              clasico["color_texto"], clasico["color_contorno"],
@@ -69,7 +78,8 @@ class TestFabrica(unittest.TestCase):
         usuario = [dict(estilos_aviso.FABRICA[0], clave="mio", nombre="Mío")]
         todos = estilos_aviso.todos(usuario)
         self.assertEqual([estilo["clave"] for estilo in todos],
-                         ["clasico", "banda", "tarjeta", "alto_contraste", "mio"])
+                         ["guyrapu", "clasico", "banda", "tarjeta",
+                          "alto_contraste", "mio"])
         self.assertIsNot(todos[0], estilos_aviso.FABRICA[0])
         self.assertIsNot(todos[-1], usuario[0])
 
@@ -308,8 +318,8 @@ class TestFondo(unittest.TestCase):
 
 
 class TestColores(unittest.TestCase):
-    def test_doce_colores_con_nombre(self):
-        self.assertEqual(len(estilos_aviso.COLORES), 12)
+    def test_trece_colores_con_nombre(self):
+        self.assertEqual(len(estilos_aviso.COLORES), 13)
         self.assertEqual(estilos_aviso.COLORES[0],
                          ("Blanco", "#FFFFFF"))
         self.assertEqual(estilos_aviso.COLORES[-1],

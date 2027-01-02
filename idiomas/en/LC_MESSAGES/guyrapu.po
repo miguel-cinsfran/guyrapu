@@ -20104,13 +20104,6 @@ msgstr "&Backup Windows voice:"
 msgid "Voz de Windows de respaldo de la voz secundaria"
 msgstr "Backup Windows voice for the secondary voice"
 
-#. Traductores: tarjeta del vídeo con una pregunta del público. {autor} es
-#. quien la hizo y {texto} su pregunta.
-#: guyrapu/ui/preguntas_en_vivo.py
-#, python-brace-format
-msgid "{autor} pregunta: {texto}"
-msgstr "{autor} asks: {texto}"
-
 #. Traductores: aviso cuando la cola de preguntas del público ya tiene su
 #. máximo.
 #: guyrapu/ui/preguntas_en_vivo.py
@@ -24050,4 +24043,33 @@ msgstr "There are no scenes. Open OBS and choose Connect."
 #: guyrapu/obs/estado_panel.py
 msgid "No hay datos de OBS. Abre OBS y elige Conectar."
 msgstr "There is no OBS data. Open OBS and choose Connect."
+
+#. Traductores: avance de una meta en curso, a la derecha de su nombre en la
+#. tarjeta. {valor} lo logrado y {objetivo} lo que hay que lograr.
+#: guyrapu/interaction/metas.py
+#, python-brace-format
+msgid "{valor} de {objetivo}"
+msgstr "{valor} of {objetivo}"
+
+#: guyrapu/obs/estilos_aviso.py
+msgid "Verde oscuro"
+msgstr "Dark green"
+
+#: guyrapu/obs/estilos_aviso.py
+msgid "Guyrapu"
+msgstr "Guyrapu"
+
+#. Traductores: tarjeta del vídeo con una pregunta del público. {usuario} es
+#. quien la hizo y {texto} su pregunta.
+#: guyrapu/ui/preguntas_en_vivo.py
+#, python-brace-format
+msgid "{usuario} pregunta: {texto}"
+msgstr "{usuario} asks: {texto}"
+
+#. Traductores: el nombre de una opción en la tarjeta de la encuesta; {numero}
+#. es su número y {opcion} su texto.
+#: guyrapu/interaction/encuestas.py
+#, python-brace-format
+msgid "{numero}. {opcion}"
+msgstr "{numero}. {opcion}"
 

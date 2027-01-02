@@ -21,7 +21,7 @@ class TestResolver(unittest.TestCase):
         return {clave: valor for clave, _nombre in estilos_aviso.TIPOS}
 
     def test_p1_sin_marcas_cada_diseno_de_fabrica_usa_su_estilo(self):
-        for diseno, esperado in (("tarjetas", "banda"),
+        for diseno, esperado in (("tarjetas", "guyrapu"),
                                  ("subtitulos", "clasico"),
                                  ("burbujas", "tarjeta")):
             with self.subTest(diseno=diseno):
@@ -30,7 +30,7 @@ class TestResolver(unittest.TestCase):
                     self._todos(esperado))
 
     def test_p1_un_diseno_propio_usa_el_estilo_de_su_base(self):
-        for base, esperado in (("tarjetas", "banda"),
+        for base, esperado in (("tarjetas", "guyrapu"),
                                ("subtitulos", "clasico"),
                                ("burbujas", "tarjeta")):
             with self.subTest(base=base):
@@ -43,7 +43,7 @@ class TestResolver(unittest.TestCase):
         propios = _propio("propio-1", "burbujas")
         self.assertEqual(
             estilo_segun_chat.resolver({}, "propio-2", propios),
-            self._todos("banda"))
+            self._todos("guyrapu"))
 
     def test_p3_respeta_lo_marcado_y_completa_solo_los_vacios(self):
         marcados = {
@@ -133,9 +133,9 @@ class TestPredeterminados(unittest.TestCase):
         p.read(paths.config_ini(), encoding="utf-8")
         self.assertEqual(p.get("sesion", "avisos_siguen_chat"), "false")
 
-    def test_p2_p3_p4_instalacion_nueva_usa_banda_y_conserva_lo_marcado(self):
+    def test_p2_p3_p4_instalacion_nueva_usa_guyrapu_y_conserva_lo_marcado(self):
         self._marcar()
-        esperado = {clave: "banda"
+        esperado = {clave: "guyrapu"
                     for clave, _nombre in estilos_aviso.TIPOS}
         esperado["comando"] = "tarjeta"
         for _ in range(2):
@@ -156,7 +156,7 @@ class TestPredeterminados(unittest.TestCase):
 
     def test_solo_lee_config_ini(self):
         self.assertEqual(
-            set(estilo_segun_chat.predeterminados().values()), {"banda"})
+            set(estilo_segun_chat.predeterminados().values()), {"guyrapu"})
         self.assertFalse(paths.config_ini().exists())
         self._config("burbujas")
         antes = paths.config_ini().read_bytes()
@@ -169,7 +169,7 @@ class TestPredeterminados(unittest.TestCase):
                 paths.config_ini().write_bytes(contenido)
                 self.assertEqual(
                     set(estilo_segun_chat.predeterminados().values()),
-                    {"banda"})
+                    {"guyrapu"})
 
     def test_lee_los_marcados_los_disenos_propios_y_los_vacios(self):
         self._config("propio-1")

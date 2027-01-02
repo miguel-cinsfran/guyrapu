@@ -1,6 +1,12 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""La escena propia de Guyrapu en OBS: tarjeta, texto y fondo, sin wx."""
+"""La escena propia de Guyrapu en OBS: la tarjeta entera, sin wx.
+
+La tarjeta es una imagen que dibuja `dibujo_tarjeta`. Hay dos entradas de
+imagen que se alternan: la nueva se carga en la que no se ve y, cuando OBS
+informa su tamaño, reemplaza a la otra. Así nunca se ve la anterior entrar
+ni parpadea al cambiar los votos.
+"""
 
 from __future__ import annotations
 
@@ -11,20 +17,18 @@ from collections import namedtuple
 from guyrapu.core import esperas, paths
 from guyrapu.core.tiempo import resolver_tiempo
 from guyrapu.interaction import zonas
-from guyrapu.obs import barras_tarjeta
-from guyrapu.obs import estilos_aviso, fondo_tarjeta, fuentes_windows
+from guyrapu.obs import dibujo_tarjeta, estilos_aviso, fuentes_windows
 from guyrapu.obs import obs_cliente
 from guyrapu.obs import tipos_obs
 from guyrapu.obs.fondo_guardado import borrar, guardar_fondo
 
-# Fijos, sin traducir: son identificadores dentro de OBS.
-ESCENA, TARJETA, TEXTO, FONDO, OPACIDAD = (
+# Fijos, sin traducir: son identificadores dentro de OBS. `TEXTO` es la fuente
+# de texto de una versión anterior: solo se busca para quitarla.
+ESCENA, TARJETA, TEXTO, FONDO, FONDO_2, OPACIDAD = (
     "Guyrapu", "Guyrapu tarjeta", "Guyrapu texto", "Guyrapu fondo",
-    "Guyrapu opacidad")
-
-_ALINEACIONES = {"izquierda": "left", "centro": "center", "derecha": "right",
-                 "left": "left", "center": "center", "right": "right"}
-
+    "Guyrapu fondo 2", "Guyrapu opacidad")
+FONDOS = (FONDO, FONDO_2)
+_ESPERA_TAMANO = 2
 
 Tarjeta = namedtuple("Tarjeta", "x y ancho alto escena aviso_fuente")
 
@@ -33,39 +37,13 @@ def _no_existe(error) -> bool:
     return str(getattr(error, "codigo", "")) == "600"
 
 
-def _color_obs(codigo) -> int:
-    """El color #RRGGBB como entero 0xAABBGGRR con alfa 255."""
-    try:
-        rojo = int(codigo[1:3], 16)
-        verde = int(codigo[3:5], 16)
-        azul = int(codigo[5:7], 16)
-    except (TypeError, ValueError, IndexError):
-        rojo = verde = azul = 0
-    return 0xFF000000 | (azul << 16) | (verde << 8) | rojo
-
-
-def _ajustes_de_estilo(estilo, fuente, tamano, ancho, alto) -> dict:
-    contorno = estilos_aviso.contorno_en_pixeles(estilo, ancho, alto)
-    return {
-        "font": {"face": fuente, "size": tamano,
-                 "flags": 1 if bool(estilo.get("negrita")) else 0},
-        "color": _color_obs(str(estilo.get("color_texto", "#FFFFFF"))),
-        "outline": contorno > 0,
-        "outline_size": contorno,
-        "outline_color": _color_obs(
-            str(estilo.get("color_contorno", "#000000"))),
-        "align": _ALINEACIONES.get(
-            str(estilo.get("alineacion", "izquierda")), "left"),
-        "valign": "top",
-    }
-
-
 class EscenaGuyrapu:
     """Arma, muestra y quita la capa propia de Guyrapu dentro de OBS."""
 
     def __init__(self, cliente):
         self._cliente = cliente
         self._escena = ""
+        self._visible = None
 
     def _pedir(self, tipo, datos=None, parada=None):
         respuesta = self._cliente.pedir(tipo, datos, parada)
@@ -94,6 +72,13 @@ class EscenaGuyrapu:
             if not _no_existe(error):
                 raise
 
+    def _borrar_entrada(self, nombre, parada) -> None:
+        try:
+            self._pedir("RemoveInput", {"inputName": nombre}, parada)
+        except obs_cliente.ObsError as error:
+            if not _no_existe(error):
+                raise
+
     def preparar(self, parada=None) -> None:
         """Deja las escenas, entradas y filtro propios, sin duplicarlos."""
         escenas = set(self._escenas(parada))
@@ -104,26 +89,29 @@ class EscenaGuyrapu:
         for nombre in self._escenas(parada):
             if nombre not in (ESCENA, TARJETA):
                 self._quitar(nombre, ESCENA, parada)
+            self._quitar(nombre, TEXTO, parada)
+        self._borrar_entrada(TEXTO, parada)
         self._asegurar_entradas(parada)
         self._asegurar_tarjeta(parada)
         self._asegurar_filtro(parada)
+        self._apagar(parada)
 
     def _asegurar_entradas(self, parada) -> None:
         entradas = {entrada.get("inputName", "") for entrada in
                     self._pedir("GetInputList",
                                 parada=parada).get("inputs", ())}
-        for nombre, tipo in ((FONDO, tipos_obs.IMAGEN),
-                             (TEXTO, tipos_obs.texto_versionado(3))):
+        for nombre in FONDOS:
             if nombre not in entradas:
                 self._pedir("CreateInput", {
                     "sceneName": TARJETA, "inputName": nombre,
-                    "inputKind": tipo, "inputSettings": {}}, parada)
+                    "inputKind": tipos_obs.IMAGEN, "inputSettings": {}},
+                    parada)
             elif self._item(TARJETA, nombre, parada) is None:
                 self._pedir("CreateSceneItem", {
                     "sceneName": TARJETA, "sourceName": nombre}, parada)
         items = {item.get("sourceName"): item
                  for item in self._items(TARJETA, parada)}
-        for nombre, indice in ((FONDO, 0), (TEXTO, 1)):
+        for indice, nombre in enumerate(FONDOS):
             item = items.get(nombre)
             if item is not None and item.get("sceneItemIndex") != indice:
                 self._pedir("SetSceneItemIndex", {
@@ -167,80 +155,58 @@ class EscenaGuyrapu:
             "sourceName": TARJETA, "filterName": OPACIDAD,
             "filterSettings": {"opacity": 1}}, parada)
 
-    def _esperar_fondo(self, estilo, parada, esperar, color_barra=None) -> None:
-        entero = _color_obs(str(estilo.get("color_fondo", "#000000")))
-        alfa = int(round(255 * float(estilo.get("opacidad_fondo", 0) or 0) / 100))
-        objetivos = [(entero & 255, entero >> 8 & 255, entero >> 16 & 255,
-                      alfa)]
-        if color_barra is not None:
-            objetivos.append((*color_barra, alfa))
-        barras_tarjeta.esperar_fondo(
-            self._pedir, FONDO, objetivos, parada, esperar)
-
-    def armar(self, texto, estilo, parada=None, esperar=time.sleep,
-              barras=None) -> Tarjeta:
-        """Deja la tarjeta lista en la escena propia, sin ponerla al frente."""
-        estilo = barras_tarjeta.estilo_con_barras(estilo, barras)
+    def armar(self, partes, estilo, parada=None,
+              esperar=time.sleep) -> Tarjeta:
+        """Deja la tarjeta lista en la imagen que no se ve, sin ponerla al frente."""
         lienzo = self._pedir("GetVideoSettings", parada=parada)
         ancho = int(lienzo.get("baseWidth") or 0)
         alto = int(lienzo.get("baseHeight") or 0)
         fuente, aviso = estilos_aviso.fuente_para(
             estilo, fuentes_windows.familias())
-        tamano = estilos_aviso.tamano_en_pixeles(estilo, ancho, alto)
-        self._pedir("SetInputSettings", {
-            "inputName": TEXTO,
-            "inputSettings": _ajustes_de_estilo(
-                estilo, fuente, tamano, ancho, alto)}, parada)
-        medida, limite, medir = self._acomodar(
-            texto, estilo, fuente, tamano, ancho, alto, parada)
-        margen_x, margen_y, ancho_tarjeta, alto_tarjeta, fondo = (
-            self._poner_fondo(estilo, texto, medida, limite, medir, tamano,
-                              ancho, alto, parada, esperar, barras))
+        dibujo = dibujo_tarjeta.dibujar(partes, estilo, fuente, ancho, alto)
         x, y = zonas.posicion(
             str(estilo.get("zona", "automatica")), ancho, alto,
-            ancho_tarjeta, alto_tarjeta)
-        self._ubicar(TEXTO, x + margen_x, y + margen_y, parada)
-        if fondo is not None:
-            self._ubicar(FONDO, x - fondo.x_tarjeta,
-                         y - fondo.y_tarjeta, parada)
-        return Tarjeta(x, y, ancho_tarjeta, alto_tarjeta, "", aviso)
-
-    def _poner_fondo(self, estilo, texto, medida, limite, medir, tamano,
-                     ancho, alto, parada, esperar, barras):
-        ancho_texto, alto_texto = medida
-        if float(estilo.get("opacidad_fondo", 0) or 0) <= 0:
-            self._habilitar(FONDO, False, parada)
-            return 0, 0, ancho_texto, alto_texto, None
-        margen_x = int(round(0.6 * tamano))
-        margen_y = int(round(0.3 * tamano))
-        ancho_tarjeta = ancho_texto + 2 * margen_x
-        alto_tarjeta = alto_texto + 2 * margen_y
-        escala = min(ancho, alto) / 1080
-        dibujadas = barras_tarjeta.calculo(
-            estilo, barras, texto, limite, medir, alto_texto,
-            ancho_tarjeta, margen_y)
-        color_barras = dibujadas[0] if dibujadas is not None else None
-        fondo = fondo_tarjeta.fondo(
-            ancho_tarjeta, alto_tarjeta,
-            str(estilo.get("color_fondo", "#000000")),
-            float(estilo.get("opacidad_fondo", 0) or 0),
-            str(estilo.get("esquinas", "rectas")) == "redondeadas",
-            bool(estilo.get("sombra", False)), escala, dibujadas)
-        firma = (tuple(barras), dibujadas) if dibujadas else None
-        ruta = guardar_fondo(
-            fondo.png, ancho_tarjeta, alto_tarjeta, estilo, escala,
-            barras=firma)
+            dibujo.ancho_tarjeta, dibujo.alto_tarjeta)
+        nueva = FONDO_2 if self._visible == FONDO else FONDO
+        ruta = guardar_fondo(dibujo.png)
         self._pedir("SetInputSettings", {
-            "inputName": FONDO,
-            "inputSettings": {"file": str(ruta)}}, parada)
-        self._habilitar(FONDO, True, parada)
-        self._esperar_fondo(estilo, parada, esperar, color_barras)
-        return margen_x, margen_y, ancho_tarjeta, alto_tarjeta, fondo
+            "inputName": nueva, "inputSettings": {"file": str(ruta)}},
+            parada)
+        self._esperar_tamano(nueva, dibujo, parada, esperar)
+        self._ubicar(nueva, x - dibujo.x_tarjeta, y - dibujo.y_tarjeta,
+                     parada)
+        self._habilitar(nueva, True, parada)
+        anterior, self._visible = self._visible, nueva
+        if anterior is not None:
+            self._vaciar(anterior, parada)
+        return Tarjeta(x, y, dibujo.ancho_tarjeta, dibujo.alto_tarjeta, "",
+                       aviso)
 
-    def mostrar(self, texto, estilo, parada=None, esperar=time.sleep,
-                barras=None) -> Tarjeta:
+    def _esperar_tamano(self, fuente, dibujo, parada, esperar) -> None:
+        """Espera a que OBS informe el tamaño de la imagen nueva.
+
+        OBS descarga el archivo antes de informarlo. Si en el plazo no llega,
+        se sigue igual, como se hacía con el texto.
+        """
+        item = self._item(TARJETA, fuente, parada)
+
+        def consultar():
+            datos = self._pedir("GetSceneItemTransform", {
+                "sceneName": TARJETA,
+                "sceneItemId": item["sceneItemId"]}, parada)
+            transformacion = datos.get("sceneItemTransform", {})
+            return (int(round(float(transformacion.get("sourceWidth") or 0))),
+                    int(round(float(transformacion.get("sourceHeight") or 0))))
+
+        esperas.esperar(
+            consultar, lambda medida: medida == (dibujo.ancho, dibujo.alto),
+            cadencia=esperas.Fija(0.02), plazo=_ESPERA_TAMANO, parada=parada,
+            tiempo=resolver_tiempo(None, esperar))
+
+    def mostrar(self, partes, estilo, parada=None,
+                esperar=time.sleep) -> Tarjeta:
         """Arma la tarjeta con el estilo y la pone encima de lo que está al aire."""
-        tarjeta = self.armar(texto, estilo, parada, esperar, barras)
+        tarjeta = self.armar(partes, estilo, parada, esperar)
         self._visible_tarjeta(True, parada)
         escena = self._al_frente(parada)
         self._escena = escena
@@ -251,46 +217,10 @@ class EscenaGuyrapu:
         self._visible_tarjeta(False, parada)
         self._escena = self._al_frente(parada)
 
-    def _acomodar(self, texto, estilo, fuente, tamano, ancho, alto,
-                  parada) -> tuple:
-        medir = fuentes_windows.medidor(
-            fuente, tamano, bool(estilo.get("negrita")))
-        margen_x = (int(round(0.6 * tamano))
-                    if float(estilo.get("opacidad_fondo", 0) or 0) > 0 else 0)
-        cabe = max(1, zonas.area_segura(ancho, alto)[2] - 2 * margen_x)
-        limite = cabe
-        for _intento in range(4):
-            lineas = fuentes_windows.partir_en_lineas(texto, limite, medir)
-            self._pedir("SetInputSettings", {
-                "inputName": TEXTO,
-                "inputSettings": {"text": "\n".join(lineas)}}, parada)
-            medida = self._medir_texto(parada)
-            if medida[0] <= cabe:
-                break
-            limite = max(1, int(limite * 0.9))
-        return medida, limite, medir
-
-    def _medir_texto(self, parada) -> tuple:
-        item = self._item(TARJETA, TEXTO, parada)
-        anterior = [None]
-
-        def consultar():
-            datos = self._pedir("GetSceneItemTransform", {
-                "sceneName": TARJETA,
-                "sceneItemId": item["sceneItemId"]}, parada)
-            transformacion = datos.get("sceneItemTransform", {})
-            medida = (int(round(float(transformacion.get("sourceWidth") or 0))),
-                      int(round(float(transformacion.get("sourceHeight") or 0))))
-            estable = medida == anterior[0] and all(medida)
-            anterior[0] = medida
-            return medida, estable
-
-        return esperas.esperar(
-            consultar, lambda resultado: resultado[1], cadencia=esperas.Fija(0.05),
-            plazo=2, tiempo=resolver_tiempo(None, time.sleep)).valor[0]
-
     def _habilitar(self, fuente, visible, parada) -> None:
         item = self._item(TARJETA, fuente, parada)
+        if item is None:
+            return
         self._pedir("SetSceneItemEnabled", {
             "sceneName": TARJETA, "sceneItemId": item["sceneItemId"],
             "sceneItemEnabled": visible}, parada)
@@ -302,6 +232,21 @@ class EscenaGuyrapu:
             "sceneItemTransform": {
                 "positionX": int(x), "positionY": int(y),
                 "alignment": 5, "scaleX": 1, "scaleY": 1}}, parada)
+
+    def _vaciar(self, fuente, parada) -> None:
+        """Apaga una imagen y la deja sin archivo, para que no se vea lo anterior."""
+        try:
+            self._habilitar(fuente, False, parada)
+            self._pedir("SetInputSettings", {
+                "inputName": fuente, "inputSettings": {"file": ""}}, parada)
+        except obs_cliente.ObsError as error:
+            if not _no_existe(error):
+                raise
+
+    def _apagar(self, parada) -> None:
+        for fuente in FONDOS:
+            self._vaciar(fuente, parada)
+        self._visible = None
 
     def en_el_programa(self, parada=None) -> bool:
         """Si la escena de Guyrapu está puesta en la que sale al aire."""
@@ -331,31 +276,31 @@ class EscenaGuyrapu:
         return programa
 
     def ocultar(self, parada=None) -> None:
-        """Saca la escena de Guyrapu de donde la puso `mostrar`."""
+        """Saca la escena de Guyrapu de donde la puso `mostrar` y vacía las imágenes."""
         escena = self._escena
         self._escena = ""
         if escena:
             self._quitar(escena, ESCENA, parada)
+        self._apagar(parada)
 
     def quitar_todo(self, parada=None, esperar=time.sleep) -> None:
         """Deja OBS como si Guyrapu nunca hubiera mostrado nada."""
         # Import diferido: medio_obs toma ESCENA de este módulo.
         from guyrapu.obs import medio_obs
         self._escena = ""
+        self._visible = None
         for escena in self._escenas(parada):
             self._quitar(escena, ESCENA, parada)
         for tipo, datos in (
                 ("RemoveScene", {"sceneName": ESCENA}),
-                ("RemoveScene", {"sceneName": TARJETA}),
-                ("RemoveInput", {"inputName": TEXTO}),
-                ("RemoveInput", {"inputName": FONDO}),
-                ("RemoveInput", {"inputName": medio_obs.IMAGEN}),
-                ("RemoveInput", {"inputName": medio_obs.MEDIO})):
+                ("RemoveScene", {"sceneName": TARJETA})):
             try:
                 self._pedir(tipo, datos, parada)
             except obs_cliente.ObsError as error:
                 if not _no_existe(error):
                     raise
+        for nombre in (TEXTO, FONDO, FONDO_2, medio_obs.IMAGEN, medio_obs.MEDIO):
+            self._borrar_entrada(nombre, parada)
         carpeta = paths.fondos_de_avisos()
         if carpeta.is_dir():
             for ruta in carpeta.glob("*.png"):

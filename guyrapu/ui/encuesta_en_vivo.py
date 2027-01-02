@@ -250,7 +250,7 @@ class SesionEncuesta:
             texto=encuestas.texto_en_video(self.encuesta, ahora),
             segundos=0,
             datos={"estilo": self._estilo,
-                   "barras": encuestas.barras_en_video(self.encuesta)})
+                   "partes": encuestas.partes_en_video(self.encuesta, ahora)})
 
     def _pieza_resultado(self, encuesta):
         return Pieza(
@@ -258,7 +258,7 @@ class SesionEncuesta:
             texto=encuestas.resultado_en_video(encuesta),
             segundos=SEGUNDOS_RESULTADO,
             datos={"estilo": self._estilo,
-                   "barras": encuestas.barras_en_video(encuesta)})
+                   "partes": encuestas.partes_resultado(encuesta)})
 
     def _arrancar_timer(self) -> None:
         if self._timer is None:

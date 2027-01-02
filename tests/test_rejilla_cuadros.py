@@ -122,8 +122,8 @@ class BaseRejilla(unittest.TestCase):
 class TestP1Celdas(BaseRejilla):
 
     def test_p1_los_cinco_cuadros_usan_la_misma_rejilla(self):
-        self.assertEqual(formulario.ANCHO_CELDA, 228)
-        self.assertEqual(formulario.ANCHO_COLUMNA, 472)
+        self.assertEqual(formulario.ANCHO_CELDA, 256)
+        self.assertEqual(formulario.ANCHO_COLUMNA, 528)
         self.assertEqual(formulario.ENTRE_COLUMNAS_DE_CUADRO, 24)
         izquierda = formulario.MARGEN
         derecha = formulario.MARGEN + formulario.ANCHO_COLUMNA + 24
@@ -448,7 +448,7 @@ class TestP4P5P6Textos(BaseRejilla):
         self.assertEqual(rect_alineacion.y, rect_zona.y)
         self.assertGreater(rect_alineacion.y,
                            titulos["Posición"].GetPosition().y)
-        texto = descripcion_estilo.describir(estilos_aviso.FABRICA[0])
+        texto = descripcion_estilo.describir(estilos_aviso.clasico())
         self.assertIn("Según la orientación del vídeo", texto)
         self.assertIn("5 % del lado menor del vídeo", texto)
 

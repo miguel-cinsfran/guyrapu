@@ -275,7 +275,8 @@ class TestTarjeta(Base):
         pieza = self._piezas()[0]
         self.assertEqual(pieza.segundos, 10)
         self.assertNotIn("medio", pieza.datos)
-        self.assertEqual(pieza.datos["barras"], [1.0])
+        self.assertEqual([renglon.fraccion for renglon in pieza.datos["partes"]],
+                         [1.0])
 
     def test_p3_un_festejo_que_ya_no_esta_sale_sin_medio(self):
         self._guardar(_meta(objetivo=1, festejo="fuegos"))
@@ -344,7 +345,8 @@ class TestMetasEnElVideo(Base):
         self.assertEqual(pieza.tipo, "metas")
         self.assertEqual(pieza.texto, "Risa: 0 de 10\nViaje: 0 de 5")
         self.assertEqual(pieza.datos["estilo"], "banda")
-        self.assertEqual(pieza.datos["barras"], [0.0, 0.0])
+        self.assertEqual([renglon.fraccion for renglon in pieza.datos["partes"]],
+                         [0.0, 0.0])
         self.assertEqual(pieza.segundos, 0)
 
     def test_p2_una_meta_apagada_o_sin_en_video_no_entra_en_la_pieza(self):

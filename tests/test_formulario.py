@@ -87,7 +87,7 @@ class TestMedidas(BaseMedidas):
         self.assertEqual(formulario.CONTROL_A_ETIQUETA, 12)
         self.assertEqual(formulario.ANTES_DE_TITULO, 28)
         self.assertEqual(formulario.ANCHO_MINIMO, 440)
-        self.assertEqual(formulario.ANCHO_COLUMNA, 472)
+        self.assertEqual(formulario.ANCHO_COLUMNA, 528)
         self.assertEqual(formulario.ANCHO_NUMERICO, 96)
         self.assertEqual(formulario.ENTRE_COLUMNAS, 16)
         self.assertEqual(formulario.ENTRE_COLUMNAS_DE_CUADRO, 24)
@@ -293,6 +293,14 @@ class TestMedidas(BaseMedidas):
         self.assertEqual(uno.GetMinSize().width, formulario.ANCHO_CELDA)
         self.assertEqual(dos.GetMinSize().width, formulario.ANCHO_CELDA)
         self.assertLess(ancho_uno, uno.GetBestSize().width)
+
+    def test_el_predeterminado_del_estilo_entra_sin_cortarse(self):
+        # Sin celda, para medir lo que el desplegable pide de verdad.
+        suelto = wx.Choice(self.panel, choices=[
+            "Predeterminado (Guyrapu)", "Clásico"])
+        pide = suelto.GetBestSize().width
+        self.assertLessEqual(pide, formulario.ANCHO_CELDA,
+                             "el desplegable pide %s px" % pide)
 
     def test_las_casillas_se_separan_ocho_pixeles(self):
         una = wx.CheckBox(self.panel, label="Una")

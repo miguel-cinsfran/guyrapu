@@ -94,8 +94,11 @@ class DisparadoresEnVivo:
         if tarjeta:
             texto = disparadores.texto_de_tarjeta(
                 disparador, evento, contador, self._palabras_bloqueadas)
+            partes = disparadores.partes_de_tarjeta(
+                disparador, evento, contador, self._palabras_bloqueadas)
         else:
             texto = ""
+            partes = ()
         al_video, al_chat = self._destinos(disparador, evento, ahora)
         rastro_en_vivo.escribir(rastro_en_vivo.alerta(
             disparador.nombre, evento.tipo, al_video, al_chat))
@@ -109,7 +112,8 @@ class DisparadoresEnVivo:
                 nombre=disparador.nombre, usuario=evento.autor)
             anunciar_con_sonido(frase, "alerta_en_video")
         segundos = disparador.segundos
-        datos = {"estilo": disparador.estilo, "nombre": disparador.nombre}
+        datos = {"estilo": disparador.estilo, "nombre": disparador.nombre,
+                 "partes": partes}
         datos, segundos = medio_en_video.con_medio(datos, segundos, medio)
         pieza = Pieza(tipo="disparador", texto=texto, segundos=segundos,
                       datos=datos)

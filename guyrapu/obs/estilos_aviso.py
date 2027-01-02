@@ -59,6 +59,7 @@ COLORES = (
     (N_("Azul"), "#1E64C8"),
     (N_("Celeste"), "#4FC3F7"),
     (N_("Verde"), "#2E9E44"),
+    (N_("Verde oscuro"), "#0A3634"),
     (N_("Gris claro"), "#D0D0D0"),
     (N_("Gris oscuro"), "#1E1E1E"),
 )
@@ -66,6 +67,26 @@ COLORES = (
 # La tupla de fábrica no se modifica: quien la pide recibe copias.
 # Traductores: nombres de los estilos de aviso de fábrica.
 FABRICA = (
+    {
+        "clave": "guyrapu",
+        "nombre": N_("Guyrapu"),
+        "fuente": "Atkinson Hyperlegible Next",
+        "tamano": 4,
+        "negrita": False,
+        "color_texto": "#FFFFFF",
+        "color_contorno": "#000000",
+        "ancho_contorno": 0,
+        "color_fondo": "#0A3634",
+        "opacidad_fondo": 93,
+        "alineacion": "izquierda",
+        "zona": "automatica",
+        "entrada": "suave",
+        "salida": "fundido",
+        "ms_entrada": 350,
+        "ms_salida": 250,
+        "esquinas": "redondeadas",
+        "sombra": True,
+    },
     {
         "clave": "clasico",
         "nombre": N_("Clásico"),
@@ -352,12 +373,18 @@ def todos(usuario) -> list[dict]:
                                                    for estilo in usuario]
 
 
+def clasico() -> dict:
+    """Una copia del estilo Clásico, el de respaldo."""
+    return dict(next(estilo for estilo in FABRICA
+                     if estilo["clave"] == "clasico"))
+
+
 def buscar(clave, usuario) -> dict:
     """El estilo con esa clave o el Clásico si no existe."""
     for estilo in todos(usuario):
         if estilo["clave"] == clave:
             return estilo
-    return dict(FABRICA[0])
+    return clasico()
 
 
 def buscar_para(clave, tipo, usuario, por_tipo) -> dict:

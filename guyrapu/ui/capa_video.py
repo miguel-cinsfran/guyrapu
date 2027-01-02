@@ -16,6 +16,7 @@ import wx
 from guyrapu.core import diagnostico, paths
 from guyrapu.core.idioma import _
 from guyrapu.interaction import ajustes_interaccion, medio_en_video
+from guyrapu.interaction import partes_tarjeta
 from guyrapu.interaction import medios, rastro_en_vivo
 from guyrapu.interaction.cola_pantalla import ColaPantalla, Pieza
 from guyrapu.music import atenuacion
@@ -225,7 +226,7 @@ class CapaVideo:
                      "Elimínala de esa escena en OBS y vuelve a "
                      "intentarlo."), True
         self._asegurar()
-        tarjeta = self._escena.armar(texto, estilo)
+        tarjeta = self._escena.armar(partes_tarjeta.de_texto(texto), estilo)
         return revision_tarjeta.revisar(
             tarjeta, self._ancho, self._alto, estilo), False
 
@@ -293,8 +294,7 @@ class CapaVideo:
         if not self._animar(ordenes_animador.ocultar_antes(
                 self._elemento, self._ancho)):
             raise RuntimeError("OBS no ocultó la tarjeta antes de mostrarla")
-        self._escena.mostrar(pieza.texto, estilo,
-                             barras=pieza.datos.get("barras"))
+        self._escena.mostrar(partes_tarjeta.de_pieza(pieza), estilo)
         if not self._animar(ordenes_animador.entrada(
                 self._elemento, estilo, self._ancho, self._alto)):
             raise RuntimeError("OBS no terminó la entrada de la tarjeta")
@@ -302,8 +302,7 @@ class CapaVideo:
     def _actualizar(self, pieza):
         estilo = self._estilo(pieza)
         self._asegurar()
-        self._escena.mostrar(pieza.texto, estilo,
-                             barras=pieza.datos.get("barras"))
+        self._escena.mostrar(partes_tarjeta.de_pieza(pieza), estilo)
 
     def _ocultar(self, pieza):
         if not self._preparado:

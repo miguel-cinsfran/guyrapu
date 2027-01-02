@@ -276,7 +276,7 @@ class PanelEstilos(PanelDeLista):
     def _incorporar(self, elementos):
         nuevos = []
         for elemento in elementos:
-            estilo = dict(estilos_aviso.FABRICA[0], **elemento)
+            estilo = dict(estilos_aviso.clasico(), **elemento)
             nombre = str(estilo.get("nombre", "")).strip()
             if any(_mismo_nombre(nombre, otro)
                    for otro in estilos_aviso.FABRICA):

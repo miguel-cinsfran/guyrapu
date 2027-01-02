@@ -44,7 +44,7 @@ class DialogoEstilo(CuadroEdicion):
     def __init__(self, padre, estilo, otros):
         self._otros = list(otros)
         self._base = (dict(estilo) if estilo
-                      else dict(estilos_aviso.FABRICA[0], nombre="", clave=""))
+                      else dict(estilos_aviso.clasico(), nombre="", clave=""))
         self._clave = (self._base.get("clave", "") if estilo
                        else clave_nueva(self._otros))
         super().__init__(

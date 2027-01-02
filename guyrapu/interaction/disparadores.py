@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from guyrapu.core import avisos_tiktok, plataformas
 from guyrapu.core.idioma import N_, _
 from guyrapu.interaction import comandos, contenido, filtro_publico, informe_ensayo
+from guyrapu.interaction import partes_tarjeta
 from guyrapu.interaction.texto import normalizar
 
 CUANDOS = ("evento",)
@@ -143,20 +144,37 @@ def _nombre_del_regalo(disparador: Disparador, evento) -> str:
     return ""
 
 
-def texto_de_tarjeta(disparador: Disparador, evento, contador,
-                     bloqueadas) -> str:
-    """El texto de la tarjeta con sus variables ya llenas."""
+def _valores(disparador: Disparador, evento, contador, bloqueadas) -> dict:
+    """Lo que reemplaza cada variable; lo que escribe el público pasa por el filtro."""
     publico = evento.texto or ""
     if filtro_publico.es_casi_todo_simbolos(publico):
         publico = ""
-    publico = filtro_publico.tapar(publico, bloqueadas)[:100]
-    texto = (disparador.tarjeta or "").replace(
-        "{usuario}",
-        filtro_publico.tapar(evento.autor or "", bloqueadas))
-    texto = texto.replace("{cantidad}", evento.monto or "")
-    texto = texto.replace("{regalo}", _nombre_del_regalo(disparador, evento))
-    texto = texto.replace("{contador}", str(contador))
-    return texto.replace("{texto}", publico)
+    return {
+        "usuario": filtro_publico.tapar(evento.autor or "", bloqueadas),
+        "cantidad": evento.monto or "",
+        "regalo": _nombre_del_regalo(disparador, evento),
+        "contador": str(contador),
+        "texto": filtro_publico.tapar(publico, bloqueadas)[:100],
+    }
+
+
+def texto_de_tarjeta(disparador: Disparador, evento, contador,
+                     bloqueadas) -> str:
+    """El texto de la tarjeta con sus variables ya llenas."""
+    valores = _valores(disparador, evento, contador, bloqueadas)
+    texto = (disparador.tarjeta or "").replace("{usuario}", valores["usuario"])
+    texto = texto.replace("{cantidad}", valores["cantidad"])
+    texto = texto.replace("{regalo}", valores["regalo"])
+    texto = texto.replace("{contador}", valores["contador"])
+    return texto.replace("{texto}", valores["texto"])
+
+
+def partes_de_tarjeta(disparador: Disparador, evento, contador,
+                      bloqueadas) -> tuple:
+    """La tarjeta en renglones, con el nombre y la cantidad destacados."""
+    return partes_tarjeta.de_plantilla(
+        disparador.tarjeta or "",
+        _valores(disparador, evento, contador, bloqueadas))
 
 
 def _error_de_nombre(disparador: Disparador, otros) -> tuple[str, str]:

@@ -179,7 +179,7 @@ class TestCampos(BaseCuadro):
     def test_p3_la_eleccion_empieza_por_el_predeterminado(self):
         cuadro = self._cuadro()
         self.assertEqual(cuadro.cho_estilo.GetString(0),
-                         "Predeterminado (Banda)")
+                         "Predeterminado (Guyrapu)")
         self.assertEqual(cuadro.cho_estilo.GetSelection(), 0)
         self.assertEqual(cuadro.datos()["estilo"], "")
 
@@ -193,7 +193,7 @@ class TestCampos(BaseCuadro):
     def test_p3_elegir_predeterminado_guarda_el_estilo_vacio(self):
         cuadro = self._cuadro(
             {"nombre": "regalo", "estilo": "banda", "tarjeta": "Gracias"})
-        self.assertEqual(cuadro.cho_estilo.GetSelection(), 2)
+        self.assertEqual(cuadro.cho_estilo.GetSelection(), 3)
         cuadro.cho_estilo.SetSelection(0)
         self.assertEqual(cuadro.datos()["estilo"], "")
 

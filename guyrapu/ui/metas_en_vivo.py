@@ -135,7 +135,7 @@ class MetasEnVivo:
         segundos = SEGUNDOS
         datos = {"estilo": meta.estilo, "nombre": meta.nombre}
         datos, segundos = medio_en_video.con_medio(datos, segundos, medio)
-        datos["barras"] = metas.barras_en_video([progreso])
+        datos["partes"] = metas.partes_en_video([progreso])
         pieza = Pieza(tipo="meta", texto=metas.texto(meta, progreso.valor),
                       segundos=segundos, datos=datos)
         gui_envio_chat.capa_de_video(self._frame).agregar_pieza(pieza)
@@ -154,7 +154,7 @@ class MetasEnVivo:
         pieza = Pieza(
             tipo="metas", texto=texto, segundos=0,
             datos={"estilo": fijas[0].meta.estilo,
-                   "barras": metas.barras_en_video(fijas)})
+                   "partes": metas.partes_en_video(fijas)})
         capa = gui_envio_chat.capa_de_video(self._frame)
         if self._fijada is None:
             self._fijada = pieza

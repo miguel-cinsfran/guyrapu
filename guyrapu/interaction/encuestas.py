@@ -11,6 +11,8 @@ from __future__ import annotations
 from guyrapu.core.idioma import _, ngettext
 from guyrapu.interaction import comandos
 from guyrapu.interaction.evento import persona
+from guyrapu.interaction.partes_tarjeta import (
+    SECUNDARIO, TITULO, Renglon, Tramo)
 
 
 MINIMO_OPCIONES = 2
@@ -161,39 +163,66 @@ def _texto_para_votar(encuesta) -> str:
         opciones=_unir_o(numeros))
 
 
-def texto_en_video(encuesta, ahora) -> str:
-    """La encuesta abierta tal como se ve en el vídeo, en renglones."""
+def _ultima_linea(encuesta, ahora) -> str:
     ultima = _texto_para_votar(encuesta)
     if encuesta.abierta(ahora) and encuesta.segundos is not None:
         restante = encuesta.segundos_restantes(ahora)
         ultima += " " + ngettext(
             "Queda {n} segundo.", "Quedan {n} segundos.",
             restante).format(n=restante)
+    return ultima
+
+
+def texto_en_video(encuesta, ahora) -> str:
+    """La encuesta abierta tal como se ve en el vídeo, en renglones."""
     return "\n".join([encuesta.pregunta, *_lineas_opciones(encuesta),
-                      ultima])
+                      _ultima_linea(encuesta, ahora)])
+
+
+def _final(encuesta) -> str:
+    ganadoras = encuesta.ganadoras()
+    if not ganadoras:
+        return _("Nadie votó.")
+    if len(ganadoras) == 1:
+        return _("Ganó {opcion}.").format(
+            opcion=encuesta.opciones[ganadoras[0] - 1])
+    nombres = [encuesta.opciones[numero - 1] for numero in ganadoras]
+    return _("Empate entre {opciones}.").format(opciones=_unir_y(nombres))
 
 
 def resultado_en_video(encuesta) -> str:
     """El resultado de la encuesta tal como se ve en el vídeo."""
-    ganadoras = encuesta.ganadoras()
-    if not ganadoras:
-        final = _("Nadie votó.")
-    elif len(ganadoras) == 1:
-        final = _("Ganó {opcion}.").format(
-            opcion=encuesta.opciones[ganadoras[0] - 1])
-    else:
-        nombres = [encuesta.opciones[numero - 1] for numero in ganadoras]
-        final = _("Empate entre {opciones}.").format(
-            opciones=_unir_y(nombres))
-    return "\n".join([encuesta.pregunta, *_lineas_opciones(encuesta), final])
+    return "\n".join([encuesta.pregunta, *_lineas_opciones(encuesta),
+                      _final(encuesta)])
 
 
-def barras_en_video(encuesta) -> list:
-    """La fracción de cada renglón de la encuesta en el vídeo."""
+def _renglones_opciones(encuesta) -> list:
     total = encuesta.total()
-    fracciones = [votos / total if total else 0.0
-                  for votos in encuesta.votos()]
-    return [None, *fracciones, None]
+    renglones = []
+    for numero, (opcion, votos) in enumerate(
+            zip(encuesta.opciones, encuesta.votos()), 1):
+        renglones.append(Renglon(
+            (Tramo(
+                # Traductores: el nombre de una opción en la tarjeta de la encuesta; {numero} es su número y {opcion} su texto.
+                _("{numero}. {opcion}").format(numero=numero, opcion=opcion)),),
+            valor=ngettext("{n} voto", "{n} votos", votos).format(n=votos),
+            fraccion=votos / total if total else 0.0))
+    return renglones
+
+
+def partes_en_video(encuesta, ahora) -> tuple:
+    """La encuesta abierta en renglones, con su barra debajo de cada opción."""
+    return (Renglon((Tramo(encuesta.pregunta, TITULO),)),
+            *_renglones_opciones(encuesta),
+            Renglon((Tramo(_ultima_linea(encuesta, ahora), SECUNDARIO),),
+                    escala=0.8))
+
+
+def partes_resultado(encuesta) -> tuple:
+    """El resultado de la encuesta en renglones, con el final en negrita."""
+    return (Renglon((Tramo(encuesta.pregunta, TITULO),)),
+            *_renglones_opciones(encuesta),
+            Renglon((Tramo(_final(encuesta), TITULO),)))
 
 
 def validar_encuesta(pregunta, opciones) -> str:

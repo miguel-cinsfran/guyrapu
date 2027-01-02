@@ -12,22 +12,35 @@ from pathlib import Path
 from unittest import mock
 
 from guyrapu.core import paths
-from guyrapu.core.tiempo import TiempoDoble
-from guyrapu.obs import (barras_tarjeta, escena_guyrapu, estilos_aviso,
-                         fondo_guardado, fondo_tarjeta)
-from guyrapu.obs import fuentes_windows, medio_obs
+from guyrapu.interaction import zonas
+from guyrapu.obs import (dibujo_tarjeta, escena_guyrapu, estilos_aviso,
+                         fondo_guardado, fuentes_windows, medio_obs)
 from guyrapu.obs.obs_cliente import ObsError
 
 
 TEXTO = escena_guyrapu.TEXTO
 FONDO = escena_guyrapu.FONDO
+FONDO_2 = escena_guyrapu.FONDO_2
 TARJETA = escena_guyrapu.TARJETA
 ESCENA = escena_guyrapu.ESCENA
 OPACIDAD = escena_guyrapu.OPACIDAD
 
 
+def _png(ancho, alto, extra=b""):
+    """Un PNG de cabecera real: OBS y el cliente falso leen su tamaño."""
+    cabecera = (b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + b"IHDR"
+                + struct.pack(">II", ancho, alto) + b"\x08\x06\x00\x00\x00")
+    return cabecera + b"\x00" * 4 + extra
+
+
 class ClienteFalso:
-    """Guarda cada pedido y responde como OBS, con escenas y entradas."""
+    """Guarda cada pedido y responde como OBS, con escenas y entradas.
+
+    `retraso` cuenta cuántas consultas de tamaño responden 0 después de que
+    se cambia el archivo de una imagen, como hace OBS al descargarlo. Al
+    quitar una entrada deja sus elementos en las escenas, como OBS cuando
+    siguen en otra escena.
+    """
 
     def __init__(self, ancho=1000, alto=1000, programa="Juego"):
         self.ancho = ancho
@@ -37,12 +50,9 @@ class ClienteFalso:
         self.entradas = {}
         self.filtros = {}
         self.llamadas = []
-        self.ancho_por_caracter = 10
-        self.alto_de_linea = 20
-        self.fondo_pixel = (255, 255, 255, 230)
-        self.fondo_bits = 32
+        self.retraso = 0
+        self.pendientes = {}
         self.fondo_consultas = 0
-        self.fondo_falla = 0
         self._siguiente = 1
 
     def pedir(self, tipo, datos=None, parada=None):
@@ -62,13 +72,17 @@ class ClienteFalso:
     def fuentes_de(self, escena):
         return [item["sourceName"] for item in self.escenas[escena]]
 
-    def _item(self, fuente, transformacion=None):
+    def id_de(self, escena, fuente):
+        return next(item["sceneItemId"] for item in self.escenas[escena]
+                    if item["sourceName"] == fuente)
+
+    def _item(self, fuente):
         item = {
             "sceneItemId": self._siguiente,
             "sceneItemIndex": 0,
             "sourceName": fuente,
             "sceneItemEnabled": True,
-            "sceneItemTransform": transformacion or {
+            "sceneItemTransform": {
                 "positionX": 0, "positionY": 0, "alignment": 5,
                 "scaleX": 1, "scaleY": 1},
         }
@@ -85,6 +99,17 @@ class ClienteFalso:
             if item["sceneItemId"] == datos.get("sceneItemId"):
                 return item
         raise ObsError("no existe", 600)
+
+    def _medida(self, fuente):
+        if self.pendientes.get(fuente, 0) > 0:
+            self.pendientes[fuente] -= 1
+            return 0, 0
+        ruta = self.entradas[fuente]["inputSettings"].get("file", "")
+        if not ruta:
+            return 0, 0
+        with open(ruta, "rb") as archivo:
+            cabecera = archivo.read(24)
+        return struct.unpack(">II", cabecera[16:24])
 
     def _GetSceneList(self, datos):
         return {"scenes": [{"sceneName": nombre}
@@ -162,15 +187,10 @@ class ClienteFalso:
     def _GetSceneItemTransform(self, datos):
         item = self._buscar(datos)
         transformacion = dict(item["sceneItemTransform"])
-        if item["sourceName"] == TEXTO:
-            texto = self.entradas.get(TEXTO, {}).get(
-                "inputSettings", {}).get("text", "")
-            lineas = str(texto).split("\n")
-            transformacion["sourceWidth"] = (
-                max((len(linea) for linea in lineas), default=0)
-                * self.ancho_por_caracter)
-            transformacion["sourceHeight"] = (
-                len(lineas) * self.alto_de_linea)
+        if item["sourceName"] in escena_guyrapu.FONDOS:
+            ancho, alto = self._medida(item["sourceName"])
+            transformacion["sourceWidth"] = ancho
+            transformacion["sourceHeight"] = alto
         return {"sceneItemTransform": transformacion}
 
     def _CreateInput(self, datos):
@@ -194,18 +214,13 @@ class ClienteFalso:
                             "inputKind": entrada["inputKind"]}
                            for nombre, entrada in self.entradas.items()]}
 
-    def _GetInputSettings(self, datos):
-        entrada = self.entradas.get(datos["inputName"])
-        if entrada is None:
-            raise ObsError("no existe", 600)
-        return {"inputSettings": dict(entrada["inputSettings"]),
-                "inputKind": entrada["inputKind"]}
-
     def _SetInputSettings(self, datos):
         entrada = self.entradas.get(datos["inputName"])
         if entrada is None:
             raise ObsError("no existe", 600)
         entrada["inputSettings"].update(datos["inputSettings"])
+        if datos["inputSettings"].get("file"):
+            self.pendientes[datos["inputName"]] = self.retraso
         return {}
 
     def _RemoveInput(self, datos):
@@ -214,10 +229,6 @@ class ClienteFalso:
             raise ObsError("no existe", 600)
         del self.entradas[nombre]
         self.filtros.pop(nombre, None)
-        for items in self.escenas.values():
-            items[:] = [item for item in items
-                        if item["sourceName"] != nombre]
-            self._renumerar(items)
         return {}
 
     def _GetSourceFilterList(self, datos):
@@ -239,42 +250,13 @@ class ClienteFalso:
                 filtro["filterSettings"].update(datos["filterSettings"])
         return {}
 
-    def _SetSourceFilterEnabled(self, datos):
-        for filtro in self.filtros.get(datos["sourceName"], ()):
-            if filtro["filterName"] == datos["filterName"]:
-                filtro["filterEnabled"] = datos["filterEnabled"]
-        return {}
-
     def _GetSourceScreenshot(self, datos):
-        if datos.get("sourceName") == FONDO:
-            self.fondo_consultas += 1
-            if self.fondo_consultas <= self.fondo_falla:
-                raise ObsError("todavía no")
-            pixel = self.fondo_pixel
-            if callable(pixel):
-                pixel = pixel(self.fondo_consultas)
-            return {"imageData": "data:image/bmp;base64,"
-                    + base64.b64encode(
-                        _bmp(pixel, self.fondo_bits)).decode("ascii")}
         return {"imageData": "data:image/png;base64,"
                 + base64.b64encode(b"PNG").decode("ascii")}
 
 
-def _bmp(pixel, bits=32):
-    rojo, verde, azul, alfa = pixel
-    if bits == 32:
-        fila = bytes((azul, verde, rojo, alfa)) * 16
-    else:
-        fila = bytes((azul, verde, rojo)) * 16
-    cuerpo = fila * 16
-    cabecera = struct.pack("<2sIHHI", b"BM", 54 + len(cuerpo), 0, 0, 54)
-    informacion = struct.pack("<IiiHHIIiiII", 40, 16, 16, 1, bits, 0,
-                              len(cuerpo), 0, 0, 0, 0)
-    return cabecera + informacion + cuerpo
-
-
 def _estilo(**cambios):
-    base = dict(estilos_aviso.FABRICA[2], zona="arriba_izquierda")
+    base = dict(estilos_aviso.clasico(), zona="arriba_izquierda")
     base.update(cambios)
     return base
 
@@ -284,32 +266,37 @@ class Base(unittest.TestCase):
         self.temporal = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporal.cleanup)
         self.carpeta = Path(self.temporal.name) / "fondos-avisos"
-        parche = mock.patch.object(paths, "fondos_de_avisos",
-                                   return_value=self.carpeta)
-        parche.start()
-        self.addCleanup(parche.stop)
-        parche = mock.patch.object(
-            fuentes_windows, "familias",
-            return_value=["Segoe UI", "Arial"])
-        parche.start()
-        self.addCleanup(parche.stop)
-        parche = mock.patch.object(
-            fuentes_windows, "medidor",
-            side_effect=lambda _familia, _tamano, _negrita: (
-                lambda texto: len(texto) * 10))
-        parche.start()
-        self.addCleanup(parche.stop)
-        parche = mock.patch.object(escena_guyrapu.time, "sleep")
-        parche.start()
-        self.addCleanup(parche.stop)
-        self.fondo = mock.Mock(return_value=fondo_tarjeta.Fondo(
-            b"PNG", 200, 80, 20, 15))
-        parche = mock.patch.object(escena_guyrapu.fondo_tarjeta, "fondo",
-                                   self.fondo)
+        for objetivo, atributo, valor in (
+                (paths, "fondos_de_avisos", self.carpeta),
+                (fuentes_windows, "familias", ["Segoe UI", "Arial"])):
+            parche = mock.patch.object(objetivo, atributo,
+                                       return_value=valor)
+            parche.start()
+            self.addCleanup(parche.stop)
+        self.dibujar = mock.Mock(side_effect=self._dibujo)
+        parche = mock.patch.object(dibujo_tarjeta, "dibujar", self.dibujar)
         parche.start()
         self.addCleanup(parche.stop)
         self.cliente = ClienteFalso()
         self.capa = escena_guyrapu.EscenaGuyrapu(self.cliente)
+
+    @staticmethod
+    def _dibujo(partes, estilo, fuente, ancho, alto):
+        # La tarjeta mide 200 por 80 y va en (20, 15) dentro de la imagen.
+        return dibujo_tarjeta.Dibujo(
+            _png(ancho, alto, repr(partes).encode()), ancho, alto,
+            20, 15, 200, 80)
+
+    def sin_espera(self, _segundos):
+        return None
+
+    def mostrar(self, texto="Hola", estilo=None):
+        return self.capa.mostrar((texto,), estilo or _estilo(),
+                                 esperar=self.sin_espera)
+
+    def armar(self, texto="Hola", estilo=None):
+        return self.capa.armar((texto,), estilo or _estilo(),
+                               esperar=self.sin_espera)
 
 
 class TestPreparar(Base):
@@ -318,7 +305,7 @@ class TestPreparar(Base):
         self.cliente.filtros[TARJETA][0]["filterSettings"]["opacity"] = 0
         self.capa.preparar()
         self.assertEqual(self.cliente.fuentes_de(ESCENA), [TARJETA])
-        self.assertEqual(self.cliente.fuentes_de(TARJETA), [FONDO, TEXTO])
+        self.assertEqual(self.cliente.fuentes_de(TARJETA), [FONDO, FONDO_2])
         filtros = self.cliente.filtros[TARJETA]
         self.assertEqual(len(filtros), 1)
         self.assertEqual(filtros[0]["filterName"], OPACIDAD)
@@ -339,208 +326,118 @@ class TestPreparar(Base):
         self.capa.preparar()
         self.assertNotIn(ESCENA, self.cliente.fuentes_de("Juego"))
 
-
-class TestMostrar(Base):
-    def test_p3_manda_estilo_y_texto_en_dos_pedidos_en_orden(self):
+    def test_p12_quita_la_fuente_de_texto_de_una_version_anterior(self):
         self.capa.preparar()
-        estilo = dict(estilos_aviso.FABRICA[0], zona="arriba_izquierda")
-        self.capa.mostrar("Hola", estilo)
-        ajustes = [datos["inputSettings"] for datos in
-                   self.cliente.pedidos("SetInputSettings")
-                   if datos["inputName"] == TEXTO]
-        self.assertEqual(len(ajustes), 2)
-        self.assertNotIn("text", ajustes[0])
-        self.assertEqual(ajustes[0]["font"],
-                         {"face": "Segoe UI", "size": 50, "flags": 1})
-        self.assertEqual(ajustes[0]["color"], 0xFFFFFFFF)
-        self.assertEqual(ajustes[0]["outline"], True)
-        self.assertEqual(ajustes[0]["outline_size"], 4)
-        self.assertEqual(ajustes[0]["outline_color"], 0xFF000000)
-        self.assertEqual(ajustes[0]["align"], "left")
-        self.assertEqual(ajustes[0]["valign"], "top")
-        self.assertEqual(ajustes[1], {"text": "Hola"})
-
-    def test_p3_sin_contorno_lo_deja_apagado(self):
+        self.cliente.entradas[TEXTO] = {
+            "inputKind": "text_gdiplus_v3", "inputSettings": {}}
+        self.cliente.agregar_item(TARJETA, TEXTO)
+        self.cliente.agregar_item("Juego", TEXTO)
         self.capa.preparar()
-        estilo = dict(estilos_aviso.FABRICA[1], zona="arriba_izquierda")
-        self.cliente.fondo_pixel = (0x1E, 0x1E, 0x1E, 217)
-        self.capa.mostrar("Hola", estilo)
-        ajustes = [datos["inputSettings"] for datos in
-                   self.cliente.pedidos("SetInputSettings")
-                   if datos["inputName"] == TEXTO][0]
-        self.assertEqual(ajustes["outline"], False)
-        self.assertEqual(ajustes["outline_size"], 0)
-
-    def test_p3_usa_segoe_ui_si_la_fuente_no_esta(self):
-        self.capa.preparar()
-        estilo = dict(estilos_aviso.FABRICA[0], fuente="No Existe",
-                      zona="arriba_izquierda")
-        tarjeta = self.capa.mostrar("Hola", estilo)
-        self.assertTrue(tarjeta.aviso_fuente)
-        ajustes = [datos["inputSettings"] for datos in
-                   self.cliente.pedidos("SetInputSettings")
-                   if datos["inputName"] == TEXTO][0]
-        self.assertEqual(ajustes["font"]["face"], "Segoe UI")
-
-    def test_p4_parte_y_vuelve_a_partir_hasta_tres_veces(self):
-        self.capa.preparar()
-        self.cliente.ancho_por_caracter = 20
-        limites = []
-        original = fuentes_windows.partir_en_lineas
-
-        def partir(texto, ancho, medir):
-            limites.append(ancho)
-            return original(texto, ancho, medir)
-
-        with mock.patch.object(fuentes_windows, "partir_en_lineas", partir):
-            self.capa.mostrar("palabra " * 30,
-                              dict(estilos_aviso.FABRICA[0],
-                                   zona="arriba_izquierda"))
-        self.assertEqual(limites, [800, 720, 648, 583])
-        textos = [datos["inputSettings"] for datos in
-                  self.cliente.pedidos("SetInputSettings")
-                  if datos["inputName"] == TEXTO
-                  and "text" in datos["inputSettings"]]
-        self.assertEqual(len(textos), 4)
-
-    def test_p5_mide_la_tarjeta_y_escribe_el_fondo(self):
-        self.capa.preparar()
-        estilo = _estilo()
-        tarjeta = self.capa.mostrar("Hola", estilo)
-        self.assertEqual((tarjeta.ancho, tarjeta.alto), (88, 44))
-        self.fondo.assert_called_once()
-        argumentos = self.fondo.call_args.args
-        self.assertEqual(argumentos[:6],
-                         (88, 44, "#FFFFFF", 90, True, True))
-        self.assertAlmostEqual(argumentos[6], 1000 / 1080)
-        self.assertEqual(len(list(self.carpeta.glob("*.png"))), 1)
-        item = next(item for item in self.cliente.escenas[TARJETA]
-                    if item["sourceName"] == FONDO)
-        self.assertTrue(item["sceneItemEnabled"])
-
-    def test_p5_sin_fondo_mide_el_texto_y_oculta_la_imagen(self):
-        self.capa.preparar()
-        tarjeta = self.capa.mostrar(
-            "Hola", dict(estilos_aviso.FABRICA[0],
-                         zona="arriba_izquierda"))
-        self.assertEqual((tarjeta.ancho, tarjeta.alto), (40, 20))
-        self.fondo.assert_not_called()
-        item = next(item for item in self.cliente.escenas[TARJETA]
-                    if item["sourceName"] == FONDO)
-        self.assertFalse(item["sceneItemEnabled"])
-
-    def test_p5_espera_el_fondo_nuevo_antes_de_ponerlo_al_frente(self):
-        self.capa.preparar()
-        estilo = _estilo(color_fondo="#112233", opacidad_fondo=90)
-        self.cliente.fondo_pixel = lambda consulta: (
-            (0, 0, 0, 0) if consulta == 1
-            else (0x11, 0x22, 0x33, 230))
-        esperas = []
-        self.capa.mostrar("Hola", estilo, esperar=esperas.append)
-        self.assertEqual(self.cliente.fondo_consultas, 2)
-        self.assertEqual(esperas, [0.03])
-        pantallas = [indice for indice, (tipo, datos) in
-                     enumerate(self.cliente.llamadas)
-                     if tipo == "GetSourceScreenshot"
-                     and datos.get("sourceName") == FONDO]
-        frente = [indice for indice, (tipo, datos) in
-                  enumerate(self.cliente.llamadas)
-                  if tipo == "CreateSceneItem"
-                  and datos.get("sourceName") == ESCENA
-                  and datos.get("sceneName") == "Juego"]
-        self.assertEqual(len(pantallas), 2)
-        self.assertEqual(len(frente), 1)
-        self.assertGreater(frente[0], pantallas[1])
-
-    def test_p5_si_la_captura_del_fondo_falla_reintenta(self):
-        self.capa.preparar()
-        self.cliente.fondo_falla = 1
-        esperas = []
-        self.capa.mostrar("Hola", _estilo(), esperar=esperas.append)
-        self.assertEqual(self.cliente.fondo_consultas, 2)
-        self.assertEqual(esperas, [0.03])
-        self.assertEqual(self.cliente.fuentes_de("Juego"), [ESCENA])
-
-    def test_p6_ubica_texto_y_fondo_en_la_zona(self):
-        self.capa.preparar()
-        self.capa.mostrar("Hola", _estilo())
-        transformaciones = {
-            item["sourceName"]: item["sceneItemTransform"]
-            for item in self.cliente.escenas[TARJETA]}
-        self.assertEqual(
-            (transformaciones[TEXTO]["positionX"],
-             transformaciones[TEXTO]["positionY"]),
-            (124, 112))
-        self.assertEqual(
-            (transformaciones[FONDO]["positionX"],
-             transformaciones[FONDO]["positionY"]),
-            (80, 85))
-        for transformacion in transformaciones.values():
-            self.assertEqual(transformacion["alignment"], 5)
-            self.assertEqual(
-                (transformacion["scaleX"], transformacion["scaleY"]),
-                (1, 1))
-
-    def test_p7_agrega_la_escena_arriba_de_lo_que_esta_al_aire(self):
-        self.capa.preparar()
-        self.cliente.agregar_item("Juego", "Cámara")
-        tarjeta = self.capa.mostrar("Hola", _estilo())
-        self.assertEqual(tarjeta.escena, "Juego")
-        self.assertEqual(self.cliente.fuentes_de("Juego"),
-                         ["Cámara", ESCENA])
-
-    def test_p7_si_ya_estaba_la_sube_arriba(self):
-        self.capa.preparar()
-        self.cliente.agregar_item("Juego", ESCENA)
-        self.cliente.agregar_item("Juego", "Cámara")
-        self.capa.mostrar("Hola", _estilo())
-        self.assertEqual(self.cliente.fuentes_de("Juego"),
-                         ["Cámara", ESCENA])
-
-    def test_p7_no_agrega_nada_si_la_escena_es_la_propia(self):
-        self.capa.preparar()
-        self.cliente.programa = ESCENA
-        tarjeta = self.capa.mostrar("Hola", _estilo())
-        self.assertEqual(tarjeta.escena, "")
-        self.assertEqual(self.cliente.fuentes_de(ESCENA), [TARJETA])
+        self.assertNotIn(TEXTO, self.cliente.entradas)
+        for escena in self.cliente.escenas:
+            self.assertNotIn(TEXTO, self.cliente.fuentes_de(escena))
 
 
 class TestArmar(Base):
-    def test_p1_arma_igual_que_mostrar_sin_tocar_la_escena_del_programa(self):
+    def test_armar_no_pone_la_escena_al_frente(self):
         self.capa.preparar()
-        self.cliente.agregar_item("Juego", "Cámara")
-        self.cliente.llamadas = []
-        tarjeta = self.capa.armar("Hola", _estilo())
-        armado = list(self.cliente.llamadas)
-        tipos = [tipo for tipo, _datos in armado]
-        self.assertNotIn("GetCurrentProgramScene", tipos)
-        self.assertNotIn("CreateSceneItem", tipos)
-        self.assertNotIn("SetSceneItemIndex", tipos)
-        self.assertEqual(tarjeta.escena, "")
-        self.assertEqual(self.cliente.fuentes_de("Juego"), ["Cámara"])
-        self.cliente.llamadas = []
-        mostrada = self.capa.mostrar("Hola", _estilo())
-        self.assertEqual(mostrada, tarjeta._replace(escena="Juego"))
-        self.assertEqual(self.cliente.llamadas[:len(armado)], armado)
+        self.armar()
+        self.assertEqual(self.cliente.fuentes_de("Juego"), [])
+        self.assertEqual(self.cliente.pedidos("SetSceneItemIndex"), [])
+
+    def test_p3_carga_el_archivo_en_la_imagen_nueva_y_la_muestra(self):
+        self.capa.preparar()
+        self.mostrar()
+        ajuste = next(d for d in self.cliente.pedidos("SetInputSettings")
+                      if d["inputSettings"].get("file"))
+        self.assertEqual(ajuste["inputName"], FONDO)
+        ruta = Path(ajuste["inputSettings"]["file"])
+        self.assertEqual(ruta.parent, self.carpeta)
+        self.assertTrue(ruta.name.startswith("fondo-"))
+        self.assertTrue(ruta.exists())
+        self.assertTrue(self.cliente.escenas[TARJETA][0]["sceneItemEnabled"])
+
+    def test_p6_ubica_la_imagen_en_la_zona_y_descuenta_el_borde_de_la_tarjeta(self):
+        self.capa.preparar()
+        x, y = zonas.posicion("arriba_izquierda", 1000, 1000, 200, 80)
+        self.mostrar()
+        ubicacion = self.cliente.pedidos("SetSceneItemTransform")[-1]
+        transformacion = ubicacion["sceneItemTransform"]
+        self.assertEqual(transformacion["positionX"], x - 20)
+        self.assertEqual(transformacion["positionY"], y - 15)
+
+    def test_p10_la_imagen_nueva_entra_antes_de_vaciar_la_anterior(self):
+        self.capa.preparar()
+        self.mostrar("Primera")
+        self.mostrar("Segunda")
+        llamadas = self.cliente.llamadas
+        carga = next(i for i, (t, d) in enumerate(llamadas)
+                     if t == "SetInputSettings"
+                     and d["inputName"] == FONDO_2
+                     and d["inputSettings"].get("file"))
+        encendido = next(i for i, (t, d) in enumerate(llamadas)
+                         if t == "SetSceneItemEnabled"
+                         and d["sceneItemId"] == self.cliente.id_de(
+                             TARJETA, FONDO_2)
+                         and d["sceneItemEnabled"] is True
+                         and i > carga)
+        vaciado = next(i for i, (t, d) in enumerate(llamadas)
+                       if t == "SetInputSettings" and i > carga
+                       and d["inputName"] == FONDO
+                       and d["inputSettings"].get("file") == "")
+        self.assertLess(carga, encendido)
+        self.assertLess(encendido, vaciado)
+
+    def test_p10_espera_el_tamano_que_informa_OBS_antes_de_ubicar(self):
+        self.capa.preparar()
+        self.cliente.retraso = 2
+        self.mostrar()
+        consultas = [d for t, d in self.cliente.llamadas
+                     if t == "GetSceneItemTransform"]
+        self.assertEqual(len(consultas), 3)
+        ubicaciones = [i for i, (t, d) in enumerate(self.cliente.llamadas)
+                       if t == "SetSceneItemTransform"
+                       and "positionX" in d["sceneItemTransform"]]
+        ultima_consulta = max(
+            i for i, (t, d) in enumerate(self.cliente.llamadas)
+            if t == "GetSceneItemTransform")
+        self.assertGreater(ubicaciones[-1], ultima_consulta)
+
+    def test_p10_si_OBS_no_informa_el_tamano_igual_se_muestra(self):
+        self.capa.preparar()
+        self.cliente.retraso = 10 ** 6
+        with mock.patch.object(escena_guyrapu, "_ESPERA_TAMANO", 0):
+            self.mostrar()
+        visible = [item["sourceName"] for item in self.cliente.escenas[TARJETA]
+                   if item["sceneItemEnabled"]]
+        self.assertEqual(visible, [FONDO])
+
+    def test_p10_la_imagen_anterior_queda_apagada_y_vacia(self):
+        self.capa.preparar()
+        self.mostrar("Primera")
+        self.mostrar("Segunda")
+        anterior = next(item for item in self.cliente.escenas[TARJETA]
+                        if item["sourceName"] == FONDO)
+        self.assertFalse(anterior["sceneItemEnabled"])
+        self.assertEqual(
+            self.cliente.entradas[FONDO]["inputSettings"]["file"], "")
 
 
 class TestMostrarSinTarjeta(Base):
     def test_p3_apaga_la_tarjeta_y_pone_la_escena_al_frente(self):
         self.capa.preparar()
-        self.cliente.agregar_item("Juego", "Cámara")
+        self.mostrar()
         self.capa.mostrar_sin_tarjeta()
-        item = next(item for item in self.cliente.escenas[ESCENA]
-                    if item["sourceName"] == TARJETA)
+        item = self.cliente.escenas[ESCENA][0]
         self.assertFalse(item["sceneItemEnabled"])
-        self.assertEqual(self.cliente.fuentes_de("Juego"), ["Cámara", ESCENA])
+        self.assertEqual(self.cliente.escenas["Juego"][0]["sourceName"],
+                         ESCENA)
 
     def test_p3_mostrar_vuelve_a_habilitar_la_tarjeta(self):
         self.capa.preparar()
         self.capa.mostrar_sin_tarjeta()
-        self.capa.mostrar("Hola", _estilo())
-        item = next(item for item in self.cliente.escenas[ESCENA]
-                    if item["sourceName"] == TARJETA)
-        self.assertTrue(item["sceneItemEnabled"])
+        self.mostrar()
+        self.assertTrue(self.cliente.escenas[ESCENA][0]["sceneItemEnabled"])
 
 
 class TestEnElPrograma(Base):
@@ -558,26 +455,47 @@ class TestEnElPrograma(Base):
 class TestOcultarYQuitar(Base):
     def test_p8_quita_la_escena_de_donde_la_puso(self):
         self.capa.preparar()
-        self.capa.mostrar("Hola", _estilo())
+        self.mostrar()
         self.capa.ocultar()
         self.assertNotIn(ESCENA, self.cliente.fuentes_de("Juego"))
 
     def test_p8_si_la_escena_ya_no_existe_no_falla(self):
         self.capa.preparar()
-        self.capa.mostrar("Hola", _estilo())
+        self.mostrar()
         del self.cliente.escenas["Juego"]
         self.capa.ocultar()
 
+    def test_p8_ocultar_apaga_y_vacia_las_dos_imagenes(self):
+        self.capa.preparar()
+        self.mostrar("Primera")
+        self.mostrar("Segunda")
+        self.capa.ocultar()
+        for item in self.cliente.escenas[TARJETA]:
+            self.assertFalse(item["sceneItemEnabled"])
+        for nombre in (FONDO, FONDO_2):
+            self.assertEqual(
+                self.cliente.entradas[nombre]["inputSettings"]["file"], "")
+
     def test_p9_quita_escenas_entradas_y_png(self):
         self.capa.preparar()
-        self.capa.mostrar("Hola", _estilo())
-        self.capa.quitar_todo()
+        self.mostrar()
+        self.capa.quitar_todo(esperar=self.sin_espera)
         self.assertNotIn(ESCENA, self.cliente.escenas)
         self.assertNotIn(TARJETA, self.cliente.escenas)
         self.assertNotIn(TEXTO, self.cliente.entradas)
         self.assertNotIn(FONDO, self.cliente.entradas)
+        self.assertNotIn(FONDO_2, self.cliente.entradas)
         self.assertEqual(self.cliente.filtros, {})
         self.assertEqual(list(self.carpeta.glob("*.png")), [])
+
+    def test_p12_al_quitar_todo_no_queda_ninguna_fuente_de_guyrapu(self):
+        self.capa.preparar()
+        self.cliente.entradas[TEXTO] = {
+            "inputKind": "text_gdiplus_v3", "inputSettings": {}}
+        self.cliente.agregar_item("Juego", ESCENA)
+        self.capa.quitar_todo(esperar=self.sin_espera)
+        self.assertEqual(self.cliente.escenas, {"Juego": []})
+        self.assertEqual(self.cliente.entradas, {})
 
     def test_p9_quita_tambien_las_entradas_del_medio(self):
         self.capa.preparar()
@@ -585,13 +503,13 @@ class TestOcultarYQuitar(Base):
             "inputKind": "image_source", "inputSettings": {}}
         self.cliente.entradas[medio_obs.MEDIO] = {
             "inputKind": "ffmpeg_source", "inputSettings": {}}
-        self.capa.quitar_todo()
+        self.capa.quitar_todo(esperar=self.sin_espera)
         self.assertNotIn(medio_obs.IMAGEN, self.cliente.entradas)
         self.assertNotIn(medio_obs.MEDIO, self.cliente.entradas)
 
     def test_p9_reintenta_el_borrado_del_png_hasta_lograrlo(self):
         self.capa.preparar()
-        self.capa.mostrar("Hola", _estilo())
+        self.mostrar()
         ruta = next(self.carpeta.glob("*.png"))
         real = Path.unlink
         intentos = []
@@ -611,7 +529,7 @@ class TestOcultarYQuitar(Base):
 
     def test_p9_si_el_png_sigue_tomado_no_falla(self):
         self.capa.preparar()
-        self.capa.mostrar("Hola", _estilo())
+        self.mostrar()
         ruta = next(self.carpeta.glob("*.png"))
         intentos = []
         esperas = []
@@ -634,32 +552,23 @@ class TestOcultarYQuitar(Base):
         self.assertEqual(pedido["imageFormat"], "png")
 
 
-class TestFondos(Base):
-    def _mostrar(self, **cambios):
-        self.cliente = ClienteFalso()
-        estilo = _estilo(**cambios)
-        color = estilo["color_fondo"]
-        self.cliente.fondo_pixel = (
-            int(color[1:3], 16), int(color[3:5], 16), int(color[5:7], 16),
-            round(255 * float(estilo["opacidad_fondo"]) / 100))
-        self.capa = escena_guyrapu.EscenaGuyrapu(self.cliente)
+class TestArchivos(Base):
+    def test_p11_reusa_el_mismo_archivo_si_el_dibujo_es_igual(self):
         self.capa.preparar()
-        return self.capa.mostrar("Hola", estilo)
-
-    def test_p11_reusa_el_mismo_fondo(self):
-        self._mostrar()
+        self.mostrar()
         ruta = next(self.carpeta.glob("*.png"))
-        ruta.write_bytes(b"viejo")
+        ruta.write_bytes(_png(1000, 1000, b"viejo"))
         os.utime(ruta, (1, 1))
-        self._mostrar()
-        self.assertTrue(ruta.exists())
-        self.assertEqual(ruta.read_bytes(), b"viejo")
+        self.mostrar()
+        self.assertEqual(list(self.carpeta.glob("*.png")), [ruta])
+        self.assertEqual(ruta.read_bytes(), _png(1000, 1000, b"viejo"))
         self.assertGreater(ruta.stat().st_mtime, 1)
 
-    def test_p11_un_fondo_distinto_cambia_el_archivo(self):
-        self._mostrar(color_fondo="#112233")
+    def test_p11_un_dibujo_distinto_cambia_el_archivo(self):
+        self.capa.preparar()
+        self.mostrar("Uno")
         primero = set(self.carpeta.glob("*.png"))
-        self._mostrar(color_fondo="#445566")
+        self.mostrar("Dos")
         self.assertEqual(len(set(self.carpeta.glob("*.png")) - primero), 1)
 
     def test_p11_guarda_como_mucho_veinte_y_no_borra_el_puesto(self):
@@ -670,83 +579,10 @@ class TestFondos(Base):
             ruta.write_bytes(b"viejo")
             os.utime(ruta, (futuro, futuro))
         anteriores = set(self.carpeta.glob("*.png"))
-        self._mostrar(color_fondo="#778899")
+        self.capa.preparar()
+        self.mostrar("Nueva")
         actuales = set(self.carpeta.glob("*.png"))
         nuevos = actuales - anteriores
         self.assertEqual(len(actuales), 20)
         self.assertEqual(len(nuevos), 1)
         self.assertTrue(next(iter(nuevos)).exists())
-
-
-class TestBarras(Base):
-
-    def test_p4_dos_proporciones_distintas_no_comparten_archivo(self):
-        estilo = _estilo()
-        texto = ("¿Qué jugamos?\n1. Minecraft: 2 votos\n"
-                 "2. Fortnite: 0 votos\nEscribe !1 o !2 en el chat.")
-        self.capa.preparar()
-        self.capa.mostrar(texto, estilo, barras=[None, 1.0, 0.0, None])
-        primero = set(self.carpeta.glob("*.png"))
-        self.assertEqual(len(primero), 1)
-        self.capa.mostrar(texto.replace("2 votos", "0 votos"), estilo,
-                          barras=[None, 0.0, 0.0, None])
-        segundo = set(self.carpeta.glob("*.png"))
-        self.assertEqual(len(segundo), 2)
-        self.assertNotEqual(primero, segundo)
-
-    def test_p5_con_barras_acepta_el_color_de_la_barra_en_el_centro(self):
-        self.capa.preparar()
-        self.cliente.fondo_pixel = (200, 200, 200, 230)
-        esperas = []
-        self.capa.mostrar("Uno\nDos\nTres", _estilo(),
-                          barras=[None, 0.5, None], esperar=esperas.append)
-        self.assertEqual(self.cliente.fondo_consultas, 1)
-        self.assertEqual(esperas, [])
-
-    def test_p7_el_doble_de_obs_con_bmp_de_24_bits_espera_una_sola_vez(self):
-        self.capa.preparar()
-        self.cliente.fondo_bits = 24
-        self.cliente.fondo_pixel = (26, 26, 26, 0)
-        estilo = dict(estilos_aviso.FABRICA[1], zona="arriba_izquierda")
-        esperas = []
-        with mock.patch.object(barras_tarjeta, "resolver_tiempo",
-                               return_value=TiempoDoble()):
-            self.capa.mostrar("Hola", estilo, esperar=esperas.append)
-        self.assertEqual(self.cliente.fondo_consultas, 1)
-        self.assertEqual(esperas, [])
-
-    def _align(self):
-        ajustes = [
-            datos["inputSettings"]
-            for datos in self.cliente.pedidos("SetInputSettings")
-            if datos["inputName"] == TEXTO
-            and "align" in datos["inputSettings"]]
-        return ajustes[-1]["align"]
-
-    def test_p8_con_barras_en_tarjeta_alinea_el_texto_a_la_izquierda(self):
-        self.capa.preparar()
-        estilo = _estilo()
-        self.capa.mostrar("Uno\nDos\nTres", estilo,
-                          barras=[None, 0.5, None])
-        self.assertEqual(self._align(), "left")
-        self.capa.mostrar("Uno\nDos\nTres", estilo)
-        self.assertEqual(self._align(), "center")
-
-    def test_p8_con_clasico_sin_fondo_queda_la_alineacion_del_estilo(self):
-        self.capa.preparar()
-        estilo = dict(estilos_aviso.FABRICA[0], zona="arriba_izquierda",
-                      alineacion="derecha")
-        self.capa.mostrar("Uno\nDos\nTres", estilo,
-                          barras=[None, 0.5, None])
-        self.assertEqual(self._align(), "right")
-
-    def test_p8_con_todos_los_votos_en_cero_alinea_a_la_izquierda(self):
-        self.capa.preparar()
-        self.capa.mostrar(
-            "Pregunta\n1. A: 0 votos\n2. B: 0 votos\nEscribe !1 o !2 en el chat.",
-            _estilo(), barras=[None, 0.0, 0.0, None])
-        self.assertEqual(self._align(), "left")
-
-
-if __name__ == "__main__":
-    unittest.main()

@@ -8,9 +8,13 @@ la tarjeta cae dentro del área segura y oculta. Después prueba un texto de
 200 caracteres con el estilo Tarjeta. Al final quita todo y comprueba que no
 quedó ninguna escena, entrada ni PNG.
 
+Con `--dibujos` no abre OBS: dibuja las cinco piezas con los cinco estilos de
+fábrica en qa/salida/1577, para revisar cómo quedan y cuánto tarda una encuesta.
+
 Se corre a mano, porque abre ventanas:
 
     python qa/escena_guyrapu_real.py
+    python qa/escena_guyrapu_real.py --dibujos
 """
 
 from __future__ import annotations
@@ -23,10 +27,16 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 
-from guyrapu.core import paths  # noqa: E402
+from guyrapu.core import paths, plataformas  # noqa: E402
+from guyrapu.core.config import TIPO_TEXTO  # noqa: E402
+from guyrapu.core.tipos_mensaje import TIPO_ME_GUSTA  # noqa: E402
+from guyrapu.interaction import encuestas, metas, partes_tarjeta  # noqa: E402
 from guyrapu.interaction import zonas  # noqa: E402
+from guyrapu.interaction.evento import desde_entrante  # noqa: E402
+from guyrapu.obs import dibujo_tarjeta  # noqa: E402
 from guyrapu.obs import escena_guyrapu  # noqa: E402
 from guyrapu.obs import estilos_aviso  # noqa: E402
+from guyrapu.obs import fuentes_windows  # noqa: E402
 from guyrapu.obs import obs_activacion  # noqa: E402
 from guyrapu.obs import obs_cliente  # noqa: E402
 from guyrapu.obs import obs_lanzador  # noqa: E402
@@ -36,6 +46,9 @@ FRASE = ("Seguime en Instagram: @guyrapu. Directo nuevo todos los viernes "
 TEXTO_LARGO = ("Seguime en Instagram y no te pierdas el directo de los "
                "viernes a las 21. " * 3)[:200]
 SALIDA = RAIZ / "qa" / "salida" / "capa"
+SALIDA_1577 = RAIZ / "qa" / "salida" / "1577"
+# Cuarenta letras y un emoji: lo que más cuesta acomodar en la alerta.
+NOMBRE_LARGO = "Anna María de los Ángeles Gómez Hernández Núñez 🎉"
 ESPERA_TRAS_ABRIR = 5.0
 
 
@@ -73,11 +86,31 @@ def _dentro_del_area(area, tarjeta):
             and tarjeta.alto + tarjeta.y <= y + alto)
 
 
-def _lineas(cliente):
-    datos = _pedir(cliente, "GetInputSettings",
-                   {"inputName": escena_guyrapu.TEXTO})
-    escrito = str(datos.get("inputSettings", {}).get("text", "") or "")
-    return escrito.count("\n") + 1
+def _evento(texto, autor_id="1"):
+    return desde_entrante("Ana", texto, TIPO_TEXTO, "", autor_id, "",
+                          plataformas.YOUTUBE)
+
+
+def imagen_visible(pedir) -> str:
+    """El archivo de la imagen encendida de la tarjeta, o "" si no hay."""
+    items = pedir("GetSceneItemList", {
+        "sceneName": escena_guyrapu.TARJETA}).get("sceneItems", ())
+    for item in items:
+        if (item.get("sourceName") in escena_guyrapu.FONDOS
+                and item.get("sceneItemEnabled")):
+            ajustes = pedir("GetInputSettings",
+                            {"inputName": item["sourceName"]})
+            return str(ajustes.get("inputSettings", {}).get("file", "") or "")
+    return ""
+
+
+def _imagenes_visibles(cliente):
+    """Cuántas de las dos imágenes de la tarjeta están encendidas a la vez."""
+    items = _pedir(cliente, "GetSceneItemList", {
+        "sceneName": escena_guyrapu.TARJETA}).get("sceneItems", ())
+    return sum(1 for item in items
+               if item.get("sourceName") in escena_guyrapu.FONDOS
+               and item.get("sceneItemEnabled"))
 
 
 def _restos(cliente):
@@ -87,7 +120,7 @@ def _restos(cliente):
                 _pedir(cliente, "GetInputList").get("inputs", ())}
     nuestras = sorted({escena_guyrapu.ESCENA, escena_guyrapu.TARJETA}
                       & escenas)
-    fuentes = sorted({escena_guyrapu.TEXTO, escena_guyrapu.FONDO}
+    fuentes = sorted({escena_guyrapu.TEXTO, *escena_guyrapu.FONDOS}
                      & entradas)
     pngs = sorted(ruta.name for ruta in
                   paths.fondos_de_avisos().glob("*.png"))
@@ -124,14 +157,21 @@ def _probar(cliente, capa, fallos):
     area = zonas.area_segura(int(lienzo.get("baseWidth") or 0),
                              int(lienzo.get("baseHeight") or 0))
     for estilo in estilos_aviso.FABRICA:
-        tarjeta = capa.mostrar(FRASE, estilo)
+        tarjeta = capa.mostrar(partes_tarjeta.de_texto(FRASE), estilo)
         _guardar(_capturar(cliente, _programa(cliente)), estilo["clave"])
         _comprobar(f"estilo {estilo['clave']}: tarjeta dentro del área segura",
                    _dentro_del_area(area, tarjeta), fallos)
         capa.ocultar()
-    tarjeta = capa.mostrar(TEXTO_LARGO, estilos_aviso.FABRICA[2])
-    _comprobar("texto largo: quedó en más de una línea",
-               _lineas(cliente) > 1, fallos)
+    # Dos tarjetas seguidas del mismo tamaño: la segunda entra en la imagen
+    # que no se ve, y al terminar solo una queda encendida.
+    estilo = estilos_aviso.buscar("guyrapu", [])
+    capa.mostrar(partes_tarjeta.de_texto(FRASE), estilo)
+    capa.mostrar(partes_tarjeta.de_texto(FRASE.upper()), estilo)
+    _comprobar("dos tarjetas seguidas: queda una sola imagen encendida",
+               _imagenes_visibles(cliente) == 1, fallos)
+    capa.ocultar()
+    tarjeta = capa.mostrar(partes_tarjeta.de_texto(TEXTO_LARGO),
+                           estilos_aviso.buscar("tarjeta", []))
     _comprobar("texto largo: tarjeta dentro del área segura",
                _dentro_del_area(area, tarjeta), fallos)
     capa.ocultar()
@@ -143,7 +183,66 @@ def _probar(cliente, capa, fallos):
                not restos, fallos)
 
 
+def _piezas():
+    """Las cinco piezas que se miran: alerta, pregunta, encuesta, su resultado y metas."""
+    abierta = encuestas.Encuesta("¿Qué jugamos?",
+                                 ["Minecraft", "Fortnite", "Roblox", "Tacos"])
+    abierta.abrir(0)
+    for autor in ("1", "2", "3"):
+        abierta.votar(_evento("!1", autor), 0)
+    abierta.votar(_evento("!2", "4"), 0)
+    resultado = encuestas.Encuesta("¿Qué jugamos?",
+                                   ["Minecraft", "Fortnite", "Roblox", "Tacos"])
+    resultado.abrir(0)
+    for autor in ("1", "2", "3"):
+        resultado.votar(_evento("!1", autor), 0)
+    resultado.votar(_evento("!2", "4"), 0)
+    for autor in ("5", "6"):
+        resultado.votar(_evento("!3", autor), 0)
+    resultado.cerrar()
+    return {
+        "alerta": partes_tarjeta.de_plantilla(
+            "{usuario} envió un Super Chat de {cantidad}: {texto}",
+            {"usuario": NOMBRE_LARGO, "cantidad": "$5",
+             "texto": "¡Gracias por los directos!"}),
+        "pregunta": partes_tarjeta.de_plantilla(
+            "{usuario} pregunta: {texto}",
+            {"usuario": "Ana", "texto": "¿Cuándo es el próximo directo?"}),
+        "encuesta": encuestas.partes_en_video(abierta, 0),
+        "resultado": encuestas.partes_resultado(resultado),
+        "metas": metas.partes_en_video([
+            _meta_con_avance("Risa", 10, 4),
+            _meta_con_avance("Seguidores", 1000, 850)]),
+    }
+
+
+def _meta_con_avance(nombre, objetivo, valor):
+    """Una meta de me gusta a medio camino, con su avance fijado."""
+    progreso = metas.Progreso(metas.Meta(
+        nombre=nombre, que_cuenta="me_gusta", objetivo=objetivo))
+    progreso.sumar(desde_entrante("Ana", "", TIPO_ME_GUSTA, "", "1", "",
+                                  plataformas.TIKTOK), total_me_gusta=valor)
+    return progreso
+
+
+def dibujos():
+    """Dibuja cada pieza con cada estilo de fábrica, sin tocar OBS."""
+    SALIDA_1577.mkdir(parents=True, exist_ok=True)
+    familias = fuentes_windows.familias()
+    for clave, partes in _piezas().items():
+        for estilo in estilos_aviso.FABRICA:
+            fuente, _aviso = estilos_aviso.fuente_para(estilo, familias)
+            dibujo = dibujo_tarjeta.dibujar(partes, estilo, fuente, 1920, 1080)
+            (SALIDA_1577 / f"{clave}__{estilo['clave']}.png").write_bytes(
+                dibujo.png)
+            print(f"{clave} con {estilo['clave']}: {dibujo.ancho_tarjeta} por "
+                  f"{dibujo.alto_tarjeta}.")
+
+
 def main():
+    if "--dibujos" in sys.argv:
+        dibujos()
+        return 0
     estaba_abierto = obs_activacion.obs_esta_en_ejecucion()
     cliente = obs_cliente.ClienteObs(obs_cliente.leer_ajustes())
     capa = escena_guyrapu.EscenaGuyrapu(cliente)

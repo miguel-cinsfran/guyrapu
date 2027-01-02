@@ -63,7 +63,7 @@ class _EscenaFalsa:
         self.eventos = eventos
         self.estilos = []
         self.textos = []
-        self.barras = []
+        self.partes = []
         self.preparaciones = 0
         self.ocultaciones = 0
         self.en_programa = False
@@ -73,21 +73,25 @@ class _EscenaFalsa:
         self.preparaciones += 1
         self.eventos.append("preparar")
 
-    def armar(self, texto, estilo):
+    def armar(self, partes, estilo):
         self.eventos.append("armar")
-        self.textos.append(texto)
-        self.estilos.append(estilo)
+        self._guardar(partes, estilo)
         return self.tarjeta
 
     def en_el_programa(self):
         return self.en_programa
 
-    def mostrar(self, texto, estilo, barras=None):
+    def mostrar(self, partes, estilo):
         self.eventos.append("mostrar")
-        self.estilos.append(estilo)
-        self.textos.append(texto)
-        self.barras.append(barras)
+        self._guardar(partes, estilo)
         return Tarjeta(0, 0, 100, 50, "Juego", "")
+
+    def _guardar(self, partes, estilo):
+        self.partes.append(partes)
+        self.estilos.append(estilo)
+        self.textos.append("\n".join(
+            "".join(tramo.texto for tramo in renglon.tramos)
+            for renglon in partes))
 
     def mostrar_sin_tarjeta(self):
         self.eventos.append("mostrar_sin_tarjeta")
@@ -311,7 +315,7 @@ class TestEstiloDelDisenoDelChat(Base):
     def test_p2_mostrar_sigue_al_diseno_guardado_con_el_chat_apagado(self):
         self._config("tarjetas")
         self.capa._mostrar(self._pieza())
-        self.assertEqual(self.escena.estilos[-1]["clave"], "banda")
+        self.assertEqual(self.escena.estilos[-1]["clave"], "guyrapu")
         self._config("burbujas")
         self.capa._mostrar(self._pieza())
         self.assertEqual(self.escena.estilos[-1]["clave"], "tarjeta")
@@ -319,7 +323,7 @@ class TestEstiloDelDisenoDelChat(Base):
     def test_p2_actualizar_sigue_al_diseno_guardado(self):
         self._config("tarjetas")
         self.capa._actualizar(self._pieza())
-        self.assertEqual(self.escena.estilos[-1]["clave"], "banda")
+        self.assertEqual(self.escena.estilos[-1]["clave"], "guyrapu")
         self._config("burbujas")
         self.capa._actualizar(self._pieza())
         self.assertEqual(self.escena.estilos[-1]["clave"], "tarjeta")
@@ -668,20 +672,21 @@ class TestEncuestaFija(Base):
         self.assertEqual(self.escena.ocultaciones, 1)
         self.assertEqual(self.capa.describir(), "No hay nada en el vídeo.")
 
-    def test_p3_pasa_las_barras_al_mostrar_y_al_poner_al_dia(self):
+    def test_p3_pasa_las_partes_al_mostrar_y_al_poner_al_dia(self):
         from guyrapu.interaction.cola_pantalla import Pieza
-        primera = Pieza(tipo="encuesta", texto="Uno\nDos", segundos=0,
-                        datos={"estilo": "clasico",
-                               "barras": [None, 0.5, None]})
-        self.capa.fijar_encuesta(primera)
+        from guyrapu.interaction.partes_tarjeta import Renglon, Tramo
+        primeras = (Renglon((Tramo("Uno", "normal"),)),)
+        segundas = (Renglon((Tramo("Dos", "normal"),)),)
+        self.capa.fijar_encuesta(Pieza(
+            tipo="encuesta", texto="Uno", segundos=0,
+            datos={"estilo": "clasico", "partes": primeras}))
         self._atender()
-        self.assertEqual(self.escena.barras[-1], [None, 0.5, None])
-        segunda = Pieza(tipo="encuesta", texto="Uno\nDos", segundos=0,
-                        datos={"estilo": "clasico",
-                               "barras": [None, 1.0, None]})
-        self.assertTrue(self.capa.poner_al_dia_encuesta(segunda))
+        self.assertEqual(self.escena.partes[-1], primeras)
+        self.assertTrue(self.capa.poner_al_dia_encuesta(Pieza(
+            tipo="encuesta", texto="Dos", segundos=0,
+            datos={"estilo": "clasico", "partes": segundas})))
         self._atender()
-        self.assertEqual(self.escena.barras[-1], [None, 1.0, None])
+        self.assertEqual(self.escena.partes[-1], segundas)
 
 
 class TestMetasFijas(Base):

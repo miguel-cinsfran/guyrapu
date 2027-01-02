@@ -54,7 +54,7 @@ def _anuncios(*textos, chat="!1"):
 def _pasos(anotar, **cambios):
     argumentos = dict(
         anotar=anotar, enviar=lambda texto: None, respuesta=lambda: {},
-        texto_video=lambda: "", leer_anuncios=lambda ruta: "",
+        imagen_visible=lambda: "", leer_anuncios=lambda ruta: "",
         ruta_anuncios="anuncios.txt", abrir_encuesta=lambda: None,
         cerrar_encuesta=lambda: None, leer_siguiente=lambda: None,
         orden=lambda metodo, *args, **kwargs: {}, segundos=0)
@@ -169,7 +169,7 @@ class TestPasoComando(unittest.TestCase):
             enviar=enviados.append,
             respuesta=lambda: {"items": [{"snippet": {
                 "displayMessage": di.RESPUESTA_PRUEBA}}]},
-            texto_video=lambda: "tarjeta: " + di.RESPUESTA_PRUEBA)
+            imagen_visible=lambda: "tarjeta.png")
         self.assertTrue(pasos.comando())
         self.assertEqual(enviados, ["!prueba"])
         self.assertEqual([p[0] for p in anotar.pasos],
@@ -191,7 +191,7 @@ class TestPasoComandoRisa(unittest.TestCase):
         anotar = _Anotador()
         enviados = []
         pasos = _pasos(anotar, enviar=enviados.append,
-                       texto_video=lambda: di.TARJETA_RISA.lower())
+                       imagen_visible=lambda: "tarjeta.png")
         self.assertTrue(pasos.comando_risa())
         self.assertEqual(enviados, ["!risa"])
         self.assertEqual(anotar.pasos[0][0], "comando risa en la tarjeta")
@@ -349,7 +349,7 @@ class TestPasoMeta(unittest.TestCase):
         argumentos = dict(
             orden=orden,
             leer_anuncios=_anuncios("Meta cumplida: " + di.NOMBRE_META),
-            texto_video=lambda: di.NOMBRE_META + ": meta cumplida")
+            imagen_visible=lambda: "tarjeta.png")
         argumentos.update(cambios)
         return _pasos(anotar, **argumentos)
 
@@ -373,7 +373,7 @@ class TestPasoMeta(unittest.TestCase):
         anotar = _Anotador()
         pasos = self._pasos_meta(anotar, lambda *a, **k: {},
                                  leer_anuncios=lambda ruta: "",
-                                 texto_video=lambda: "")
+                                 imagen_visible=lambda: "")
         self.assertFalse(pasos.meta())
         self.assertFalse(anotar.pasos[0][1])
         self.assertIn("en 0 s", anotar.pasos[0][2])

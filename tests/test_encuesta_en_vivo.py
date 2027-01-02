@@ -197,7 +197,8 @@ class TestCerrar(Base):
         self._votar("!1")
         encuesta_en_vivo.cerrar(self.frame)
         self.assertEqual(
-            self.capa.agregadas[0].datos["barras"],
+            [renglon.fraccion for renglon in
+             self.capa.agregadas[0].datos["partes"]],
             [None, 1.0] + [0.0] * (opciones - 1) + [None])
 
     def test_cerrar_con_destino_chat_usa_el_mismo_envio(self):

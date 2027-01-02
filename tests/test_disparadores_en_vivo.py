@@ -104,8 +104,12 @@ class TestPiezaDeDisparador(Base):
         pieza = self.frame._capa_video.agregar_pieza.call_args.args[0]
         self.assertEqual((pieza.tipo, pieza.texto, pieza.segundos),
                          ("disparador", "Ríe Ana", 12))
-        self.assertEqual(pieza.datos,
-                         {"estilo": "banda", "nombre": "risa"})
+        self.assertEqual(pieza.datos["estilo"], "banda")
+        self.assertEqual(pieza.datos["nombre"], "risa")
+        self.assertEqual(
+            "".join(tramo.texto for renglon in pieza.datos["partes"]
+                    for tramo in renglon.tramos),
+            "Ríe Ana")
 
     def test_repetido_antes_de_la_espera_general_no_agrega_otra(self):
         self._guardar(_datos(espera_general=5, espera_persona=0))

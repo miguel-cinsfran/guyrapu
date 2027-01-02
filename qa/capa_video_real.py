@@ -115,21 +115,22 @@ def _limpiar(capa) -> None:
             print(f"Aviso: no se pudo {que}: {error}")
 
 
-def _texto_del_video(cliente) -> str:
-    """El texto que tiene ahora la fuente de texto de la tarjeta."""
-    datos = _pedir(cliente, "GetInputSettings",
-                   {"inputName": escena_guyrapu.TEXTO})
-    texto = str(datos.get("inputSettings", {}).get("text", "") or "")
-    return " ".join(texto.split())
-
-
-def _fuente_de_texto_visible(cliente) -> bool:
-    """Si la fuente de texto de la tarjeta está habilitada en su escena."""
+def _imagen_visible(cliente) -> str:
+    """El archivo de la imagen de la tarjeta que está encendida, o "" si no hay."""
     datos = _pedir(cliente, "GetSceneItemList",
                    {"sceneName": escena_guyrapu.TARJETA})
-    item = next((candidato for candidato in datos.get("sceneItems", ())
-                 if candidato.get("sourceName") == escena_guyrapu.TEXTO), None)
-    return bool(item is not None and item.get("sceneItemEnabled"))
+    for item in datos.get("sceneItems", ()):
+        if (item.get("sourceName") in escena_guyrapu.FONDOS
+                and item.get("sceneItemEnabled")):
+            ajustes = _pedir(cliente, "GetInputSettings",
+                             {"inputName": item["sourceName"]})
+            return str(ajustes.get("inputSettings", {}).get("file", "") or "")
+    return ""
+
+
+def _hay_imagen_visible(cliente) -> bool:
+    """Si alguna imagen de la tarjeta está encendida en su escena."""
+    return _imagen_visible(cliente) != ""
 
 
 def _probar_encuesta(marco, cliente, fallos) -> None:
@@ -151,22 +152,23 @@ def _probar_encuesta(marco, cliente, fallos) -> None:
                          "Encuesta de prueba" in capa.describir(), TOPE_VIDEO),
                 fallos)
             _comprobar(
-                "la fuente de texto tiene la encuesta",
-                "Encuesta de prueba" in _texto_del_video(cliente), fallos)
+                "la imagen de la encuesta está encendida",
+                _hay_imagen_visible(cliente), fallos)
+            primera = _imagen_visible(cliente)
             capa.poner_al_dia_encuesta(al_dia)
             visibles = []
             actualizada = False
             limite = time.monotonic() + TOPE_VIDEO
             while time.monotonic() < limite:
-                visibles.append(_fuente_de_texto_visible(cliente))
-                if "Encuesta de prueba, 2 votos" in _texto_del_video(cliente):
+                visibles.append(_hay_imagen_visible(cliente))
+                if _imagen_visible(cliente) not in ("", primera):
                     actualizada = True
                     break
                 _paso(bucle)
-            visibles.append(_fuente_de_texto_visible(cliente))
-            _comprobar("la encuesta se pone al día con el texto nuevo",
+            visibles.append(_hay_imagen_visible(cliente))
+            _comprobar("la encuesta se pone al día con una imagen nueva",
                        actualizada, fallos)
-            _comprobar("la fuente de texto no se oculta al ponerse al día",
+            _comprobar("la tarjeta no se apaga al ponerse al día",
                        all(visibles), fallos)
             capa.quitar_encuesta()
             _comprobar(

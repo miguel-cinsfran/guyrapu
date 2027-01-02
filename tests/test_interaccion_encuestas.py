@@ -8,9 +8,10 @@ import unittest
 from guyrapu.core import plataformas
 from guyrapu.core.config import TIPO_TEXTO
 from guyrapu.interaction.encuestas import (
-    Encuesta, barras_en_video, resultado_en_video, texto_en_video,
+    Encuesta, partes_en_video, resultado_en_video, texto_en_video,
     validar_encuesta)
 from guyrapu.interaction.evento import EventoDirecto
+from guyrapu.interaction.partes_tarjeta import TITULO
 
 
 def _evento(texto, autor_id="1", plataforma=plataformas.YOUTUBE):
@@ -231,20 +232,27 @@ class TestResultadoEnVideo(unittest.TestCase):
             "Nadie votó.")
 
 
-class TestBarrasDeLaEncuesta(unittest.TestCase):
+class TestPartesDeLaEncuesta(unittest.TestCase):
 
-    def test_p3_cada_opcion_lleva_sus_votos_sobre_el_total(self):
+    def test_p3_cada_opcion_lleva_su_barra_sobre_el_total(self):
         encuesta = _encuesta(("Minecraft", "Fortnite", "Roblox"))
         for autor_id in ("1", "2", "3"):
             encuesta.votar(_evento("!1", autor_id), 0)
         encuesta.votar(_evento("!2", "4"), 0)
-        self.assertEqual(
-            barras_en_video(encuesta), [None, 0.75, 0.25, 0.0, None])
+        partes = partes_en_video(encuesta, 0)
+        self.assertEqual([renglon.fraccion for renglon in partes[1:-1]],
+                         [0.75, 0.25, 0.0])
 
     def test_p3_sin_votos_las_barras_quedan_en_cero(self):
-        self.assertEqual(
-            barras_en_video(_encuesta(("Minecraft", "Fortnite"))),
-            [None, 0.0, 0.0, None])
+        partes = partes_en_video(_encuesta(("Minecraft", "Fortnite")), 0)
+        self.assertEqual([renglon.fraccion for renglon in partes[1:-1]],
+                         [0.0, 0.0])
+
+    def test_p4_la_pregunta_va_en_negrita_y_la_instruccion_va_aparte(self):
+        partes = partes_en_video(_encuesta(("Minecraft", "Fortnite")), 0)
+        self.assertEqual(partes[0].tramos[0].papel, TITULO)
+        self.assertEqual(partes[0].tramos[0].texto, "¿Qué?")
+        self.assertEqual(partes[-1].escala, 0.8)
 
 
 class TestGanadoras(unittest.TestCase):

@@ -13,7 +13,7 @@ from __future__ import annotations
 from guyrapu.core import paths
 from guyrapu.core.archivo_vigilado import ArchivoVigilado
 from guyrapu.core.idioma import _
-from guyrapu.interaction import ensayo, filtro_publico, preguntas
+from guyrapu.interaction import ensayo, filtro_publico, partes_tarjeta, preguntas
 from guyrapu.interaction.cola_pantalla import Pieza
 
 SEGUNDOS_VIDEO = 15
@@ -88,12 +88,15 @@ def mostrar(frame, id) -> bool:
     pregunta = _sesion(frame).buscar(id)
     if pregunta is None:
         return False
+    # Traductores: tarjeta del vídeo con una pregunta del público. {usuario} es quien la hizo y {texto} su pregunta.
+    plantilla = _("{usuario} pregunta: {texto}")
+    valores = {"usuario": pregunta.autor, "texto": pregunta.texto}
     _capa(frame).agregar_pieza(Pieza(
         tipo="pregunta",
-        # Traductores: tarjeta del vídeo con una pregunta del público. {autor} es quien la hizo y {texto} su pregunta.
-        texto=_("{autor} pregunta: {texto}").format(
-            autor=pregunta.autor, texto=pregunta.texto),
-        segundos=SEGUNDOS_VIDEO, datos={"estilo": ""}))
+        texto=plantilla.format(**valores),
+        segundos=SEGUNDOS_VIDEO,
+        datos={"estilo": "",
+               "partes": partes_tarjeta.de_plantilla(plantilla, valores)}))
     return True
 
 

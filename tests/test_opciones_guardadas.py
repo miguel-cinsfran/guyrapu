@@ -37,14 +37,14 @@ class TestEstilos(BaseOpciones):
         opciones = opciones_guardadas.OpcionesGuardadas("comando")
         self.assertEqual(
             opciones.opciones_estilo(),
-            ["Predeterminado (Banda)", "Clásico", "Banda", "Tarjeta",
-             "Alto contraste", "Mío"])
+            ["Predeterminado (Banda)", "Guyrapu", "Clásico", "Banda",
+             "Tarjeta", "Alto contraste", "Mío"])
 
     def test_indice_y_clave_van_y_vuelven(self):
         opciones = opciones_guardadas.OpcionesGuardadas("comando")
         self.assertEqual(opciones.clave_de_estilo(0), "")
-        self.assertEqual(opciones.clave_de_estilo(2), "banda")
-        self.assertEqual(opciones.indice_de_estilo("banda"), 2)
+        self.assertEqual(opciones.clave_de_estilo(3), "banda")
+        self.assertEqual(opciones.indice_de_estilo("banda"), 3)
         self.assertEqual(opciones.indice_de_estilo("no_existe"), 0)
 
 

@@ -15,6 +15,7 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.core.monto_hablado import _numero
 from guyrapu.interaction.disparadores import cantidad_de
 from guyrapu.interaction.evento import persona
+from guyrapu.interaction.partes_tarjeta import Renglon, Tramo
 from guyrapu.interaction.texto import normalizar
 
 QUE_CUENTA = ("me_gusta", "seguidores", "miembros", "regalos", "super_chat")
@@ -121,10 +122,22 @@ def texto_en_video(progresos) -> str:
                      for progreso in progresos)
 
 
-def barras_en_video(progresos) -> list:
-    """La fracción de cada renglón fijo de metas en el vídeo."""
-    return [min(1.0, progreso.valor / progreso.meta.objetivo)
-            for progreso in progresos]
+def _avance(meta: Meta, valor) -> str:
+    if valor >= meta.objetivo:
+        # Traductores: avance de una meta cumplida, a la derecha de su nombre en la tarjeta.
+        return _("Meta cumplida")
+    # Traductores: avance de una meta en curso, a la derecha de su nombre en la tarjeta. {valor} lo logrado y {objetivo} lo que hay que lograr.
+    return _("{valor} de {objetivo}").format(
+        valor=_numero(valor), objetivo=_numero(meta.objetivo))
+
+
+def partes_en_video(progresos) -> tuple:
+    """Un renglón por meta: el nombre a la izquierda, el avance a la derecha y una barra."""
+    return tuple(
+        Renglon((Tramo(progreso.meta.nombre),),
+                valor=_avance(progreso.meta, progreso.valor),
+                fraccion=min(1.0, progreso.valor / progreso.meta.objetivo))
+        for progreso in progresos)
 
 
 def validar(meta: Meta, otras) -> str:

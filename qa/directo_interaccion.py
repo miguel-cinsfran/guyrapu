@@ -24,6 +24,7 @@ if _RUTA_QA not in sys.path:
     sys.path.insert(0, _RUTA_QA)
 from directo_chat import mensaje_en_respuesta  # noqa: E402
 from directo_real import ARRANQUE_NORMAL  # noqa: E402
+from escena_guyrapu_real import imagen_visible  # noqa: E402
 from ventanas_escritorio import buscar  # noqa: E402
 
 DATOS = ("comandos", "disparadores", "encuestas", "metas")
@@ -121,13 +122,13 @@ class Datos:
 class Pasos:
     """Comprobaciones al aire, con todo lo que lee o escribe por argumentos."""
 
-    def __init__(self, anotar, enviar, respuesta, texto_video, leer_anuncios,
+    def __init__(self, anotar, enviar, respuesta, imagen_visible, leer_anuncios,
                  ruta_anuncios, abrir_encuesta, cerrar_encuesta,
                  leer_siguiente, orden, segundos=30):
         self.anotar = anotar
         self.enviar = enviar
         self.respuesta = respuesta
-        self.texto_video = texto_video
+        self.imagen_visible = imagen_visible
         self.leer_anuncios = leer_anuncios
         self.ruta_anuncios = ruta_anuncios
         self.abrir_encuesta = abrir_encuesta
@@ -158,6 +159,12 @@ class Pasos:
             self.anotar("enviar " + texto, False, str(exc))
             return False
 
+    def _tarjeta_en_el_aire(self, nombre) -> bool:
+        """OBS no lee el texto de la tarjeta, que es una imagen: mira que esté al aire."""
+        return self._comprobar(
+            nombre, "en el aire",
+            lambda: "en el aire" if self.imagen_visible() else "")
+
     def _en_chat(self, fragmento):
         return lambda: (fragmento if mensaje_en_respuesta(
             self.respuesta(), fragmento) else "")
@@ -168,14 +175,12 @@ class Pasos:
         if not self._comprobar("comando !prueba en el chat",
                                RESPUESTA_PRUEBA, self._en_chat(RESPUESTA_PRUEBA)):
             return False
-        return self._comprobar("comando !prueba en la tarjeta",
-                               RESPUESTA_PRUEBA, self.texto_video)
+        return self._tarjeta_en_el_aire("comando !prueba en la tarjeta")
 
     def comando_risa(self) -> bool:
         if not self._enviar("!risa"):
             return False
-        return self._comprobar("comando risa en la tarjeta",
-                               TARJETA_RISA, self.texto_video)
+        return self._tarjeta_en_el_aire("comando risa en la tarjeta")
 
     def encuesta(self) -> bool:
         marca = len(self.leer_anuncios(self.ruta_anuncios))
@@ -235,8 +240,7 @@ class Pasos:
         if not self._anuncios("meta de superchat cumplida", ANUNCIO_META,
                               marca):
             return False
-        return self._comprobar("meta de superchat en la tarjeta",
-                               NOMBRE_META, self.texto_video)
+        return self._tarjeta_en_el_aire("meta de superchat en la tarjeta")
 
     def todos(self) -> bool:
         bienes = [paso() for paso in (self.comando, self.comando_risa,
@@ -379,19 +383,13 @@ class Interaccion:
               ruta_anuncios, principal, control) -> None:
         if not self.activo:
             return
-        from guyrapu.obs import escena_guyrapu
-
-        def texto_video():
-            datos = gestor_obs._pedir(
-                "GetInputSettings", {"inputName": escena_guyrapu.TEXTO})
-            return " ".join(str(datos.get("inputSettings", {})
-                                .get("text", "") or "").split())
 
         pasos = Pasos(
             anotar=self._anotar,
             enviar=lambda texto: cliente.enviar_mensaje_live(id_chat, texto),
             respuesta=lambda: self.respuesta(cliente, id_chat),
-            texto_video=texto_video, leer_anuncios=leer_anuncios,
+            imagen_visible=lambda: imagen_visible(gestor_obs._pedir),
+            leer_anuncios=leer_anuncios,
             ruta_anuncios=ruta_anuncios,
             abrir_encuesta=lambda: _abrir_encuesta(principal, control),
             cerrar_encuesta=lambda: _pulsar_menu(principal, "Cerrar encuesta"),

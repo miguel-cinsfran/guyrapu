@@ -145,7 +145,9 @@ class TestTexto(unittest.TestCase):
         risa.sumar(_evento(TIPO_ME_GUSTA, "3"))
         viaje = metas.Progreso(_meta(nombre="Viaje", objetivo=5))
         viaje.sumar(_evento(TIPO_ME_GUSTA, "7"))
-        self.assertEqual(metas.barras_en_video([risa, viaje]), [0.3, 1.0])
+        self.assertEqual(
+            [renglon.fraccion for renglon in metas.partes_en_video(
+                [risa, viaje])], [0.3, 1.0])
 
     def test_el_texto_fijo_lleva_una_linea_por_meta_en_su_orden(self):
         risa = metas.Progreso(_meta(nombre="Risa", objetivo=10))

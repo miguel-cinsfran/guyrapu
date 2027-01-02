@@ -51,7 +51,7 @@ DISENOS: tuple[DisenoChat, ...] = (
             "el mensaje en blanco. Los Super Chats y los regalos se "
             "distinguen en dorado. Deja ver el vídeo detrás."
         ),
-        "banda",
+        "guyrapu",
     ),
     DisenoChat(
         SUBTITULOS,

@@ -308,7 +308,7 @@ class TestCuadro(BaseVentana):
         self.assertEqual(cuadro.cho_destino.GetStrings(), [
             "Vídeo", "Chat de YouTube", "Vídeo y chat de YouTube"])
         self.assertEqual(cuadro.cho_destino.GetSelection(), 0)
-        self.assertEqual(cuadro.cho_estilo.GetCount(), 5)
+        self.assertEqual(cuadro.cho_estilo.GetCount(), 6)
         self.assertTrue(cuadro.txt_respuestas.GetWindowStyle()
                         & wx.TE_MULTILINE)
 

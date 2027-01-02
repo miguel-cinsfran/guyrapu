@@ -179,7 +179,7 @@ class TestCuadro(BaseVentana):
         self.assertEqual((cuadro.sp_persona.GetMin(),
                           cuadro.sp_persona.GetMax()), (0, 3600))
         self.assertTrue(cuadro.chk_activo.GetValue())
-        self.assertEqual(cuadro.cho_estilo.GetCount(), 5)
+        self.assertEqual(cuadro.cho_estilo.GetCount(), 6)
         self.assertEqual(cuadro.ayuda.GetLabel(),
                          "Puedes usar {usuario}, {contador} y {texto}.")
         self.assertTrue(cuadro.chk_en_lista.GetValue())
@@ -323,7 +323,7 @@ class TestCuadro(BaseVentana):
     def test_p3_la_eleccion_empieza_por_el_predeterminado(self):
         cuadro = self._cuadro()
         self.assertEqual(cuadro.cho_estilo.GetString(0),
-                         "Predeterminado (Banda)")
+                         "Predeterminado (Guyrapu)")
         self.assertEqual(cuadro.cho_estilo.GetSelection(), 0)
         self.assertEqual(cuadro.datos()["estilo"], "")
 
@@ -336,7 +336,7 @@ class TestCuadro(BaseVentana):
 
     def test_p3_elegir_predeterminado_guarda_el_estilo_vacio(self):
         cuadro = self._cuadro(_datos(estilo="banda"))
-        self.assertEqual(cuadro.cho_estilo.GetSelection(), 2)
+        self.assertEqual(cuadro.cho_estilo.GetSelection(), 3)
         cuadro.cho_estilo.SetSelection(0)
         self.assertEqual(cuadro.datos()["estilo"], "")
 

@@ -117,7 +117,7 @@ class TestContratos(BaseVentana):
         self.addCleanup(destruir, cuadro)
         self.assertEqual(cuadro.cho_destino.GetStrings(),
                          ["Chat", "Vídeo", "Chat y vídeo"])
-        self.assertEqual(cuadro.cho_estilo.GetCount(), 5)
+        self.assertEqual(cuadro.cho_estilo.GetCount(), 6)
         self.assertEqual((cuadro.sp_segundos.GetMin(), cuadro.sp_segundos.GetMax()),
                          (3, 60))
         self.assertEqual((cuadro.sp_min.GetMin(), cuadro.sp_min.GetMax()),
@@ -199,7 +199,7 @@ class TestContratos(BaseVentana):
         cuadro = mensaje_automatico_cuadro.DialogoMensaje(None, {}, [])
         self.addCleanup(destruir, cuadro)
         self.assertEqual(cuadro.cho_estilo.GetString(0),
-                         "Predeterminado (Banda)")
+                         "Predeterminado (Guyrapu)")
         self.assertEqual(cuadro.cho_estilo.GetSelection(), 0)
         self.assertEqual(cuadro.datos()["estilo"], "")
 
@@ -214,7 +214,7 @@ class TestContratos(BaseVentana):
     def test_p3_elegir_predeterminado_guarda_el_estilo_vacio(self):
         cuadro = self._cuadro(
             _mensaje("A", texto="Hola", destino="video", estilo="tarjeta"))
-        self.assertEqual(cuadro.cho_estilo.GetSelection(), 3)
+        self.assertEqual(cuadro.cho_estilo.GetSelection(), 4)
         cuadro.cho_estilo.SetSelection(0)
         self.assertEqual(cuadro.datos()["estilo"], "")
 
