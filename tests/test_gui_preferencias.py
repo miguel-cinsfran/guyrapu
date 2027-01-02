@@ -154,6 +154,11 @@ class TestPaginaObsClips(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         app_de_prueba()
+        # Nunca el OBS que esté abierto en el equipo: sus perfiles cambian la lista.
+        sin_obs = mock.patch("guyrapu.obs.obs_panel.GestorPanelObs",
+                             side_effect=OSError("sin OBS"))
+        sin_obs.start()
+        cls.addClassCleanup(sin_obs.stop)
         cls.tmp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.tmp.cleanup)
         cls.ruta = Path(cls.tmp.name)
