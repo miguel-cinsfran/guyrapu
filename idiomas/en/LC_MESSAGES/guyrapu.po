@@ -4077,10 +4077,6 @@ msgid "masculina"
 msgstr "Male"
 
 #: guyrapu/core/voces_disponibles.py
-msgid "disponible"
-msgstr "Available"
-
-#: guyrapu/core/voces_disponibles.py
 msgid "instalado"
 msgstr "Installed"
 
@@ -24021,4 +24017,30 @@ msgstr "Background and chat"
 #: guyrapu/obs/estado_panel.py
 msgid "No hay fuentes. Aparecen al conectar con OBS."
 msgstr "There are no sources. They appear when you connect to OBS."
+
+#: guyrapu/core/voces_disponibles.py
+msgid "sin instalar"
+msgstr "not installed"
+
+#. Traductores: la segunda línea de una persona que no regaló nada en el
+#. directo.
+#: guyrapu/ui/fila_participacion.py
+msgid "Sin regalos"
+msgstr "No gifts"
+
+#. Traductores: cuántos mensajes escribió una persona; {n} es la cantidad.
+#: guyrapu/ui/fila_participacion.py
+#, python-brace-format
+msgid "{n} mensaje"
+msgstr "{n} message"
+
+#: guyrapu/ui/fila_participacion.py
+#, python-brace-format
+msgid "{n} mensajes"
+msgstr "{n} messages"
+
+#. Traductores: nota de la fila de una voz que no está instalada; va en gris.
+#: guyrapu/core/lista_voces.py
+msgid "Sin instalar"
+msgstr "Not installed"
 

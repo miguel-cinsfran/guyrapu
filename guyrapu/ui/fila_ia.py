@@ -6,7 +6,6 @@ from __future__ import annotations
 
 from guyrapu.ai import conversacion
 from guyrapu.core.idioma import _
-from guyrapu.ui.skin import iconos_fila
 from guyrapu.ui.skin.filas import Fila
 
 
@@ -14,15 +13,11 @@ def _detalle(texto) -> str:
     return str(texto).replace("\r\n", " ").replace("\n", " ").replace("\r", " ")
 
 
-def _marca_captura() -> str:
-    return "image" if "image" in iconos_fila._TRAZOS else ""
-
-
 def fila(tipo, texto) -> Fila:
     """La fila de dos renglones según el tipo de mensaje y su texto."""
     detalle = _detalle(texto or "")
     if tipo == conversacion.TIPO_CAPTURA:
-        return Fila(_("Captura"), detalle, "", _marca_captura())
+        return Fila(_("Captura"), detalle, "", "image")
     if tipo == conversacion.TIPO_RESPUESTA:
-        return Fila(_("Respuesta"), detalle)
-    return Fila(_("Pregunta"), detalle)
+        return Fila(_("Respuesta"), detalle, "", "magic-wand", "acento")
+    return Fila(_("Pregunta"), detalle, "", "user")

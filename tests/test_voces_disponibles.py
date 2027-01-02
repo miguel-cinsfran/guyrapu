@@ -48,7 +48,7 @@ class TestFilasDePaquete(unittest.TestCase):
             [_voz("Davefx", "es-ES")], 61)
         self.assertEqual(
             voces_disponibles.fila(_entrada(paquete)),
-            "Davefx, Piper, español (España), 61 MB, disponible")
+            "Davefx, Piper, español (España), 61 MB, sin instalar")
 
     def test_varias_voces_llevan_el_motor_y_su_cantidad(self):
         voces = ([_voz(f"Voz {n}", "es-ES") for n in range(12)]
@@ -91,9 +91,13 @@ class TestEstados(unittest.TestCase):
             "piper-davefx", "piper", "Piper Davefx", "es-ES",
             [_voz("Davefx", "es-ES")], 61)
 
-    def test_disponible_sin_instalar(self):
+    def test_sin_instalar(self):
         self.assertEqual(voces_disponibles.estado(_entrada(self.paquete)),
-                         "disponible")
+                         "sin instalar")
+
+    def test_p4_el_detalle_dice_sin_instalar(self):
+        detalle = voces_disponibles.detalles(_entrada(self.paquete))
+        self.assertIn("Estado: sin instalar", detalle)
 
     def test_instalado_al_dia(self):
         instalado = dict(self.paquete, instalado="2026-11-14T12:00:00-03:00")
@@ -226,7 +230,7 @@ class TestFilasYDetalles(unittest.TestCase):
                          detalles)
         self.assertNotIn("Voces: 2", detalles)
         self.assertIn("Tamaño: 25 MB", detalles)
-        self.assertIn("Estado: disponible", detalles)
+        self.assertIn("Estado: sin instalar", detalles)
         self.assertIn("Licencia: CC BY-NC 4.0", detalles)
         self.assertIn("Uso: solo no comercial. Un directo con ingresos es "
                       "uso comercial.", detalles)

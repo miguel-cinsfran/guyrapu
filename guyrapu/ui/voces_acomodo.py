@@ -17,7 +17,7 @@ from guyrapu.ui.preferencias_comun import (
 from guyrapu.ui.skin import filas
 
 ANCHO_CLIENTE = 908
-ALTO_CLIENTE = 624
+ALTO_CLIENTE = 664
 ANCHO_MINIMO = 924
 ALTO_MINIMO = 520
 ANCHO_MOTORES = 236
@@ -111,8 +111,8 @@ def _crear_botones(ventana):
     """Crea los botones de la voz en su orden y los devuelve en una fila."""
     fila = wx.BoxSizer(wx.HORIZONTAL)
     for clave, etiqueta in (
-            ("usar", _("&Usar esta voz")),
             ("instalar", _("In&stalar")),
+            ("usar", _("&Usar esta voz")),
             ("actualizar", _("&Actualizar")),
             ("previa", _("Vista p&revia de voz")),
             ("eliminar", pgettext("paquete de voces", "&Eliminar"))):
@@ -127,7 +127,7 @@ def _crear_botones(ventana):
         setattr(ventana, "btn_" + clave, boton)
     tema.boton_principal(ventana.btn_instalar)
     tema.boton_peligro(ventana.btn_eliminar)
-    for clave in ("usar", "instalar", "actualizar"):
+    for clave in ("instalar", "usar", "actualizar"):
         fila.Add(getattr(ventana, "btn_" + clave), 0, wx.RIGHT,
                  formulario.ENTRE_BOTONES)
     fila.Add(ventana.btn_previa, 0, wx.RIGHT, HUECO_ELIMINAR)

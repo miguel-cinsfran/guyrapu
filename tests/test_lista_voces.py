@@ -77,7 +77,7 @@ class TestFilasDeVoces(unittest.TestCase):
         filas = lista_voces.filas_voces(_entradas([fon]), "phonon")
         self.assertEqual(
             [fila.texto for fila in filas],
-            ["Noa, femenina, español (España), disponible, uso no comercial"])
+            ["Noa, femenina, español (España), sin instalar, uso no comercial"])
 
     def test_piper_con_dos_paquetes_y_uno_instalado(self):
         ana = _paquete("piper-a", "piper", [_voz("Ana", "female")])
@@ -86,7 +86,7 @@ class TestFilasDeVoces(unittest.TestCase):
             _entradas([ana, bruno], [_instalado(bruno)]), "piper")
         self.assertEqual(
             [fila.texto for fila in filas],
-            ["Ana, femenina, español (España), disponible",
+            ["Ana, femenina, español (España), sin instalar",
              "Bruno, masculina, español (España), instalado"])
 
     def test_un_paquete_de_phonon_da_una_fila_por_voz(self):
@@ -109,11 +109,11 @@ class TestFilasDeVoces(unittest.TestCase):
         self.assertEqual(
             [fila.texto for fila in lista_voces.filas_voces(
                 _entradas([piper]), "piper")],
-            ["Ana, femenina, español (España), calidad alta, disponible"])
+            ["Ana, femenina, español (España), calidad alta, sin instalar"])
         self.assertEqual(
             [fila.texto for fila in lista_voces.filas_voces(
                 _entradas([fon]), "phonon")],
-            ["Noa, español (España), disponible"])
+            ["Noa, español (España), sin instalar"])
 
     def test_la_busqueda_ignora_tildes_y_mayusculas(self):
         paquete = _paquete("piper-a", "piper", [_voz("Ángela"), _voz("Bruno")])
@@ -121,11 +121,11 @@ class TestFilasDeVoces(unittest.TestCase):
         self.assertEqual(
             [fila.texto for fila in lista_voces.filas_voces(
                 entradas, "piper", "ANGELA")],
-            ["Ángela, español (España), disponible"])
+            ["Ángela, español (España), sin instalar"])
         self.assertEqual(
             [fila.texto for fila in lista_voces.filas_voces(
                 entradas, "piper", "bruno")],
-            ["Bruno, español (España), disponible"])
+            ["Bruno, español (España), sin instalar"])
 
     def test_cada_fila_suma_las_partes_sin_tocar_el_texto(self):
         voz = dict(_voz("Ana, la cantante", "female"),
@@ -135,12 +135,32 @@ class TestFilasDeVoces(unittest.TestCase):
         self.assertEqual(
             fila.texto,
             "Ana, la cantante, femenina, español (España), calidad alta, "
-            "disponible, uso no comercial")
+            "sin instalar, uso no comercial")
         self.assertEqual(fila.principal, "Ana, la cantante")
         self.assertEqual(fila.detalle,
                          "Femenina, español (España), calidad alta")
         self.assertEqual(fila.derecha, "Uso no comercial")
-        self.assertEqual((fila.tono, fila.nota), ("", ""))
+        self.assertEqual((fila.tono, fila.nota), ("", "Sin instalar"))
+
+    def test_p3_la_voz_sin_instalar_dice_sin_instalar_en_gris(self):
+        paquete = _paquete("piper-a", "piper", [_voz("Ana", "female")])
+        fila = lista_voces.filas_voces(_entradas([paquete]), "piper")[0]
+        self.assertEqual(fila.nota, "Sin instalar")
+        self.assertEqual(fila.tono, "")
+        self.assertIn(", sin instalar", fila.texto)
+
+    def test_p4_ninguna_fila_dice_disponible_sin_actualizacion(self):
+        instalado = dict(_paquete("piper-a", "piper", [_voz("Ana")]),
+                         instalado="2026-11-14T12:00:00-03:00")
+        paquetes = [_paquete("piper-a", "piper", [_voz("Ana")]),
+                    _paquete("piper-b", "piper", [_voz("Bruno")]),
+                    dict(_paquete("piper-c", "piper", [_voz("Cris")]),
+                         version=2, instalado="2026-11-14T12:00:00-03:00")]
+        for fila in lista_voces.filas_voces(
+                _entradas(paquetes, [instalado]), "piper"):
+            sin_actualizacion = fila.texto.replace(
+                "actualización disponible", "")
+            self.assertNotIn("disponible", sin_actualizacion)
 
     def test_instalada_y_actualizable_cambian_la_nota_no_el_texto(self):
         viejo = _paquete("piper-a", "piper", [_voz("Ana", "female")])

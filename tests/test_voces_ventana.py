@@ -256,8 +256,8 @@ class TestControles(BaseVentana):
                 ("Buscar voz", dialogo.txt_buscar),
                 ("Voces", dialogo.lista_voces),
                 ("Detalles", dialogo.txt_detalles),
-                ("Usar esta voz", dialogo.btn_usar),
                 ("Instalar", dialogo.btn_instalar),
+                ("Usar esta voz", dialogo.btn_usar),
                 ("Actualizar", dialogo.btn_actualizar),
                 ("Eliminar", dialogo.btn_eliminar),
                 ("Vista previa de voz", dialogo.btn_previa),
@@ -330,7 +330,7 @@ class TestGeometria(BaseVentana):
                            [_voz("Ana", "es-ES", "female")])
         dialogo = self._armar(paquetes=(paquete,))
         cliente = dialogo.GetClientSize()
-        self.assertEqual((cliente.width, cliente.height), (908, 624))
+        self.assertEqual((cliente.width, cliente.height), (908, 664))
         for control in (dialogo.cho_idioma, dialogo.lista_motores):
             rect = rect_visible(control)
             self.assertEqual((rect.x, rect.width), (24, 236))
@@ -453,7 +453,7 @@ class TestGeometria(BaseVentana):
             fichas_naturales=voces_naturales_fichas.fichas())
         campo = dialogo.txt_detalles
         alto = rect_visible(campo).height
-        botones = (dialogo.btn_usar, dialogo.btn_instalar,
+        botones = (dialogo.btn_instalar, dialogo.btn_usar,
                    dialogo.btn_actualizar, dialogo.btn_previa,
                    dialogo.btn_eliminar, dialogo.btn_cerrar)
         rects = [boton.GetRect() for boton in botones]
@@ -524,7 +524,7 @@ class TestGeometria(BaseVentana):
         self.assertEqual(dialogo.btn_eliminar.GetForegroundColour(),
                          tema._T.red)
         rects = [boton.GetRect() for boton in (
-            dialogo.btn_usar, dialogo.btn_instalar,
+            dialogo.btn_instalar, dialogo.btn_usar,
             dialogo.btn_actualizar, dialogo.btn_previa,
             dialogo.btn_eliminar)]
         self.assertEqual(len({rect.y for rect in rects}), 1)
@@ -538,15 +538,37 @@ class TestGeometria(BaseVentana):
         self.assertEqual(
             [control.GetName() for control in _enfocables(dialogo)], [
                 "Idioma", "Motor de voz", "Buscar voz", "Voces", "Detalles",
-                "Usar esta voz", "Instalar", "Actualizar",
+                "Instalar", "Usar esta voz", "Actualizar",
                 "Vista previa de voz", "Eliminar", "Cerrar"])
 
-    def test_ventana_abre_cliente_908_por_624_con_botones_enteros(self):
+    def test_p5_instalar_es_el_primer_boton_y_el_primero_con_tab(self):
         dialogo = self._armar()
-        self.assertEqual(dialogo.GetClientSize(), wx.Size(908, 624))
+        botones = (dialogo.btn_instalar, dialogo.btn_usar,
+                   dialogo.btn_actualizar, dialogo.btn_previa,
+                   dialogo.btn_eliminar)
+        xs = [boton.GetRect().x for boton in botones]
+        self.assertEqual(xs, sorted(xs))
+        nombres = [control.GetName() for control in _enfocables(dialogo)]
+        inicio = nombres.index("Voces") + 1
+        self.assertEqual(nombres[inicio:inicio + 2],
+                         ["Instalar", "Usar esta voz"])
+
+    def test_p6_con_el_tamano_de_fabrica_la_lista_muestra_cuatro_filas(self):
+        paquetes = tuple(
+            _paquete(f"piper-{letra}", "piper", f"Piper {letra}", "es-ES",
+                     [_voz(nombre, "es-ES")])
+            for letra, nombre in zip("abcd", ("Ana", "Beto", "Cris", "Dani")))
+        dialogo = self._armar(paquetes=paquetes)
+        lista = dialogo.lista_voces
+        alto_fila = skin_filas.alto(lista)
+        self.assertGreaterEqual(rect_visible(lista).height, 4 * alto_fila)
+
+    def test_ventana_abre_cliente_908_por_664_con_botones_enteros(self):
+        dialogo = self._armar()
+        self.assertEqual(dialogo.GetClientSize(), wx.Size(908, 664))
         self.assertEqual(dialogo.GetMinSize(), wx.Size(924, 520))
         self.assertTrue(dialogo.GetWindowStyleFlag() & wx.RESIZE_BORDER)
-        for boton in (dialogo.btn_usar, dialogo.btn_instalar,
+        for boton in (dialogo.btn_instalar, dialogo.btn_usar,
                       dialogo.btn_actualizar, dialogo.btn_previa,
                       dialogo.btn_eliminar, dialogo.btn_cerrar):
             self.assertGreaterEqual(boton.GetSize().height,
@@ -557,7 +579,7 @@ class TestGeometria(BaseVentana):
         self.assertEqual(
             [control.GetName() for control in _enfocables(dialogo)], [
                 "Idioma", "Motor de voz", "Buscar voz", "Voces",
-                "Usar esta voz", "Instalar", "Actualizar",
+                "Instalar", "Usar esta voz", "Actualizar",
                 "Vista previa de voz", "Eliminar", "Cerrar"])
         self.assertIs(wx.Window.FindFocus(), dialogo.lista_motores)
 
@@ -675,7 +697,7 @@ class TestListasYFiltros(BaseVentana):
         self.assertEqual(
             [dialogo.lista_voces.GetString(i)
              for i in range(dialogo.lista_voces.GetCount())],
-            ["Ana, femenina, español (España), disponible",
+            ["Ana, femenina, español (España), sin instalar",
              "Bruno, masculina, español (España), instalado"])
 
     def test_detalles_de_una_voz_de_phonon_dicen_que_instala_todas(self):
@@ -698,7 +720,7 @@ class TestListasYFiltros(BaseVentana):
         self.assertEqual(
             [dialogo.lista_voces.GetString(i)
              for i in range(dialogo.lista_voces.GetCount())],
-            ["Ángela, español (España), disponible"])
+            ["Ángela, español (España), sin instalar"])
         tecla = _Tecla(wx.WXK_DOWN)
         dialogo._tecla_buscar(tecla)
         self.assertFalse(tecla.saltada)
@@ -720,7 +742,7 @@ class TestListasYFiltros(BaseVentana):
         dialogo.lista_motores.SetSelection(1)
         dialogo._al_elegir_motor(mock.Mock())
         self.assertEqual(dialogo.lista_voces.GetString(0),
-                         "Elena, inglés (Estados Unidos), disponible")
+                         "Elena, inglés (Estados Unidos), sin instalar")
 
 
 class TestFilasDibujadas(BaseVentana):
@@ -774,7 +796,8 @@ class TestFilasDibujadas(BaseVentana):
                  "Actualización disponible"))
         self.assertEqual(
             funcion(2),
-            Fila("Carla", "Femenina, español (España)", "", "", "", ""))
+            Fila("Carla", "Femenina, español (España)", "", "", "",
+                 "Sin instalar"))
         self.assertIsNone(funcion(3))
         self.assertEqual(
             [dialogo.lista_voces.GetString(i)
@@ -782,7 +805,7 @@ class TestFilasDibujadas(BaseVentana):
             ["Ana, la cantante, femenina, español (España), calidad alta, "
              "instalado, uso no comercial",
              "Bruno, masculina, español (España), actualización disponible",
-             "Carla, femenina, español (España), disponible"])
+             "Carla, femenina, español (España), sin instalar"])
 
     def test_con_contraste_alto_las_listas_conservan_la_barra_y_el_texto(self):
         paquete = _paquete("piper-a", "piper", "Piper A", "es-ES",
@@ -797,7 +820,7 @@ class TestFilasDibujadas(BaseVentana):
             self.assertEqual(
                 dialogo.lista_voces.GetString(0),
                 "Ana con un nombre largo, femenina, español (España), "
-                "disponible")
+                "sin instalar")
 
     def test_dos_voces_elegidas_se_distinguen_con_el_dibujo_de_filas(self):
         if tema.ALTO_CONTRASTE:
@@ -905,7 +928,7 @@ class TestP6Reintentar(BaseVentana):
         self.assertEqual(
             [control.GetName() for control in _enfocables(dialogo)],
             ["Idioma", "Motor de voz", "Reintentar", "Buscar voz", "Voces",
-             "Usar esta voz", "Instalar", "Actualizar",
+             "Instalar", "Usar esta voz", "Actualizar",
              "Vista previa de voz", "Eliminar", "Cerrar"])
         self.assertTrue(dialogo.lista_motores.GetString(0).endswith(
             "Comprueba la conexión y usa Reintentar."))
@@ -938,7 +961,7 @@ class TestP6Reintentar(BaseVentana):
             self.assertEqual(
                 [dialogo.lista_voces.GetString(i)
                  for i in range(dialogo.lista_voces.GetCount())],
-                ["Ana, femenina, español (España), disponible"])
+                ["Ana, femenina, español (España), sin instalar"])
             self.anuncios.assert_called_with("1 voz")
             self.assertFalse(dialogo.btn_reintentar.IsShown())
             self.assertTrue(dialogo.txt_detalles.IsShown())
@@ -1116,7 +1139,7 @@ class TestEliminar(BaseVentana):
         self.assertIn("2 paquetes de voces", preguntar.call_args.args[1])
         self.anuncios.assert_any_call("2 paquetes eliminados.")
 
-    def test_si_sigue_en_el_catalogo_la_fila_queda_disponible(self):
+    def test_si_sigue_en_el_catalogo_la_fila_queda_sin_instalar(self):
         dialogo = self._con_instalado(en_catalogo=True)
         self._parchear(voces_ventana.confirmar, "preguntar",
                        mock.Mock(return_value=True))
@@ -1128,7 +1151,7 @@ class TestEliminar(BaseVentana):
         self._parchear(voces_ventana.paquetes_instalacion, "borrar",
                        mock.Mock(side_effect=borrar))
         dialogo._eliminar_voces()
-        self.assertIn("disponible", dialogo.lista_voces.GetString(0))
+        self.assertIn("sin instalar", dialogo.lista_voces.GetString(0))
 
 
 class TestFalloYVistaPrevia(BaseVentana):

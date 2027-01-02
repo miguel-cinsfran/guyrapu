@@ -8,9 +8,19 @@ from __future__ import annotations
 import wx
 import wx.svg  # noqa: F401
 
-from guyrapu.ui.skin import iconos_riel
+from guyrapu.ui.skin import iconos_categorias, iconos_riel
+
+# Usuario con relleno: cabeza y hombros. Dibujado aquí porque el repositorio
+# no tenía el trazo de Phosphor; sustituirlo por el oficial si se consigue.
+_USUARIO = (
+    "M128,16A64,64,0,0,1,128,144A64,64,0,0,1,128,16Z"
+    "M128,152c-44.18,0-112,20.9-112,56v16a16,16,0,0,0,16,16H224a16,16,0,0,0,"
+    "16-16V208C240,172.9,172.18,152,128,152Z")
 
 _TRAZOS = {
+    "image": iconos_categorias.TRAZOS["image"],
+    "magic-wand": iconos_categorias.TRAZOS["magic-wand"],
+    "user": _USUARIO,
     "star": (
         "M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82"
         "L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07"

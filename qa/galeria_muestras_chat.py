@@ -118,12 +118,41 @@ def _buscar_chat(datos):
     return chat_buscar.CuadroBuscarChat(padre, acciones)
 
 
-def _participacion(datos):
+# Seis personas con mensajes y regalos de todo tipo, para ver la fila de cada una.
+PERSONAS_PARTICIPACION = (
+    ("Ana", 12, ""),
+    ("Beto", 8, "$5"),
+    ("Cris", 3, ""),
+    ("Dani", 5, "30 diamantes"),
+    ("Eva", 2, ""),
+    ("Fer", 1, "$2"),
+)
+
+
+def _sembrar_participacion(chat):
+    from types import SimpleNamespace
+
+    from guyrapu.core.config import TIPO_STICKER, TIPO_TEXTO
+
+    for indice, (autor, mensajes, monto) in enumerate(PERSONAS_PARTICIPACION):
+        for numero in range(mensajes):
+            sobrante = monto if numero == 0 else ""
+            tipo = TIPO_STICKER if sobrante.endswith("diamantes") else TIPO_TEXTO
+            chat.participacion.sumar(SimpleNamespace(
+                plataforma="youtube", autor=autor, identificador=autor,
+                tipo=tipo, monto=sobrante))
+
+
+def _participacion(datos, con_personas=True):
     from guyrapu.ui import chat_participacion
 
     padre, acciones = _acciones_chat(datos)
+    if con_personas:
+        _sembrar_participacion(acciones.chat_vivo)
     return chat_participacion.VentanaParticipacion(padre, acciones)
 
 
 _registrar("participacion", "VentanaParticipacion", "con_datos", _participacion)
+_registrar("participacion_vacia", "VentanaParticipacion", "vacia",
+           lambda datos: _participacion(datos, con_personas=False))
 _registrar("buscar_chat", "CuadroBuscarChat", "con_datos", _buscar_chat)

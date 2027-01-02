@@ -68,7 +68,7 @@ class TestFilaDeVoz(unittest.TestCase):
             fila_voces.voz(fila),
             Fila("Ana, la cantante",
                  "Femenina, español (España), calidad alta",
-                 "Uso no comercial", "", "", ""))
+                 "Uso no comercial", "", "", "Sin instalar"))
 
     def test_instalada_lleva_nota_en_acento(self):
         viejo = _paquete("piper-a", "piper", [_voz("Bruno", "male")])

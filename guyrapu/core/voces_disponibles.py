@@ -40,7 +40,7 @@ _GENEROS = {
 }
 
 _ESTADOS = {
-    "sin_descargar": N_("disponible"),
+    "sin_descargar": N_("sin instalar"),
     "instalado": N_("instalado"),
     "actualizable": N_("actualización disponible"),
     "fuera_del_catalogo": N_("instalado"),

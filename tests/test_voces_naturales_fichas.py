@@ -103,7 +103,7 @@ class TestPresentacion(BaseFichas):
         fila = lista_voces.filas_voces([natural], "naturales")[0]
         self.assertEqual(
             fila.texto,
-            "Dalia, femenina, español (México), disponible")
+            "Dalia, femenina, español (México), sin instalar")
 
 
 if __name__ == "__main__":

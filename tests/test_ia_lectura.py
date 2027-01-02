@@ -11,6 +11,7 @@ from unittest import mock
 import wx
 
 from guyrapu.ui import ia_lectura
+from guyrapu.ui.ia_intercambio import Intercambio
 from tests.ventanas_prueba import app_de_prueba, destruir
 
 
@@ -31,20 +32,51 @@ class TestRecuadroLectura(unittest.TestCase):
         wx.Yield()
         return marco, panel
 
-    def test_muestra_el_titulo_y_el_texto_entero_con_sus_parrafos(self):
+    def test_p1_la_pregunta_es_una_burbuja_a_la_derecha_y_la_respuesta_va_debajo(
+            self):
+        _marco, panel = self._marco()
+        panel.mostrar(Intercambio(
+            pregunta="¿Qué se ve?", respuesta="Se ve bien."))
+        burbuja, respuesta = panel.piezas
+        self.assertTrue(burbuja.burbuja)
+        self.assertEqual(burbuja.titulo, "")
+        self.assertEqual(burbuja.lineas, ["¿Qué se ve?"])
+        interno = panel.GetClientSize().x - 2 * panel.FromDIP(20)
+        self.assertLessEqual(burbuja.ancho, interno * 0.8)
+        self.assertEqual(burbuja.x + burbuja.ancho, interno)
+        self.assertFalse(respuesta.burbuja)
+        self.assertEqual(respuesta.titulo, "Respuesta")
+        self.assertEqual(respuesta.lineas, ["Se ve bien."])
+        self.assertEqual(respuesta.y - (burbuja.y + burbuja.alto),
+                         panel.FromDIP(16))
+
+    def test_p1_una_pregunta_sin_respuesta_queda_sola(self):
+        _marco, panel = self._marco()
+        panel.mostrar(Intercambio(pregunta="¿Qué se ve?"))
+        self.assertEqual([pieza.burbuja for pieza in panel.piezas], [True])
+
+    def test_p1_una_captura_muestra_su_titulo_y_el_texto(self):
+        _marco, panel = self._marco()
+        panel.mostrar(Intercambio(captura="Fuente, 10:00"))
+        self.assertEqual(len(panel.piezas), 1)
+        self.assertFalse(panel.piezas[0].burbuja)
+        self.assertEqual(panel.piezas[0].titulo, "Captura")
+        self.assertEqual(panel.piezas[0].lineas, ["Fuente, 10:00"])
+
+    def test_muestra_el_texto_entero_con_sus_parrafos(self):
         _marco, panel = self._marco()
         texto = ("Primer párrafo con palabras suficientes para partirse.\n\n"
                  "Segundo párrafo.\n\nTercer párrafo.")
-        panel.mostrar("Respuesta", texto)
-        self.assertEqual(panel.titulo, "Respuesta")
-        self.assertEqual(panel.texto, texto)
-        self.assertIn("", panel.lineas)
-        self.assertGreater(len(panel.lineas), 3)
+        panel.mostrar(Intercambio(respuesta=texto))
+        self.assertEqual(panel.intercambio.respuesta, texto)
+        lineas = panel.piezas[0].lineas
+        self.assertIn("", lineas)
+        self.assertGreater(len(lineas), 3)
 
     def test_la_rueda_y_la_barra_desplazan_y_otro_mensaje_vuelve_arriba(self):
         _marco, panel = self._marco()
         texto = "\n".join(f"Línea {numero} con algo de texto." for numero in range(80))
-        panel.mostrar("Respuesta", texto)
+        panel.mostrar(Intercambio(respuesta=texto))
         wx.Yield()
         self.assertGreater(panel.maximo, 0)
         panel.desplazamiento = 0
@@ -65,16 +97,16 @@ class TestRecuadroLectura(unittest.TestCase):
             panel._al_pulsar(pulsar)
         self.assertEqual(panel.desplazamiento, panel.maximo)
 
-        panel.mostrar("Pregunta", texto)
+        panel.mostrar(Intercambio(pregunta=texto))
         self.assertEqual(panel.desplazamiento, 0)
 
     def test_el_ancho_se_reparte_fuera_del_evt_size_y_si_sigue_viva(self):
         _marco, panel = self._marco()
         texto = " ".join(f"palabra{numero}" for numero in range(80))
         panel.SetSize((260, 260))
-        panel.mostrar("Respuesta", texto)
+        panel.mostrar(Intercambio(respuesta=texto))
         panel._medir()
-        antes = len(panel.lineas)
+        antes = panel.maximo
         panel._rearmado = False
         capturados = []
         parche = mock.patch.object(
@@ -85,10 +117,10 @@ class TestRecuadroLectura(unittest.TestCase):
             panel.SetSize((620, 260))
             panel._al_tamano(mock.Mock())
         self.assertEqual(len(capturados), 1)
-        self.assertEqual(len(panel.lineas), antes)
+        self.assertEqual(panel.maximo, antes)
         funcion, args, kwargs = capturados[0]
         funcion(*args, **kwargs)
-        self.assertLess(len(panel.lineas), antes)
+        self.assertLess(panel.maximo, antes)
 
     def test_rearmar_tras_cerrar_la_ventana_no_falla(self):
         marco, panel = self._marco()
@@ -104,7 +136,7 @@ class TestRecuadroLectura(unittest.TestCase):
         self.assertFalse(panel.AcceptsFocusRecursively())
         boton.SetFocus()
         wx.Yield()
-        panel.mostrar("Respuesta", "Texto")
+        panel.mostrar(Intercambio(respuesta="Texto"))
         evento = wx.MouseEvent(wx.wxEVT_LEFT_DOWN)
         evento.SetX(4)
         evento.SetY(4)

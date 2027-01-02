@@ -16,12 +16,13 @@ import wx
 
 from guyrapu.core import paths
 from guyrapu.core.idioma import N_, _
-from guyrapu.ui import (ayuda_manual, confirmar, formulario, paleta,
-                        tecla_escape)
+from guyrapu.ui import (ayuda_manual, confirmar, fila_participacion,
+                        formulario, paleta, tecla_escape)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.desplegable import crear
 from guyrapu.ui.lista_acciones import ListaConVacio
 from guyrapu.ui.participacion_chat import ORDEN_MENSAJES, ORDENES
+from guyrapu.ui.skin import filas
 from guyrapu.voice import sound_player as _snd
 
 # Traductores: título de la ventana con la participación del chat.
@@ -48,7 +49,7 @@ class VentanaParticipacion(wx.Dialog):
     """Lista de participación, con Guardar y Cerrar."""
 
     def __init__(self, parent, acciones):
-        super().__init__(parent, title=_(TITULO), size=(520, 420),
+        super().__init__(parent, title=_(TITULO), size=(560, 560),
                          name="ParticipacionEnElChat")
         self._acciones = acciones
         self._participacion = acciones.chat_vivo.participacion
@@ -56,7 +57,7 @@ class VentanaParticipacion(wx.Dialog):
             TEXTO_VACIO_DIRECTO if getattr(parent, "_conectado", False)
             else TEXTO_VACIO)
         self._orden = ORDEN_MENSAJES
-        self._lineas = self._participacion.lineas(self._orden)
+        self._recalcular()
         self._crear_controles()
         self._cargar()
         self.lb_participacion.SetFocus()
@@ -73,6 +74,7 @@ class VentanaParticipacion(wx.Dialog):
         self.lb_participacion = wx.ListBox(
             panel, style=wx.LB_SINGLE | wx.LB_HSCROLL, name=_("Participación"))
         nombre_accesible(self.lb_participacion, _("Participación"))
+        filas.poner(self.lb_participacion, self._fila, negrita=True)
         self.lista_vacia = ListaConVacio(
             self.lb_participacion, self._texto_vacio)
         formulario.agregar_lista(vs, rotulo, self.lb_participacion)
@@ -114,6 +116,15 @@ class VentanaParticipacion(wx.Dialog):
         self.btn_cerrar.Bind(wx.EVT_BUTTON, lambda e: self._cerrar())
         self.cb_orden.Bind(wx.EVT_CHOICE, self._cambiar_orden)
 
+    def _recalcular(self):
+        self._personas = self._participacion.filas(self._orden)
+        self._lineas = [persona.texto for persona in self._personas]
+
+    def _fila(self, indice):
+        if not 0 <= indice < len(self._personas):
+            return None
+        return fila_participacion.fila(self._personas[indice])
+
     def _cargar(self):
         self.lista_vacia.fijar(self._lineas)
 
@@ -121,7 +132,7 @@ class VentanaParticipacion(wx.Dialog):
         indice = self.cb_orden.GetSelection()
         self._orden = (ORDENES[indice][0]
                        if 0 <= indice < len(ORDENES) else ORDEN_MENSAJES)
-        self._lineas = self._participacion.lineas(self._orden)
+        self._recalcular()
         self._cargar()
         self.lb_participacion.SetFocus()
 

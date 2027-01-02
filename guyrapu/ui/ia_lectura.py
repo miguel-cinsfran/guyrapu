@@ -4,11 +4,13 @@
 
 from __future__ import annotations
 
+from typing import NamedTuple
+
 import wx
 
 from guyrapu.ai import ventana_ia
 from guyrapu.core.idioma import _
-from guyrapu.ui import fila_ia, formulario
+from guyrapu.ui import fila_ia, formulario, ia_intercambio
 from guyrapu.ui import ia_guardar_conversacion as guardar_conv
 from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
@@ -17,11 +19,29 @@ from guyrapu.ui.tema import _T
 
 MARGEN_INTERNO = 20
 SEPARACION_TITULO = 8
+SEPARACION_BLOQUES = 16
 RADIO = 8
 ANCHO_BARRA = 8
 SEPARACION_BARRA = 8
 LINEAS_RUEDA = 3
 ALTO_MINIMO_BARRA = 24
+TAMANO_TEXTO = 17
+# La burbuja de la pregunta no pasa de esta parte del ancho del recuadro.
+PROPORCION_BURBUJA = 0.8
+BURBUJA_MARGEN_X = 12
+BURBUJA_MARGEN_Y = 8
+
+
+class _Pieza(NamedTuple):
+    """Un bloque ya medido: una burbuja, o un título con su texto debajo."""
+
+    burbuja: bool
+    titulo: str
+    lineas: list
+    x: int
+    ancho: int
+    y: int
+    alto: int
 
 
 def _limitar(valor, maximo):
@@ -29,17 +49,17 @@ def _limitar(valor, maximo):
 
 
 class RecuadroLectura(wx.Panel):
-    """El mensaje elegido entero, al lado de la lista; no recibe el foco."""
+    """El intercambio elegido entero, al lado de la lista; no recibe el foco."""
 
     def __init__(self, parent):
         super().__init__(parent, name="LecturaIA")
-        self.titulo = ""
-        self.texto = ""
-        self.lineas = []
+        self.intercambio = ia_intercambio.Intercambio()
+        self.piezas = []
         self.desplazamiento = 0
         self.maximo = 0
         self._alto_linea = 1
         self._alto_titulo = 1
+        self._alto_total = 0
         self._cuerpo = 1
         self._medido = None
         self._barra = None
@@ -63,10 +83,9 @@ class RecuadroLectura(wx.Panel):
     def AcceptsFocusRecursively(self):
         return False
 
-    def mostrar(self, titulo, texto):
-        """Muestra un mensaje y vuelve el desplazamiento arriba."""
-        self.titulo = titulo
-        self.texto = texto
+    def mostrar(self, intercambio):
+        """Muestra el intercambio y vuelve el desplazamiento arriba."""
+        self.intercambio = intercambio
         self.desplazamiento = 0
         self._medir()
         self.Refresh(False)
@@ -76,27 +95,62 @@ class RecuadroLectura(wx.Panel):
         d = self.FromDIP
         margen = d(MARGEN_INTERNO)
         visible = max(1, tamano.y - 2 * margen)
-        ancho_interno = max(1, tamano.x - 2 * margen)
+        ancho = max(1, tamano.x - 2 * margen)
         if dc is None:
             dc = wx.ClientDC(self)
-        dc.SetFont(letra.fuente(17, True))
-        alto_titulo = dc.GetCharHeight()
-        dc.SetFont(letra.fuente(17))
-        alto_linea = dc.GetCharHeight()
-        cuerpo = max(1, visible - alto_titulo - d(SEPARACION_TITULO))
-        lineas = vacio.envolver(dc, self.texto, ancho_interno)
-        if len(lineas) * alto_linea > cuerpo:
-            ancho_texto = max(
-                1, ancho_interno - d(ANCHO_BARRA + SEPARACION_BARRA))
-            lineas = vacio.envolver(dc, self.texto, ancho_texto)
-        self.lineas = lineas
-        self._alto_titulo = alto_titulo
-        self._alto_linea = alto_linea
-        self._cuerpo = cuerpo
-        self.maximo = max(0, len(lineas) * alto_linea - cuerpo)
+        self._cuerpo = visible
+        self.piezas, self._alto_total = self._disponer(dc, ancho)
+        if self._alto_total > visible:
+            self.piezas, self._alto_total = self._disponer(
+                dc, max(1, ancho - d(ANCHO_BARRA + SEPARACION_BARRA)))
+        self.maximo = max(0, self._alto_total - visible)
         self.desplazamiento = _limitar(self.desplazamiento, self.maximo)
         self._medido = (tamano.x, tamano.y)
         self._barra = self._geometria_barra(tamano)
+
+    def _bloques(self):
+        """Las partes del intercambio que se muestran, en su orden."""
+        intercambio = self.intercambio
+        bloques = []
+        if intercambio.captura is not None:
+            bloques.append((False, _("Captura"), intercambio.captura))
+        if intercambio.pregunta is not None:
+            bloques.append((True, "", intercambio.pregunta))
+        if intercambio.respuesta is not None:
+            bloques.append((False, _("Respuesta"), intercambio.respuesta))
+        return bloques
+
+    def _disponer(self, dc, ancho):
+        """Las piezas con su posición dentro del cuerpo, y el alto del conjunto."""
+        d = self.FromDIP
+        dc.SetFont(letra.fuente(TAMANO_TEXTO, True))
+        self._alto_titulo = dc.GetCharHeight()
+        dc.SetFont(letra.fuente(TAMANO_TEXTO))
+        self._alto_linea = dc.GetCharHeight()
+        piezas = []
+        y = 0
+        for burbuja, titulo, texto in self._bloques():
+            pieza = self._pieza(dc, burbuja, titulo, texto, ancho, y)
+            piezas.append(pieza)
+            y = pieza.y + pieza.alto + d(SEPARACION_BLOQUES)
+        return piezas, (y - d(SEPARACION_BLOQUES)) if piezas else 0
+
+    def _pieza(self, dc, burbuja, titulo, texto, ancho, y):
+        d = self.FromDIP
+        if burbuja:
+            tope = max(1, int(ancho * PROPORCION_BURBUJA))
+            margen_x = d(BURBUJA_MARGEN_X)
+            lineas = vacio.envolver(dc, texto, max(1, tope - 2 * margen_x))
+            mayor = max((dc.GetTextExtent(linea).x for linea in lineas),
+                        default=0)
+            ancho_burbuja = min(tope, mayor + 2 * margen_x)
+            alto = len(lineas) * self._alto_linea + 2 * d(BURBUJA_MARGEN_Y)
+            return _Pieza(True, "", lineas, ancho - ancho_burbuja,
+                          ancho_burbuja, y, alto)
+        lineas = vacio.envolver(dc, texto, ancho)
+        alto = (self._alto_titulo + d(SEPARACION_TITULO)
+                + len(lineas) * self._alto_linea)
+        return _Pieza(False, titulo, lineas, 0, ancho, y, alto)
 
     def _geometria_barra(self, tamano):
         if self.maximo <= 0:
@@ -104,11 +158,10 @@ class RecuadroLectura(wx.Panel):
         d = self.FromDIP
         ancho = d(ANCHO_BARRA)
         x = tamano.x - d(MARGEN_INTERNO) - ancho
-        y = d(MARGEN_INTERNO) + self._alto_titulo + d(SEPARACION_TITULO)
+        y = d(MARGEN_INTERNO)
         alto = self._cuerpo
-        total = len(self.lineas) * self._alto_linea
         thumb = max(d(ALTO_MINIMO_BARRA),
-                    round(alto * self._cuerpo / max(1, total)))
+                    round(alto * alto / max(1, self._alto_total)))
         thumb = min(alto, thumb)
         recorrido = max(0, alto - thumb)
         y_thumb = y + round(recorrido * self.desplazamiento / self.maximo)
@@ -136,23 +189,40 @@ class RecuadroLectura(wx.Panel):
         if self._medido != (tamano.x, tamano.y):
             self._medir(dc)
         lienzo.redondo(gc, 0, 0, tamano.x, tamano.y, d(RADIO),
-                       _T.surface, _T.edge, d(1))
+                       _T.field, _T.edge, d(1))
         margen = d(MARGEN_INTERNO)
-        dc.SetFont(letra.fuente(17, True))
-        dc.SetTextForeground(_T.text)
-        dc.DrawText(self.titulo, margen, margen)
-        cuerpo_y = margen + self._alto_titulo + d(SEPARACION_TITULO)
         ancho_clip = max(1, tamano.x - 2 * margen)
-        alto_clip = max(0, tamano.y - margen - cuerpo_y)
-        dc.SetClippingRegion(margen, cuerpo_y, ancho_clip, alto_clip)
-        dc.SetFont(letra.fuente(17))
-        for indice, linea in enumerate(self.lineas):
-            y = cuerpo_y + indice * self._alto_linea - self.desplazamiento
-            if y + self._alto_linea < cuerpo_y or y > cuerpo_y + alto_clip:
-                continue
-            dc.DrawText(linea, margen, y)
+        alto_clip = max(0, tamano.y - 2 * margen)
+        dc.SetClippingRegion(margen, margen, ancho_clip, alto_clip)
+        gc.Clip(margen, margen, ancho_clip, alto_clip)
+        for pieza in self.piezas:
+            self._pintar_pieza(dc, gc, pieza, margen)
+        gc.ResetClip()
         dc.DestroyClippingRegion()
         self._pintar_barra(gc)
+
+    def _pintar_pieza(self, dc, gc, pieza, margen):
+        d = self.FromDIP
+        arriba = margen + pieza.y - self.desplazamiento
+        if arriba + pieza.alto < margen or arriba > margen + self._cuerpo:
+            return
+        x = margen + pieza.x
+        dc.SetTextForeground(_T.text)
+        if pieza.burbuja:
+            lienzo.redondo(gc, x, arriba, pieza.ancho, pieza.alto, d(RADIO),
+                           _T.soft)
+            dc.SetFont(letra.fuente(TAMANO_TEXTO))
+            for indice, linea in enumerate(pieza.lineas):
+                dc.DrawText(linea, x + d(BURBUJA_MARGEN_X),
+                            arriba + d(BURBUJA_MARGEN_Y)
+                            + indice * self._alto_linea)
+            return
+        dc.SetFont(letra.fuente(TAMANO_TEXTO, True))
+        dc.DrawText(pieza.titulo, margen, arriba)
+        cuerpo_y = arriba + self._alto_titulo + d(SEPARACION_TITULO)
+        dc.SetFont(letra.fuente(TAMANO_TEXTO))
+        for indice, linea in enumerate(pieza.lineas):
+            dc.DrawText(linea, margen, cuerpo_y + indice * self._alto_linea)
 
     def _pintar_barra(self, gc):
         if self._barra is None:
@@ -275,16 +345,14 @@ def crear(ventana, vs, charla):
 
 
 def actualizar(ventana, charla=None):
-    """Pone en el recuadro el mensaje elegido, o lo oculta si no hay."""
+    """Pone en el recuadro el intercambio del mensaje elegido, o lo oculta."""
     if charla is None:
         charla = ventana._charla
     indice = ventana._lista_acciones.indice()
     if indice is None or indice >= len(charla.partes):
         _repartir(ventana, False)
         return
-    tipo, texto = charla.partes[indice]
-    fila = fila_ia.fila(tipo, texto)
-    ventana.lectura.mostrar(fila.principal, texto)
+    ventana.lectura.mostrar(ia_intercambio.de_eleccion(charla.partes, indice))
     _repartir(ventana, True)
 
 

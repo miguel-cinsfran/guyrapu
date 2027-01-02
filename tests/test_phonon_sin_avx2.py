@@ -219,7 +219,7 @@ class TestFilaSinAvx2(BaseVentana):
         self.assertEqual(
             [control.GetName() for control in _enfocables(dialogo)], [
                 "Idioma", "Motor de voz", "Buscar voz", "Voces", "Detalles",
-                "Usar esta voz", "Instalar", "Actualizar",
+                "Instalar", "Usar esta voz", "Actualizar",
                 "Vista previa de voz", "Eliminar", "Cerrar"])
 
 

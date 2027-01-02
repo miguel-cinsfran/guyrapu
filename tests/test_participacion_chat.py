@@ -10,7 +10,8 @@ from guyrapu.core.config import (
     TIPO_TEXTO,
 )
 from guyrapu.ui.lista_chat import MensajeChat
-from guyrapu.ui.participacion_chat import ORDEN_REGALOS, Participacion
+from guyrapu.ui.participacion_chat import (
+    ORDEN_MENSAJES, ORDEN_REGALOS, Participacion)
 
 
 def _registro(autor="Ana", identificador="C", plataforma="youtube",
@@ -29,6 +30,32 @@ class TestParticipacion(unittest.TestCase):
         self.assertEqual(participacion.lineas(),
                          ["Beto: 2 mensajes", "Ana: 1 mensaje",
                           "ángel: 1 mensaje"])
+
+    def test_p7_filas_da_puesto_nombre_mensajes_y_regalos(self):
+        participacion = Participacion()
+        for _n in range(2):
+            participacion.sumar(_registro(autor="Ana", identificador="A"))
+        participacion.sumar(_registro(
+            autor="Beto", identificador="B", tipo=TIPO_STICKER,
+            monto="30 diamantes"))
+        filas = participacion.filas(ORDEN_MENSAJES)
+        self.assertEqual(
+            [(f.puesto, f.nombre, f.mensajes, f.regalos, f.texto)
+             for f in filas],
+            [(1, "Ana", 2, "", "Ana: 2 mensajes"),
+             (2, "Beto", 1, "30 diamantes",
+              "Beto: 1 mensaje, 30 diamantes")])
+
+    def test_p7_lineas_sale_de_filas_en_los_dos_ordenes(self):
+        participacion = Participacion()
+        participacion.sumar(_registro(autor="Ana", identificador="A"))
+        participacion.sumar(_registro(
+            autor="Beto", identificador="B", tipo=TIPO_STICKER,
+            monto="30 diamantes"))
+        for orden in (ORDEN_MENSAJES, ORDEN_REGALOS):
+            self.assertEqual(
+                participacion.lineas(orden),
+                [f.texto for f in participacion.filas(orden)])
 
     def test_el_plural_va_con_uno_y_varios(self):
         participacion = Participacion()

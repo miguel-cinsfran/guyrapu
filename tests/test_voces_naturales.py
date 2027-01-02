@@ -188,9 +188,9 @@ class TestCatalogoNatural(BaseNaturales):
         self.assertEqual(
             self._filas_voces(dialogo),
             ["Dalia, femenina, español (México), instalado",
-             "Elvira, femenina, español (España), disponible",
-             "Jorge, masculina, español (México), disponible",
-             "Álvaro, masculina, español (España), disponible"])
+             "Elvira, femenina, español (España), sin instalar",
+             "Jorge, masculina, español (México), sin instalar",
+             "Álvaro, masculina, español (España), sin instalar"])
         self._elegir_voces(dialogo, "Dalia")
         detalles = dialogo.txt_detalles.GetValue()
         self.assertIn("Tamaño: {} MB".format(round(DALIA.bytes / MEGA)),
@@ -422,7 +422,7 @@ class TestEliminar(BaseNaturales):
             self.assertEqual(espera.final, "Las voces naturales se eliminaron.")
             self.assertEqual(self.sonidos, ["listo"])
             self.assertEqual(dialogo.lista_voces.GetString(indices[0]),
-                             "Elvira, femenina, español (España), disponible")
+                             "Elvira, femenina, español (España), sin instalar")
             self.assertIs(wx.Window.FindFocus(), dialogo.lista_voces)
             self.assertTrue(
                 dialogo.lista_voces.GetString(dialogo._voces.indice())

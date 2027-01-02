@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from typing import NamedTuple
 
 from guyrapu.capture.montos import sumar_monto
 from guyrapu.core import plataformas
@@ -122,24 +123,46 @@ class Participacion:
     def vacia(self) -> bool:
         return not self._cuentas
 
-    def lineas(self, orden=ORDEN_MENSAJES) -> list[str]:
-        """Una línea por persona, de más a menos mensajes o de más a menos regalos."""
+    def filas(self, orden=ORDEN_MENSAJES) -> list["FilaParticipacion"]:
+        """Una fila por persona, de más a menos mensajes o de más a menos regalos."""
         varias = len({cuenta.plataforma
                       for cuenta in self._cuentas.values()}) > 1
         clave = (_clave_de_regalos if orden == ORDEN_REGALOS
                  else lambda cuenta: (-cuenta.mensajes,
                                       _clave_de_orden(cuenta.nombre)))
         ordenadas = sorted(self._cuentas.values(), key=clave)
-        return [self._linea(cuenta, varias) for cuenta in ordenadas]
+        return [_fila(puesto, cuenta, varias)
+                for puesto, cuenta in enumerate(ordenadas, start=1)]
 
-    @staticmethod
-    def _linea(cuenta: _Cuenta, varias: bool) -> str:
-        nombre = cuenta.nombre
-        if varias:
-            nombre_plataforma = plataformas.nombre(cuenta.plataforma)
-            if nombre_plataforma:
-                nombre = f"{nombre} ({nombre_plataforma})"
-        texto = ngettext(TEXTO_UNO, TEXTO_VARIOS, cuenta.mensajes).format(
-            nombre=nombre, n=cuenta.mensajes)
-        regalos = _texto_regalos(cuenta)
-        return f"{texto}, {regalos}" if regalos else texto
+    def lineas(self, orden=ORDEN_MENSAJES) -> list[str]:
+        """Una línea por persona, con el mismo orden que `filas`."""
+        return [fila.texto for fila in self.filas(orden)]
+
+
+class FilaParticipacion(NamedTuple):
+    """Una persona de la participación: su puesto, sus datos y su línea de texto."""
+
+    puesto: int
+    nombre: str
+    mensajes: int
+    regalos: str
+    texto: str
+
+
+def _nombre_mostrado(cuenta: _Cuenta, varias: bool) -> str:
+    nombre = cuenta.nombre
+    if varias:
+        nombre_plataforma = plataformas.nombre(cuenta.plataforma)
+        if nombre_plataforma:
+            nombre = f"{nombre} ({nombre_plataforma})"
+    return nombre
+
+
+def _fila(puesto: int, cuenta: _Cuenta, varias: bool) -> FilaParticipacion:
+    nombre = _nombre_mostrado(cuenta, varias)
+    texto = ngettext(TEXTO_UNO, TEXTO_VARIOS, cuenta.mensajes).format(
+        nombre=nombre, n=cuenta.mensajes)
+    regalos = _texto_regalos(cuenta)
+    if regalos:
+        texto = f"{texto}, {regalos}"
+    return FilaParticipacion(puesto, nombre, cuenta.mensajes, regalos, texto)

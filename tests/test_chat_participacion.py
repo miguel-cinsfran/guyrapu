@@ -117,6 +117,33 @@ class TestVentanaParticipacion(unittest.TestCase):
         self.assertEqual(list(dialogo.lb_participacion.GetStrings()),
                          ["Ana: 2 mensajes", "Beto: 1 mensaje"])
 
+    def test_p7_cada_persona_ocupa_una_fila_con_puesto_nombre_y_mensajes(self):
+        import wx
+        from guyrapu.ui.skin import filas as skin_filas
+        self._sumar("Beto", "B")
+        self._sumar("Ana", "A")
+        self._sumar("Ana", "A")
+        dialogo = self._abrir()
+        lista = dialogo.lb_participacion
+        self.assertIsNotNone(skin_filas.funcion(lista))
+        self.assertTrue(skin_filas.titulo_negrita(lista))
+        primera = skin_filas.funcion(lista)(0)
+        self.assertEqual((primera.principal, primera.detalle, primera.derecha),
+                         ("1. Ana", "Sin regalos", "2 mensajes"))
+        segunda = skin_filas.funcion(lista)(1)
+        self.assertEqual((segunda.principal, segunda.derecha),
+                         ("2. Beto", "1 mensaje"))
+        self.assertEqual(dialogo.GetSize(), wx.Size(560, 560))
+
+    def test_p7_el_regalo_va_en_la_segunda_linea_de_la_fila(self):
+        from guyrapu.ui.skin import filas as skin_filas
+        self._sumar_regalo("Beto", "B", "$5")
+        dialogo = self._abrir()
+        fila = skin_filas.funcion(dialogo.lb_participacion)(0)
+        regalos = self.chat.participacion.filas(
+            chat_participacion.ORDEN_MENSAJES)[0].regalos
+        self.assertEqual(fila.detalle, regalos)
+
     def test_el_cuadro_de_orden_existe_con_su_nombre(self):
         dialogo = self._abrir()
         self.assertEqual(dialogo.cb_orden.GetName(), "Ordenar por")
@@ -328,3 +355,23 @@ class TestVentanaParticipacion(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestFilaParticipacion(unittest.TestCase):
+    """La fila de una persona, sin ventana: solo sus partes."""
+
+    def test_p7_puesto_y_nombre_con_el_mensaje_a_la_derecha(self):
+        from guyrapu.ui import fila_participacion
+        from guyrapu.ui.participacion_chat import FilaParticipacion
+        from guyrapu.ui.skin.filas import Fila
+        fila = fila_participacion.fila(
+            FilaParticipacion(1, "Ana", 12, "", "Ana: 12 mensajes"))
+        self.assertEqual(fila, Fila("1. Ana", "Sin regalos", "12 mensajes"))
+
+    def test_p7_con_regalos_muestra_lo_que_regalo_y_el_singular(self):
+        from guyrapu.ui import fila_participacion
+        from guyrapu.ui.participacion_chat import FilaParticipacion
+        fila = fila_participacion.fila(FilaParticipacion(
+            2, "Beto", 1, "30 diamantes", "Beto: 1 mensaje, 30 diamantes"))
+        self.assertEqual((fila.principal, fila.detalle, fila.derecha),
+                         ("2. Beto", "30 diamantes", "1 mensaje"))

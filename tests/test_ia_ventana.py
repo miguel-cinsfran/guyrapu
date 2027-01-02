@@ -1015,16 +1015,14 @@ class TestVentanaIAVentana(unittest.TestCase):
             self):
         dialogo = self._charla_con_mensajes(self._ventana())
         self.assertTrue(dialogo.lectura.IsShown())
-        self.assertEqual(dialogo.lectura.titulo, "Respuesta")
-        self.assertEqual(dialogo.lectura.texto,
+        self.assertEqual(dialogo.lectura.intercambio.respuesta,
                          "Se ve bien.\n\nY otra cosa.")
         dialogo.lst_conversacion.SetSelection(1)
         evento = wx.CommandEvent(
             wx.wxEVT_LISTBOX, dialogo.lst_conversacion.GetId())
         with mock.patch("guyrapu.ui.accesibilidad.anunciar") as anunciar:
             dialogo.lst_conversacion.GetEventHandler().ProcessEvent(evento)
-        self.assertEqual(dialogo.lectura.titulo, "Pregunta")
-        self.assertEqual(dialogo.lectura.texto,
+        self.assertEqual(dialogo.lectura.intercambio.pregunta,
                          "¿qué se ve?\nCon detalle")
         anunciar.assert_not_called()
         dialogo.lst_conversacion.SetSelection(0)
@@ -1032,9 +1030,21 @@ class TestVentanaIAVentana(unittest.TestCase):
             wx.wxEVT_LISTBOX, dialogo.lst_conversacion.GetId())
         with mock.patch("guyrapu.ui.accesibilidad.anunciar") as anunciar:
             dialogo.lst_conversacion.GetEventHandler().ProcessEvent(evento)
-        self.assertEqual(dialogo.lectura.titulo, "Captura")
-        self.assertEqual(dialogo.lectura.texto, "Fuente, 10:00")
+        self.assertEqual(dialogo.lectura.intercambio.captura,
+                         "Fuente, 10:00")
         anunciar.assert_not_called()
+
+    def test_p1_elegir_la_pregunta_o_la_respuesta_deja_lo_mismo(self):
+        dialogo = self._charla_con_mensajes(self._ventana())
+        intercambios = []
+        for indice in (1, 2):
+            dialogo.lst_conversacion.SetSelection(indice)
+            evento = wx.CommandEvent(
+                wx.wxEVT_LISTBOX, dialogo.lst_conversacion.GetId())
+            dialogo.lst_conversacion.GetEventHandler().ProcessEvent(evento)
+            intercambios.append(dialogo.lectura.intercambio)
+        self.assertEqual(intercambios[0], intercambios[1])
+        self.assertIsNotNone(intercambios[0].respuesta)
 
     def test_p2_p3_sin_mensajes_no_esta_el_recuadro_y_la_lista_ocupa_todo(
             self):

@@ -15,6 +15,8 @@ from guyrapu.core.idioma import N_, _, ngettext
 NOTA_INSTALADA = N_("Instalada")
 # Traductores: nota de la fila de una voz con una versión más nueva.
 NOTA_ACTUALIZACION = N_("Actualización disponible")
+# Traductores: nota de la fila de una voz que no está instalada; va en gris.
+NOTA_SIN_INSTALAR = N_("Sin instalar")
 
 
 class FilaMotor(NamedTuple):
@@ -54,7 +56,11 @@ def _nota(estado_codigo: str) -> str:
         return _(NOTA_INSTALADA)
     if estado_codigo == "actualizable":
         return _(NOTA_ACTUALIZACION)
-    return ""
+    return _(NOTA_SIN_INSTALAR)
+
+
+def _tono(estado_codigo: str) -> str:
+    return "" if estado_codigo == "sin_descargar" else "acento"
 
 
 def filas_motores(entradas) -> list[FilaMotor]:
@@ -90,6 +96,7 @@ def filas_voces(entradas, motor, texto="") -> list[FilaVoz]:
         estado = voces_disponibles.estado(entrada)
         aviso = voces_disponibles.aviso_uso(entrada)
         nota = _nota(estado_codigo)
+        tono = _tono(estado_codigo)
         for indice, voz in enumerate(voces_disponibles.voces(entrada)):
             nombre = str(voz.get("nombre") or "")
             if buscado and buscado not in _normalizar(nombre):
@@ -103,5 +110,5 @@ def filas_voces(entradas, motor, texto="") -> list[FilaVoz]:
             filas.append(FilaVoz(
                 ", ".join(parte for parte in partes_texto if parte),
                 entrada, indice, nombre, detalle, _inicial(aviso),
-                "acento" if nota else "", nota))
+                tono, nota))
     return filas
