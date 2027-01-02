@@ -193,7 +193,8 @@ VENTANAS = (
         "nombre": "estilos",
         "menu": "Interacción > Estilos del vídeo…",
         "titulo": "Interacción",
-        "primero": "Clásico (de fábrica)",
+        "primero": "Estilos del vídeo guardados",
+        "primero_lista": "Estilos del vídeo guardados",
     },
     {
         "nombre": "historial",
