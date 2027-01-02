@@ -104,7 +104,7 @@ _PAGINAS_SIMPLES = {
     "preferencias_cola_de_lectura": (
         "Descartar los más antiguos si se acumulan", "Cola de lectura"),
     "preferencias_filtros": (
-        "Palabras silenciadas (separadas por comas):", "Filtros"),
+        "Palabras silenciadas, una por renglón:", "Filtros"),
     "preferencias_estado_f2": ("Estado de conexión y tipo", "Estado (F2)"),
     "preferencias_conexion": ("Reconectar automáticamente", "Conexión"),
     "preferencias_tiktok": ("Iniciar sesión", "TikTok"),
@@ -340,10 +340,7 @@ VENTANAS = (
     _pagina("preferencias_estado_f2"),
     _pagina("preferencias_conexion"),
     _pagina("preferencias_youtube"),
-    _pagina("preferencias_tiktok", acciones=[
-        {"control": "Cerrar sesión (no hay sesión iniciada)",
-         "espera": "No hay sesión iniciada"},
-    ]),
+    _pagina("preferencias_tiktok"),
     _pagina("preferencias_inteligencia_artificial"),
     _pagina("preferencias_aplicaciones_ia", ajustes=[
         # Desmarcada, el carril no recorre «Solo mirar» ni la lista de avisos.

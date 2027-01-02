@@ -415,6 +415,18 @@ class TestVentanas(unittest.TestCase):
         self.assertEqual(entrada["primero"], "Iniciar sesión")
         self.assertNotIn("acciones", entrada)
 
+    def test_filtros_empieza_por_un_rotulo_que_existe_en_la_pagina(self):
+        from guyrapu.ui import preferencias_filtros
+
+        primero, _pagina = ventanas_app._PAGINAS_SIMPLES["preferencias_filtros"]
+        with open(preferencias_filtros.__file__, encoding="utf-8") as f:
+            self.assertIn(f'"&{primero}"', f.read())
+
+    def test_tiktok_sin_sesion_no_busca_el_boton_de_cerrarla(self):
+        por_nombre = {entrada["nombre"]: entrada
+                      for entrada in ventanas_app.VENTANAS}
+        self.assertNotIn("acciones", por_nombre["preferencias_tiktok"])
+
     def test_descargas_con_audio_flac_muestra_la_calidad_sin_opciones(self):
         from guyrapu.downloads import opciones_formato
 
