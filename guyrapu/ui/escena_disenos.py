@@ -220,8 +220,7 @@ class DisenoEscenaDialog(wx.Dialog):
 
     def _mostrar_fila(self, rotulo, control, visible):
         for ventana in (rotulo, control):
-            mostrar_control(ventana, visible, self.cho_diseno)
-        filas_ajuste.actualizar(self._panel)
+            mostrar_control(ventana, visible, self.cho_diseno, acomodar=False)
 
     def _mostrar_opcion(self, clave, visible):
         rotulo, control = self._opciones[clave]

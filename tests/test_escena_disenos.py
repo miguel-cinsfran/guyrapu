@@ -93,6 +93,26 @@ class DisenoEscenaDialogTest(unittest.TestCase):
         dialogo.cho_diseno.GetEventHandler().ProcessEvent(evento)
         wx.SafeYield()
 
+    def test_elegir_un_diseno_acomoda_la_pagina_una_vez_y_no_por_fila(self):
+        dialogo = self._dialogo()
+        panel = dialogo._panel
+        with mock.patch.object(panel, "Layout", wraps=panel.Layout) as acomodar:
+            self._elegir(dialogo, _indice("dividida"))
+        self.assertLessEqual(acomodar.call_count, 3)
+
+    def test_elegir_un_diseno_abre_y_cierra_el_lugar_de_cada_fila(self):
+        dialogo = self._dialogo()
+        filas = [fila for fila in dialogo._panel._filas_ajuste.filas
+                 if fila.sizer is not None]
+        self.assertTrue(filas)
+        for clave in ("dividida", "imagen_en_imagen", "pantalla_completa"):
+            self._elegir(dialogo, _indice(clave))
+            for fila in filas:
+                with self.subTest(clave=clave, fila=fila.control.GetName()):
+                    self.assertEqual(
+                        fila.sizer.IsShown(fila.row_sizer),
+                        fila.control.IsShown())
+
     def _cambiar_chat(self, dialogo, indice):
         dialogo.cho_chat.SetSelection(indice)
         evento = wx.CommandEvent(wx.EVT_CHOICE.typeId, dialogo.cho_chat.GetId())

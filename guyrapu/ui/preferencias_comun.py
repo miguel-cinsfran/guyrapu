@@ -180,7 +180,8 @@ def mostrar_fila(fila, visible, foco):
         filas_ajuste.actualizar(panel)
 
 
-def mostrar_control(control, visible, foco):
+def mostrar_control(control, visible, foco, acomodar=True):
+    """Quien cambia varios controles juntos pasa `acomodar=False` y acomoda al final."""
     if not visible and control.HasFocus():
         foco.SetFocus()
     control.Show(visible)
@@ -191,7 +192,8 @@ def mostrar_control(control, visible, foco):
     exterior = getattr(control, "_marco_exterior", None)
     if marco is not None and exterior is not None:
         exterior.Show(marco, visible)
-    control.GetParent().Layout()
+    if acomodar:
+        control.GetParent().Layout()
 
 
 class CampoEstado(wx.TextCtrl):
