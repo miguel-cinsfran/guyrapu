@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import json
 import sys
 from pathlib import Path
 
@@ -17,6 +18,9 @@ def _argumentos(argv=None, descripcion=None):
         description=descripcion if descripcion is not None else __doc__)
     parser.add_argument("--solo", action="append", default=[],
                         metavar="NOMBRE", help="arma solo esta muestra; se puede repetir")
+    parser.add_argument("--numero", action="append", default=[],
+                        metavar="NOMBRE=N", help="arma esta muestra y numera "
+                        "sus capturas desde N; se puede repetir")
     parser.add_argument("--salida", metavar="CARPETA",
                         help="carpeta donde se guarda la galería")
     parser.add_argument("--oscura", action="store_true",
@@ -26,7 +30,11 @@ def _argumentos(argv=None, descripcion=None):
     parser.add_argument("--_numero", type=int, help=argparse.SUPPRESS)
     parser.add_argument("--_oscura", action="store_true",
                         help=argparse.SUPPRESS)
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    args.numeros = {nombre: int(numero) for nombre, _, numero
+                    in (pedido.partition("=") for pedido in args.numero)}
+    args.solo += list(args.numeros)
+    return args
 
 
 def _carpeta_de(args):
@@ -43,6 +51,26 @@ def orden_del_hijo(galeria, numero, nombre, carpeta, oscura=False):
     if oscura:
         orden.append("--_oscura")
     return orden
+
+
+def responder(args, lineas, modulos=None):
+    """Lo que el hijo le contesta al padre, con sus archivos ya anotados.
+
+    Cada muestra corre en un proceso propio, así que lo que cargó es lo único
+    que puede cambiar su aspecto. `carril_visual.py` lo lee para rehacer solo
+    las muestras que usan un archivo tocado.
+    """
+    raiz = _QA.parent
+    usados = set()
+    for modulo in list((sys.modules if modulos is None else modulos).values()):
+        archivo = Path(getattr(modulo, "__file__", None) or "")
+        if (archivo.is_absolute() and archivo.is_relative_to(raiz)
+                and ".venv" not in archivo.parts):
+            usados.add(archivo.relative_to(raiz).as_posix())
+    destino = Path(args._carpeta) / "usos" / f"{args._muestra}.txt"
+    destino.parent.mkdir(exist_ok=True)
+    destino.write_text("\n".join(sorted(usados)), encoding="utf-8")
+    return json.dumps({"lineas": lineas})
 
 
 def apariencia_de(oscura):

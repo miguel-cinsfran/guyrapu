@@ -58,8 +58,8 @@ def main(argv=None):
     siguiente = 1
     fallidas = 0
     for nombre, clase, variante, _armar in elegidas:
-        nuevas = _una_muestra(siguiente, nombre, clase, variante, carpeta,
-                              args.oscura)
+        nuevas = _una_muestra(args.numeros.get(nombre, siguiente), nombre,
+                              clase, variante, carpeta, args.oscura)
         lineas.extend(nuevas)
         fallidas += sum("FALLIDA:" in linea for linea in nuevas)
         siguiente += len(nuevas)
@@ -139,7 +139,7 @@ def _hijo(args):
                            args._carpeta, args._numero, valores,
                            argumentos.apariencia_de(args._oscura))
     del app
-    print(json.dumps({"lineas": lineas}))
+    print(argumentos.responder(args, lineas))
     return 0
 
 
