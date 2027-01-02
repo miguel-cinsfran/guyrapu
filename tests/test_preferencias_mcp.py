@@ -263,8 +263,8 @@ class TestPaginaMCP(unittest.TestCase):
         self.assertEqual(titulos, ["Conexión"])
         pagina = dialogo.pagina_mcp
         fila_accion = self._fila_de(pagina_panel, pagina.btn_mcp_accion)
-        self.assertIs(self._rotulo_de(pagina_panel, pagina.btn_mcp_accion),
-                      pagina.lbl_mcp_estado)
+        self.assertIn(pagina.lbl_mcp_estado,
+                      self._fila_de(pagina_panel, pagina.cho_mcp_cliente).windows)
         for control in (pagina.cho_mcp_cliente, pagina.btn_mcp_accion,
                         pagina.btn_mcp_copiar, pagina.btn_mcp_registro):
             with self.subTest(control=control.GetName()):
@@ -274,28 +274,28 @@ class TestPaginaMCP(unittest.TestCase):
             wx.Control.RemoveMnemonics(
                 self._rotulo_de(pagina_panel, pagina.btn_mcp_copiar)
                 .GetLabel()),
-            "Para pegarla en otra aplicación.")
+            "Otra aplicación:")
         self.assertEqual(
             wx.Control.RemoveMnemonics(
                 self._rotulo_de(pagina_panel, pagina.btn_mcp_registro)
                 .GetLabel()),
-            "Lo que pidieron las aplicaciones de IA.")
+            "Pedidos recibidos:")
 
-    def test_p6_el_estado_es_el_rotulo_y_cambia_con_la_aplicacion(self):
+    def test_p6_el_estado_va_bajo_el_desplegable_y_cambia_con_la_aplicacion(self):
         dialogo = self._dialogo()
         pagina_panel = pagina_por_titulo(dialogo, "Aplicaciones de IA")
         pagina = dialogo.pagina_mcp
-        self.assertEqual(pagina.lbl_mcp_estado.GetLabel(),
+        self.assertEqual(" ".join(pagina.lbl_mcp_estado.GetLabel().split()),
                          "No se encontró en este equipo.")
         pagina.cho_mcp_cliente.SetSelection(len(clientes.CLIENTES) - 1)
         evento = wx.CommandEvent(wx.wxEVT_CHOICE,
                                  pagina.cho_mcp_cliente.GetId())
         pagina.cho_mcp_cliente.GetEventHandler().ProcessEvent(evento)
         self.assertEqual(
-            pagina.lbl_mcp_estado.GetLabel(),
+            " ".join(pagina.lbl_mcp_estado.GetLabel().split()),
             "Copia la configuración y pégala en esa aplicación.")
-        self.assertIs(self._rotulo_de(pagina_panel, pagina.btn_mcp_accion),
-                      pagina.lbl_mcp_estado)
+        self.assertIn(pagina.lbl_mcp_estado,
+                      self._fila_de(pagina_panel, pagina.cho_mcp_cliente).windows)
 
     def test_p2_el_permiso_apagado_no_deja_hueco_entre_la_casilla_y_la_aplicacion(self):
         self.escribir_config(activo=False, solo_mirar=False)

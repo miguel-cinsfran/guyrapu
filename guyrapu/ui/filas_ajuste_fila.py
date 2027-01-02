@@ -114,6 +114,45 @@ def _preparar_desplegables(control):
             _limitar_desplegable(ventana)
 
 
+def _con_ayuda(control) -> bool:
+    return (isinstance(control, wx.Sizer)
+            and getattr(control, "_con_ayuda", None) is not None)
+
+
+def _piezas(control, ayuda):
+    """Los renglones de un control con explicación: sus piezas y la explicación."""
+    if not isinstance(control, wx.Sizer):
+        return [control, ayuda]
+    piezas = []
+    for item in control.GetChildren():
+        pieza = item.GetWindow()
+        if pieza is None:
+            pieza = item.GetSizer()
+        if pieza is not None:
+            piezas.append(pieza)
+    for pieza in piezas:
+        control.Detach(pieza)
+    return piezas + [ayuda]
+
+
+def _agregar_con_ayuda(linea, rotulo, columna, d, en_superficie, ancho_rotulo):
+    """Rótulo y control en una rejilla: el rótulo queda a la altura del primer renglón."""
+    control, ayuda = columna._con_ayuda
+    _preparar_desplegables(control)
+    columna.Detach(control)
+    columna.Detach(ayuda)
+    rejilla = wx.FlexGridSizer(0, 2, 0, d(MARGEN))
+    rejilla.AddGrowableCol(1)
+    _agregar_rotulo(rejilla, rotulo, d, en_superficie, ancho_rotulo)
+    for indice, pieza in enumerate(_piezas(control, ayuda)):
+        if indice:
+            rejilla.AddSpacer(0)
+        bandera = 0 if isinstance(pieza, wx.Button) else wx.EXPAND
+        borde = d(formulario.ETIQUETA_A_CONTROL) if indice else 0
+        rejilla.Add(pieza, 0, bandera | (wx.TOP if indice else 0), borde)
+    linea.Add(rejilla, 1, wx.EXPAND)
+
+
 def _agregar_control(linea, control, rotulo, fijo, d):
     _preparar_desplegables(control)
     if isinstance(control, wx.Sizer):
@@ -190,6 +229,22 @@ def _crear_fila_apilada(panel, rotulo, control, controles, dentro,
     return fila
 
 
+def _agregar_sin_ayuda(linea, control, rotulo, numerico, en_superficie,
+                       ancho_rotulo, d):
+    """Rótulo y control en la línea, sin explicación debajo."""
+    if rotulo is not None:
+        _agregar_rotulo(linea, rotulo, d, en_superficie, ancho_rotulo)
+    elif en_superficie and not getattr(control, "_sin_sangria", False):
+        linea.AddSpacer(d(ancho_rotulo + MARGEN))
+    fijo = (isinstance(
+        control, (wx.Button, wx.SpinCtrl, wx.SpinCtrlDouble))
+            or numerico) and not isinstance(control, wx.Slider)
+    if fijo and isinstance(control, (wx.SpinCtrl, wx.SpinCtrlDouble)):
+        minimo = control.GetMinSize()
+        control.SetMinSize((d(ANCHO_CONTADOR), minimo.height))
+    _agregar_control(linea, control, rotulo, fijo, d)
+
+
 def crear_fila(panel, rotulo, control, *, numerico=False, casilla=False,
                dentro=True, ancho_rotulo=ANCHO_ROTULO, al_mostrar=None,
                apilada=False):
@@ -207,24 +262,19 @@ def crear_fila(panel, rotulo, control, *, numerico=False, casilla=False,
     if en_superficie:
         linea.Add(0, d(ALTO_MINIMO), 0)
         linea.AddSpacer(d(MARGEN))
+    tipo = "casilla" if casilla else ("boton" if es_boton else "campo")
     ventanas = list(controles)
     if casilla:
-        tipo = "casilla"
         linea.Add(control, 1, wx.ALIGN_CENTER_VERTICAL)
+    elif rotulo is not None and _con_ayuda(control):
+        ventanas.insert(0, rotulo)
+        _agregar_con_ayuda(linea, rotulo, control, d, en_superficie,
+                           ancho_rotulo)
     else:
-        tipo = "boton" if es_boton else "campo"
         if rotulo is not None:
-            _agregar_rotulo(linea, rotulo, d, en_superficie, ancho_rotulo)
             ventanas.insert(0, rotulo)
-        elif en_superficie and not getattr(control, "_sin_sangria", False):
-            linea.AddSpacer(d(ancho_rotulo + MARGEN))
-        fijo = (isinstance(
-            control, (wx.Button, wx.SpinCtrl, wx.SpinCtrlDouble))
-                or numerico) and not isinstance(control, wx.Slider)
-        if fijo and isinstance(control, (wx.SpinCtrl, wx.SpinCtrlDouble)):
-            minimo = control.GetMinSize()
-            control.SetMinSize((d(ANCHO_CONTADOR), minimo.height))
-        _agregar_control(linea, control, rotulo, fijo, d)
+        _agregar_sin_ayuda(linea, control, rotulo, numerico, en_superficie,
+                           ancho_rotulo, d)
     if en_superficie:
         sep_arriba, sep_abajo = _envolver_en_superficie(
             fila_sizer, linea, controles, d)

@@ -32,6 +32,7 @@ from guyrapu.ui.chat_vacio import filas_de_chat, poner_linea_vacia
 from guyrapu.ui.chat_vivo import ControladorChat
 from guyrapu.ui.gui_redactar import PanelRedactar
 from guyrapu.ui.skin import barra_estado as piel_barra_estado
+from guyrapu.ui import texto_a_medida
 from guyrapu.ui.skin import filas, letra
 from guyrapu.ui.tema import _T, _pintar, _tc, _titulo, poner_fuente_de_lista
 from guyrapu.youtube import cuota_pagina
@@ -238,7 +239,8 @@ def construir_pagina_info(frame, parent) -> wx.Panel:
     frame.txt_info.SetToolTip(
         _("Datos del vídeo: canal, vistas, descripción. Solo lectura. Para "
           "abrir un enlace, cópialo y pégalo en el navegador."))
-    vs.Add(frame.txt_info, 1, wx.EXPAND | wx.ALL, 8)
+    vs.Add(frame.txt_info, 0, wx.EXPAND | wx.ALL, 8)
+    texto_a_medida.acomodar_info(frame.txt_info, pag, vs)
 
     pag.SetSizer(vs)
     frame.txt_info.Bind(wx.EVT_TEXT_URL, lambda event: on_info_url(frame, event))

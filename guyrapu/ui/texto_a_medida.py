@@ -352,3 +352,27 @@ def acomodar_ventana(cuadro) -> None:
     cuadro.SetMinSize((ancho, -1))
     cuadro.SetClientSize((ancho, max(1, alto)))
     cuadro.Layout()
+
+
+# Lo menos que ocupa el cuadro de Información: seis renglones, aunque el texto sea corto.
+MINIMO_INFO = 6
+
+
+def acomodar_info(cuadro, pag, vs) -> None:
+    """Mide el cuadro de Información y lo vuelve a medir al cambiar la pestaña.
+
+    Le da su texto, con seis renglones de mínimo y el alto libre de la
+    pestaña como máximo.
+    """
+    a_medida(cuadro, MINIMO_INFO, MINIMO_INFO)
+    pag.Bind(wx.EVT_SIZE,
+             lambda evento: _ajustar_info(cuadro, pag, vs, evento))
+
+
+def _ajustar_info(cuadro, pag, vs, evento) -> None:
+    evento.Skip()
+    libre = pag.GetClientSize().height - (vs.CalcMin().height
+                                          - cuadro.GetMinSize().height)
+    aire = cuadro.FromDIP(AIRE)
+    renglones = (libre - aire) // max(1, cuadro.GetCharHeight())
+    a_medida(cuadro, MINIMO_INFO, max(MINIMO_INFO, renglones))

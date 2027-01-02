@@ -16,7 +16,9 @@ import wx
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import _
 from guyrapu.mcp import clientes, clientes_equipo
-from guyrapu.ui import accesibilidad, confirmar
+from guyrapu.ui import accesibilidad, confirmar, formulario
+from guyrapu.ui.preferencias_comun import crear_panel
+from guyrapu.ui.preferencias_mcp_conexion import ConexionMCP
 from guyrapu.voice import sound_player
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, armar_preferencias, destruir
@@ -159,7 +161,8 @@ class TestConexionMCP(unittest.TestCase):
                 if resultado is not None:
                     self.estado.return_value = resultado
                 pagina = self._dialogo().pagina_mcp
-                self.assertEqual(pagina.lbl_mcp_estado.GetLabel(), esperado)
+                self.assertEqual(
+                    " ".join(pagina.lbl_mcp_estado.GetLabel().split()), esperado)
                 sufijo = esperado.rstrip(".")
                 if not sufijo.startswith("Guyrapu"):
                     sufijo = sufijo[:1].lower() + sufijo[1:]
@@ -173,7 +176,7 @@ class TestConexionMCP(unittest.TestCase):
         pagina = dialogo.pagina_mcp
         self._elegir(pagina, len(clientes.CLIENTES) - 1)
         esperado = "Copia la configuración y pégala en esa aplicación."
-        self.assertEqual(pagina.lbl_mcp_estado.GetLabel(), esperado)
+        self.assertEqual(" ".join(pagina.lbl_mcp_estado.GetLabel().split()), esperado)
         self.assertEqual(
             pagina.cho_mcp_cliente.GetName(),
             "Aplicación de IA, copia la configuración y pégala en esa "
@@ -205,7 +208,7 @@ class TestConexionMCP(unittest.TestCase):
         self.quitar.assert_not_called()
         self.anunciar.assert_called_once_with(
             "Guyrapu se agregó a Claude Code.", "listo")
-        self.assertEqual(pagina.lbl_mcp_estado.GetLabel(),
+        self.assertEqual(" ".join(pagina.lbl_mcp_estado.GetLabel().split()),
                          "Guyrapu está agregado.")
         self.assertEqual(pagina.btn_mcp_accion.GetLabel(),
                          "Eliminar G&uyrapu")
@@ -242,7 +245,7 @@ class TestConexionMCP(unittest.TestCase):
         self.agregar.assert_not_called()
         self.anunciar.assert_called_once_with(
             "Guyrapu se eliminó de Claude Code.", "listo")
-        self.assertEqual(pagina.lbl_mcp_estado.GetLabel(),
+        self.assertEqual(" ".join(pagina.lbl_mcp_estado.GetLabel().split()),
                          "Guyrapu no está agregado.")
         self.assertEqual(pagina.btn_mcp_accion.GetLabel(), "Agregar G&uyrapu")
         self.assertEqual(pagina.btn_mcp_accion.GetName(), "Agregar Guyrapu")
@@ -310,7 +313,7 @@ class TestConexionMCP(unittest.TestCase):
         self.anunciar.assert_called_once_with(
             "Guyrapu se agregó a Claude Code. Se marcó el permiso para usar "
             "Guyrapu. Elige Guardar para aplicarlo.", "listo")
-        self.assertEqual(pagina.lbl_mcp_estado.GetLabel(),
+        self.assertEqual(" ".join(pagina.lbl_mcp_estado.GetLabel().split()),
                          "Guyrapu está agregado.")
 
     def test_p5_si_ya_estaba_marcada_no_suma_el_aviso(self):
@@ -334,7 +337,7 @@ class TestConexionMCP(unittest.TestCase):
         self.assertTrue(pagina.chk_mcp_activo.GetValue())
         self.anunciar.assert_called_once_with(
             "Guyrapu se agregó a Claude Code.", "listo")
-        self.assertEqual(pagina.lbl_mcp_estado.GetLabel(),
+        self.assertEqual(" ".join(pagina.lbl_mcp_estado.GetLabel().split()),
                          "Guyrapu está agregado.")
 
     def test_boton_corre_en_hilo_con_espera_y_ignora_la_segunda_pulsacion(self):
@@ -400,7 +403,7 @@ class TestConexionMCP(unittest.TestCase):
         self.anunciar.assert_not_called()
         self._elegir(pagina, 1)
         self.anunciar.assert_called_once_with("Guyrapu está agregado.")
-        self.assertEqual(pagina.lbl_mcp_estado.GetLabel(),
+        self.assertEqual(" ".join(pagina.lbl_mcp_estado.GetLabel().split()),
                          "Guyrapu está agregado.")
         self.assertEqual(pagina.btn_mcp_accion.GetLabel(), "Eliminar G&uyrapu")
         self.assertEqual(pagina.cho_mcp_cliente.GetName(),
@@ -447,6 +450,89 @@ class TestConexionMCP(unittest.TestCase):
             "Copiar configuración",
             "Abrir registro de pedidos",
         ])
+
+
+def _caja(ventana):
+    posicion, tamano = ventana.GetPosition(), ventana.GetSize()
+    return posicion.y, posicion.y + tamano.height
+
+
+class TestExplicacionesDeLaConexion(unittest.TestCase):
+    """Estado, Copiar y Registro llevan su explicación debajo del control."""
+
+    def setUp(self):
+        self.app = app_de_prueba()
+        for objeto, nombre, kwargs in (
+                (clientes_equipo, "presentes", {"return_value": ["claude_code"]}),
+                (clientes_equipo, "estado", {"return_value": _resultado(
+                    clientes_equipo.SIN_AGREGAR)})):
+            parche = mock.patch.object(objeto, nombre, **kwargs)
+            parche.start()
+            self.addCleanup(parche.stop)
+        self.marco = wx.Frame(None, size=(760, 720))
+        self.addCleanup(destruir, self.marco)
+        self.panel = crear_panel(self.marco, "PagConexionExplicada")
+        self.registro = None
+        self.conexion = ConexionMCP(lambda: False, "")
+        vs = wx.BoxSizer(wx.VERTICAL)
+        self.conexion.crear(self.panel, vs, crear_registro=self._crear_registro)
+        formulario.armar_pagina(self.panel, vs)
+        self.marco.Show()
+        self.marco.SetClientSize((760, 720))
+        self.panel.Layout()
+        wx.Yield()
+
+    def _crear_registro(self, p):
+        self.registro = wx.Button(p, label="Abrir registro de pedidos",
+                                  name="Abrir registro de pedidos")
+        return self.registro
+
+    def _hijo_con_texto(self, texto):
+        return next((h for h in self.panel.GetChildren()
+                     if isinstance(h, wx.StaticText)
+                     and h.GetLabel() == texto), None)
+
+    def test_el_estado_va_debajo_del_desplegable_y_agregar_a_su_derecha(self):
+        conexion = self.conexion
+        self.assertEqual(" ".join(conexion.lbl_estado.GetLabel().split()),
+                         "Guyrapu no está agregado.")
+        _, fin_cho = _caja(conexion.cho_mcp_cliente)
+        inicio_estado, _fin_estado = _caja(conexion.lbl_estado)
+        self.assertGreaterEqual(inicio_estado, fin_cho)
+        self.assertLess(conexion.lbl_estado.GetPosition().x
+                        + conexion.lbl_estado.GetSize().width,
+                        conexion.btn_accion.GetPosition().x)
+        self.assertLessEqual(abs(_centro(conexion.lbl_estado)
+                                 - _centro(conexion.btn_accion)), 2)
+        filas = self.panel._filas_ajuste.filas
+        fila_cho = next(f for f in filas if conexion.cho_mcp_cliente in f.windows)
+        fila_boton = next(f for f in filas if conexion.btn_accion in f.windows)
+        self.assertIs(fila_boton.grupo, fila_cho.grupo)
+        self.assertTrue(fila_boton.dentro)
+
+    def test_copiar_tiene_el_rotulo_otra_aplicacion_y_la_explicacion_debajo(self):
+        rotulo = self._hijo_con_texto("Otra aplicación:")
+        explicacion = self._hijo_con_texto(
+            "Pega la configuración en los ajustes de esa aplicación.")
+        self.assertIsNotNone(rotulo)
+        self.assertIsNotNone(explicacion)
+        boton = self.conexion.btn_mcp_copiar
+        self.assertLessEqual(abs(_centro(rotulo) - _centro(boton)), 1)
+        self.assertGreaterEqual(_caja(explicacion)[0], _caja(boton)[1])
+
+    def test_registro_tiene_el_rotulo_pedidos_recibidos_y_la_explicacion(self):
+        rotulo = self._hijo_con_texto("Pedidos recibidos:")
+        explicacion = self._hijo_con_texto(
+            "Lo que las aplicaciones de IA le pidieron a Guyrapu.")
+        self.assertIsNotNone(rotulo)
+        self.assertIsNotNone(explicacion)
+        self.assertLessEqual(abs(_centro(rotulo) - _centro(self.registro)), 1)
+        self.assertGreaterEqual(_caja(explicacion)[0], _caja(self.registro)[1])
+
+
+def _centro(ventana):
+    inicio, fin = _caja(ventana)
+    return (inicio + fin) / 2
 
 
 if __name__ == "__main__":

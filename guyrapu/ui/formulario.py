@@ -391,3 +391,8 @@ def mostrar_todas_las_filas(lista) -> None:
         return
     renglon = lista.GetItemRect(0)
     lista.SetMinSize((1, renglon.y + lista.GetItemCount() * renglon.height))
+
+
+def quitar_ancho_minimo(control) -> None:
+    """Quita el ancho mínimo de un texto: lo da la columna donde va, no su letra."""
+    control.SetMinSize((0, -1))

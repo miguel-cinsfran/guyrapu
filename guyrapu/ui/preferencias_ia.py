@@ -21,11 +21,11 @@ from guyrapu.ai import sondeo_gratis
 from guyrapu.core import diagnostico
 from guyrapu.core import paths
 from guyrapu.core.idioma import _
-from guyrapu.ui import formulario, preferencias_comun
+from guyrapu.ui import explicacion, formulario, preferencias_comun
 from guyrapu.ui.accesibilidad import (ContadorAccesible, anunciar,
                                       nombre_accesible)
 from guyrapu.ui.espera_sonora import EsperaSonora
-from guyrapu.ui.tema import _T, _pintar, _tc
+from guyrapu.ui.tema import _tc
 from guyrapu.ui.preferencias_comun import (
     EleccionTexto, crear_panel, lista_con_nombre, fila_label)
 from guyrapu.ui.preferencias_ia_clave import SeccionClaveIA
@@ -143,13 +143,9 @@ class PaginaIA:
                                            name="ActualizarModelosIA")
         # La ayuda va apilada bajo el desplegable, en su misma fila: así no
         # hay raya entre las dos ni un renglón de más cuando está vacía.
-        self.lbl_ia_aviso = wx.StaticText(p, label="", name="AvisoModeloIA")
-        _pintar(self.lbl_ia_aviso, fg=_T.dim)
-        campo = wx.BoxSizer(wx.VERTICAL)
-        campo.Add(self.cho_ia_modelo, 0, wx.EXPAND)
-        campo.Add(self.lbl_ia_aviso, 0, wx.EXPAND | wx.TOP,
-                  formulario.ETIQUETA_A_CONTROL)
-        formulario.agregar_fila(vs, rotulo, campo)
+        self.lbl_ia_aviso = explicacion.ayuda(p, name="AvisoModeloIA")
+        formulario.agregar_fila(vs, rotulo, explicacion.columna_con_ayuda(
+            self.cho_ia_modelo, self.lbl_ia_aviso))
         formulario.agregar_fila(vs, None, self.btn_ia_actualizar,
                                 expandir=False, dentro=True)
         self.chk_ia_gratis = wx.CheckBox(p, label=_("Solo gra&tuitos"), name="SoloGratuitosIA")
@@ -267,10 +263,9 @@ class PaginaIA:
         else:
             texto = _(opciones_ia.TEXTO_AYUDA_SIN_MODELOS)
             nombre = f"{nombre}. {texto}"
-        self.lbl_ia_aviso.SetLabel(texto)
         # Vacío no ocupa lugar: el aviso no está en el Tab y ocultarlo no
         # cambia lo que recorre el lector.
-        self.lbl_ia_aviso.Show(bool(texto))
+        explicacion.poner_ayuda(self.lbl_ia_aviso, texto)
         nombre_accesible(self.cho_ia_modelo, nombre)
         panel = getattr(self, "_pag_ia_panel", None)
         if panel is not None:

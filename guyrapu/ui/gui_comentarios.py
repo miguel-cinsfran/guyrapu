@@ -30,7 +30,7 @@ from guyrapu.ui.aviso_importante import avisar
 from guyrapu.ui.gui import copiar_al_portapapeles
 from guyrapu.ui.lista_acciones import Accion
 from guyrapu.ui.tema import (
-    _T, _tc, _pintar, boton_secundario)
+    _T, _tc, _pintar, _titulo, boton_secundario)
 
 logger = diagnostico.obtener_logger(__name__)
 
@@ -89,7 +89,7 @@ class ComentariosPanel(wx.Panel):
         self._fila(vs, (lbl, self.cho_orden, self.btn_aplicar_orden, self.btn_recargar))
 
         lbl = wx.StaticText(self, label=_("Co&mentarios:"), name="EtiquetaListaComentarios")
-        _pintar(lbl, fg=_T.text)
+        _titulo(lbl)
         vs.Add(lbl, 0, wx.LEFT | wx.RIGHT, 8)
         self.lb, self._lista_acciones = comentarios_lista.crear_lista(
             self, self._config, self._coms, self._acciones())

@@ -6,9 +6,12 @@ import logging
 import json
 import queue
 import tempfile
+import types
 import unittest
 from pathlib import Path
 from unittest import mock
+
+import wx
 
 from guyrapu.ui import gui
 from guyrapu.ui import gui_aplicar_preferencias
@@ -7041,6 +7044,42 @@ class TestAlternarVideoEnVentana(unittest.TestCase):
         self.assertTrue(panel._solo_audio)
         self.assertEqual(panel.btn_toggle_video.GetLabel(), "Mostrar vídeo")
         self.assertFalse(frame.mi_rep_video.IsChecked())
+
+
+class TestInformacionAlAlto(unittest.TestCase):
+    """La pestaña Información mide su texto entre seis renglones y el alto libre."""
+
+    def setUp(self):
+        self.app = app_de_prueba()
+        self.marco = wx.Frame(None, size=(700, 420))
+        self.addCleanup(destruir, self.marco)
+        self.frame = types.SimpleNamespace()
+        self.pagina = gui_construccion.construir_pagina_info(
+            self.frame, self.marco)
+        self.txt = self.frame.txt_info
+        self.marco.Show()
+
+    def _acomodar(self, ancho, alto):
+        self.pagina.SetSize((ancho, alto))
+        self.pagina.Layout()
+        wx.Yield()
+
+    def test_p8_el_cuadro_mide_su_texto_con_un_minimo_de_seis_renglones(self):
+        self.txt.SetValue("Uno.")
+        self._acomodar(700, 700)
+        alto = self.txt.GetSize().height
+        self.assertGreaterEqual(alto, 6 * self.txt.GetCharHeight())
+        self.assertLess(alto, self.pagina.GetClientSize().height / 2)
+
+    def test_p8_con_mas_texto_no_pasa_del_alto_libre_y_sigue_al_tamano(self):
+        self.txt.SetValue("\n".join(f"Línea {i}" for i in range(80)))
+        self._acomodar(700, 420)
+        alto_chico = self.txt.GetSize().height
+        self.assertLessEqual(alto_chico, self.pagina.GetClientSize().height)
+        self._acomodar(700, 700)
+        self.assertGreater(self.txt.GetSize().height, alto_chico)
+        self.assertLessEqual(self.txt.GetSize().height,
+                             self.pagina.GetClientSize().height)
 
 
 if __name__ == "__main__":

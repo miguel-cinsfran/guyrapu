@@ -314,7 +314,7 @@ class TestDisenoIA(unittest.TestCase):
         choice = pagina.cho_ia_modelo
         self.assertEqual(choice.GetString(0), "Sin modelos")
         self.assertEqual(choice.GetSelection(), 0)
-        self.assertEqual(pagina.lbl_ia_aviso.GetLabel(), nota)
+        self.assertEqual(" ".join(pagina.lbl_ia_aviso.GetLabel().split()), nota)
         self.assertTrue(pagina.lbl_ia_aviso.IsShown())
         self.assertEqual(choice.GetName(), "Modelo. " + nota)
         dc = wx.ClientDC(choice)
@@ -390,6 +390,26 @@ class TestDisenoIA(unittest.TestCase):
                 .index("otro"))
             pagina._on_ia_proveedor(None)
             self.assertFalse(boton.IsShown())
+
+
+    def test_p1_modelo_queda_a_la_altura_de_su_desplegable(self):
+        dialogo = self._dialogo()
+        pagina = dialogo.pagina_ia
+        dialogo.Show()
+        wx.Yield()
+        panel = pagina._pag_ia_panel
+
+        def centro(ventana):
+            return ventana.GetPosition().y + ventana.GetSize().height / 2
+
+        for etiqueta, control in (
+                ("&Proveedor:", pagina.cho_ia_proveedor),
+                ("&Modelo:", pagina.cho_ia_modelo)):
+            with self.subTest(etiqueta=etiqueta):
+                rotulo = next(h for h in panel.GetChildren()
+                              if isinstance(h, wx.StaticText)
+                              and h.GetLabel() == etiqueta)
+                self.assertLessEqual(abs(centro(rotulo) - centro(control)), 1)
 
 
 class TestBotonesClaveEnUnaFila(unittest.TestCase):

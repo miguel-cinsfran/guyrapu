@@ -26,7 +26,8 @@ from guyrapu.ai import catalogo
 from guyrapu.core import config
 from guyrapu.voice import motores
 from guyrapu.voice import reproductor_pcm
-from guyrapu.ui import filas_ajuste, filas_ajuste_fila, formulario
+from guyrapu.ui import explicacion, filas_ajuste, filas_ajuste_fila, formulario
+from guyrapu.ui import texto_partido
 from guyrapu.ui import gui_preferencias, paleta, tema
 from guyrapu.ui import preferencias_ia, preferencias_ia_clave
 from guyrapu.ui import preferencias_transmision
@@ -1075,6 +1076,121 @@ class TestP2Desplegable(unittest.TestCase):
                      - lista.GetScreenPosition().x)
         self.assertLessEqual(ancho_borde, remaining)
         self.assertGreaterEqual(ancho_borde, lista.GetSize().width)
+
+
+def _centro_y(ventana):
+    return ventana.GetPosition().y + ventana.GetSize().height / 2
+
+
+class TestExplicacionBajoControl(unittest.TestCase):
+    """La explicación va debajo del control y el rótulo queda a su altura."""
+
+    def setUp(self):
+        self.app = app_de_prueba()
+
+    def _ventana(self):
+        marco = wx.Frame(None, size=(760, 560), name="MarcoExplicacion")
+        self.addCleanup(destruir, marco)
+        panel = crear_panel(marco, "PagExplicacion")
+        return marco, panel, wx.BoxSizer(wx.VERTICAL)
+
+    @staticmethod
+    def _mostrar(marco, panel, vs):
+        formulario.armar_pagina(panel, vs)
+        marco.Show()
+        marco.SetClientSize((760, 560))
+        panel.Layout()
+        wx.Yield()
+
+    def test_el_rotulo_queda_a_la_altura_del_control_con_o_sin_explicacion(self):
+        marco, panel, vs = self._ventana()
+        filas = {}
+        for nombre, texto in (
+                ("con", "Cómo se elige el modelo que responde cada vez."),
+                ("sin", "")):
+            control = wx.Choice(panel, choices=["Uno", "Dos"],
+                                name=f"Modelo {nombre}")
+            control.SetSelection(0)
+            etiqueta = fila_label(panel, f"&Modelo {nombre}:")
+            lbl = explicacion.ayuda(panel, texto, name=f"Ayuda {nombre}")
+            formulario.agregar_fila(
+                vs, etiqueta, explicacion.columna_con_ayuda(control, lbl))
+            filas[nombre] = (etiqueta, control)
+        self._mostrar(marco, panel, vs)
+        for nombre, (etiqueta, control) in filas.items():
+            with self.subTest(explicacion=nombre):
+                self.assertLessEqual(
+                    abs(_centro_y(etiqueta) - _centro_y(control)), 1,
+                    (etiqueta.GetPosition(), control.GetPosition()))
+
+    def test_la_explicacion_se_parte_a_480_pixeles_logicos(self):
+        marco, panel, vs = self._ventana()
+        control = wx.TextCtrl(panel, value="Campo", name="CampoExplicado")
+        lbl = explicacion.ayuda(
+            panel, " ".join(["palabra"] * 40), name="AyudaPartida")
+        formulario.agregar_fila(
+            vs, fila_label(panel, "&Campo:"),
+            explicacion.columna_con_ayuda(control, lbl))
+        self._mostrar(marco, panel, vs)
+        self.assertLessEqual(lbl.GetBestSize().width, panel.FromDIP(480))
+        self.assertGreater(lbl.GetBestSize().height,
+                           lbl.GetCharHeight() * 1.5)
+
+    def test_la_explicacion_se_parte_una_vez_por_cada_cambio_de_ancho_recortado(self):
+        # Tope de 20 llamadas: un bucle de EVT_SIZE y Layout falla aquí con la
+        # cuenta y no se cuelga. Pasado el tope, el partido y el Layout no
+        # hacen nada y el bucle se corta.
+        tope = 20
+        partidos, relayouts = [], []
+        partir_real = texto_partido.partir
+
+        def contar_partido(control, texto, ancho):
+            partidos.append(ancho)
+            if len(partidos) <= tope:
+                partir_real(control, texto, ancho)
+
+        marco = wx.Frame(None, size=(700, 200))
+        self.addCleanup(destruir, marco)
+        panel = wx.Panel(marco)
+        vs = wx.BoxSizer(wx.VERTICAL)
+        lbl = explicacion.ayuda(
+            panel, " ".join(["palabra"] * 40), name="AyudaAncho")
+        vs.Add(lbl, 0, wx.EXPAND)
+        panel.SetSizer(vs)
+        layout_real = panel.Layout
+
+        def contar_layout():
+            relayouts.append(1)
+            if len(relayouts) <= tope:
+                layout_real()
+
+        panel.Layout = contar_layout
+        marco.Show()
+        marco.SetClientSize((700, 200))
+        wx.Yield()
+        conteos = []
+        with mock.patch.object(texto_partido, "partir", side_effect=contar_partido):
+            for ancho in (300, 480, 481, 900):
+                del partidos[:]
+                del relayouts[:]
+                marco.SetClientSize((ancho, 200))
+                wx.Yield()
+                conteos.append((len(partidos), len(relayouts)))
+        self.assertEqual(conteos, [(1, 1), (1, 1), (0, 0), (0, 0)])
+
+    def test_la_explicacion_larga_no_ensancha_la_fila(self):
+        def ancho_minimo(texto):
+            marco, panel, vs = self._ventana()
+            control = wx.TextCtrl(panel, value="Campo", name="CampoAncho")
+            lbl = explicacion.ayuda(panel, texto, name="AyudaAncho")
+            formulario.agregar_fila(
+                vs, fila_label(panel, "&Campo:"),
+                explicacion.columna_con_ayuda(control, lbl))
+            self._mostrar(marco, panel, vs)
+            return vs.GetMinSize().width
+
+        self.assertEqual(
+            ancho_minimo(" ".join(["palabra"] * 40)), ancho_minimo("Corta."))
 
 
 if __name__ == "__main__":

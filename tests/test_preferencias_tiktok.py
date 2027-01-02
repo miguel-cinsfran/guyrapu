@@ -150,7 +150,7 @@ class TestEstados(_PaginaTikTok):
         self.assertFalse(pagina.btn_login.IsShown())
         self.assertTrue(pagina.btn_logout.IsShown())
 
-    def test_p7_el_estado_y_el_boton_visible_comparten_una_fila_de_tarjeta(
+    def test_p7_el_estado_va_encima_del_boton_visible_en_la_tarjeta(
             self):
         for hay, visible, oculto in (
                 (False, "btn_login", "btn_logout"),
@@ -171,11 +171,9 @@ class TestEstados(_PaginaTikTok):
                 self.assertFalse(getattr(pagina, oculto).IsShown())
                 rect_estado = pagina.lbl_estado.GetRect()
                 rect_boton = boton.GetRect()
-                self.assertLess(rect_estado.x, rect_boton.x)
-                self.assertLess(rect_estado.y,
-                                rect_boton.y + rect_boton.height)
-                self.assertGreater(rect_estado.y + rect_estado.height,
-                                   rect_boton.y)
+                self.assertEqual(rect_estado.x, rect_boton.x)
+                self.assertLessEqual(rect_estado.y + rect_estado.height,
+                                     rect_boton.y)
 
     def test_p7_seccion_cuenta_lleva_el_estado_y_el_boton(self):
         from guyrapu.ui import formulario
@@ -214,7 +212,7 @@ class TestEstados(_PaginaTikTok):
         wx.Yield()
         self.assertIs(wx.Window.FindFocus(), pagina.btn_login)
 
-    def test_p8_la_introduccion_va_debajo_del_titulo_y_antes_de_la_tarjeta(
+    def test_p8_la_introduccion_va_dentro_de_la_tarjeta_bajo_el_boton(
             self):
         from guyrapu.voice import motores
         from tests.ventanas_prueba import (armar_preferencias, destruir,
@@ -235,10 +233,10 @@ class TestEstados(_PaginaTikTok):
                        and h.GetLabel() == "Cuenta")
         self.assertLess(
             titulo.GetPosition().y + titulo.GetSize().height,
-            intro.GetPosition().y)
-        self.assertLess(
-            intro.GetPosition().y + intro.GetSize().height,
             seccion.GetPosition().y)
+        self.assertLess(
+            seccion.GetPosition().y,
+            intro.GetPosition().y)
 
     def test_introduccion_estado_y_botones_en_orden(self):
         pagina, _ = self._pagina()
@@ -247,8 +245,8 @@ class TestEstados(_PaginaTikTok):
                  and " ".join(h.GetLabel().split()) == INTRO]
         self.assertEqual(len(intro), 1)
         self.assertEqual(intro[0].GetForegroundColour(), _T.dim)
-        self.assertLess(hijos.index(intro[0]),
-                        hijos.index(pagina.lbl_estado))
+        self.assertLess(hijos.index(pagina.lbl_estado),
+                        hijos.index(intro[0]))
         self.assertLess(hijos.index(pagina.lbl_estado),
                         hijos.index(pagina.btn_login))
         self.assertLess(hijos.index(pagina.btn_login),
@@ -531,6 +529,28 @@ class TestCierreDuranteLaEspera(_PaginaTikTok):
         self.assertIsNone(espera.end_modal)
         anunciar.assert_not_called()
         avisar.assert_not_called()
+
+
+class TestCuentaConExplicacion(_PaginaTikTok):
+
+    def test_p6_sesion_tiene_el_estado_a_la_derecha_y_la_explicacion_bajo_el_boton(self):
+        pagina, marco = self._pagina(hay=False)
+        marco.SetClientSize((700, 600))
+        self.panel.SetSize((700, 600))
+        marco.Show()
+        wx.Yield()
+        rotulo = next(h for h in self.panel.GetChildren()
+                      if isinstance(h, wx.StaticText)
+                      and h.GetLabel() == "Sesión:")
+        intro = self.panel.FindWindowByName("IntroTikTok")
+        estado, boton = pagina.lbl_estado, pagina.btn_login
+        self.assertGreater(estado.GetPosition().x,
+                           rotulo.GetPosition().x + rotulo.GetSize().width)
+        self.assertGreaterEqual(boton.GetPosition().y,
+                                estado.GetPosition().y + estado.GetSize().height)
+        self.assertGreaterEqual(intro.GetPosition().y,
+                                boton.GetPosition().y + boton.GetSize().height)
+
 
 
 if __name__ == "__main__":

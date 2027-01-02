@@ -12,7 +12,7 @@ from guyrapu.capture import redaccion
 from guyrapu.ui import comentarios_lista, fila_comentario, gui_comentarios, tema
 from guyrapu.ui import lista_acciones, paleta
 from guyrapu.ui.skin import filas
-from guyrapu.ui.tema import _T, _pintar
+from guyrapu.ui.tema import _T
 from guyrapu.youtube import youtube_api
 from tests.dobles import capturar
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
@@ -78,7 +78,7 @@ class TestComentariosPanel(unittest.TestCase):
         etiqueta = self.panel.FindWindowByName("EtiquetaListaComentarios")
         chat = wx.StaticText(self.frame, label="Mensajes del chat:")
         self.addCleanup(destruir, chat)
-        _pintar(chat, fg=_T.text)
+        tema._titulo(chat)
         self.assertEqual(etiqueta.GetForegroundColour(),
                          chat.GetForegroundColour())
         self.assertEqual(etiqueta.GetFont().GetFaceName(),
@@ -373,6 +373,16 @@ class TestComentariosPanel(unittest.TestCase):
         evento.SetEventObject(self.panel.btn_aplicar_orden)
         self.panel.btn_aplicar_orden.GetEventHandler().ProcessEvent(evento)
         self.panel._recargar.assert_called_once()
+
+    def test_p7_comentarios_tiene_el_mismo_color_y_peso_que_un_titulo(self):
+        lbl = self.panel.FindWindowByName("EtiquetaListaComentarios")
+        referencia = wx.StaticText(self.frame, label="Referencia")
+        self.addCleanup(destruir, referencia)
+        tema._titulo(referencia)
+        self.assertEqual(lbl.GetFont().GetWeight(),
+                         referencia.GetFont().GetWeight())
+        self.assertEqual(tuple(lbl.GetForegroundColour().Get()),
+                         tuple(referencia.GetForegroundColour().Get()))
 
 
 class TestBotonesDePagina(unittest.TestCase):

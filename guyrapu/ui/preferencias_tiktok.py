@@ -14,11 +14,11 @@ import wx
 from guyrapu.capture import tiktok_sesion, tiktok_textos
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import _
-from guyrapu.ui import boton_motivo, confirmar, formulario
+from guyrapu.ui import boton_motivo, confirmar, explicacion, formulario
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.aviso_importante import avisar
 from guyrapu.ui.preferencias_comun import (
-    ANCHO_NOTA, crear_panel, mostrar_control, nombre_de_etiqueta)
+    crear_panel, fila_label, mostrar_control, nombre_de_etiqueta)
 from guyrapu.ui.sesion_tiktok import SesionTikTok, motivo_iniciar_sesion
 from guyrapu.ui.skin import campos
 from guyrapu.ui.tema import _T, _pintar
@@ -44,19 +44,20 @@ class PaginaTikTok:
         p = crear_panel(parent, "PagTikTok")
         vs = wx.BoxSizer(wx.VERTICAL)
 
-        intro = wx.StaticText(p, name="IntroTikTok", label=_(
-            "Con la sesión iniciada puedes escribir en el chat de los "
-            "directos de TikTok. Se inicia una vez, en una ventana de "
-            "Microsoft Edge que usa solo Guyrapu."))
-        _pintar(intro, fg=_T.dim)
-        intro.Wrap(ANCHO_NOTA)
-        formulario.agregar_bloque(vs, intro)
-
         cuenta = formulario.agregar_seccion(vs, p, _("Cuenta"))
         self.lbl_estado = wx.StaticText(p, name="EstadoSesionTikTok", label="")
         _pintar(self.lbl_estado, fg=_T.text)
-        fila_de_botones = self._botones(p)
-        formulario.agregar_fila(cuenta, self.lbl_estado, fila_de_botones)
+        estado_y_botones = wx.BoxSizer(wx.VERTICAL)
+        estado_y_botones.Add(self.lbl_estado, 0, wx.EXPAND)
+        estado_y_botones.Add(self._botones(p), 0, wx.EXPAND | wx.TOP,
+                             formulario.ETIQUETA_A_CONTROL)
+        intro = explicacion.ayuda(p, _(
+            "Con la sesión iniciada puedes escribir en el chat de los "
+            "directos de TikTok. Se inicia una vez, en una ventana de "
+            "Microsoft Edge que usa solo Guyrapu."), name="IntroTikTok")
+        formulario.agregar_fila(cuenta, fila_label(p, _("Sesión:")),
+                                explicacion.columna_con_ayuda(
+                                    estado_y_botones, intro))
         formulario.armar_pagina(p, vs)
         self._refrescar_estado()
         return p

@@ -23790,10 +23790,6 @@ msgstr "All"
 msgid "Sin sesión."
 msgstr "Not signed in."
 
-#: guyrapu/ui/preferencias_mcp_conexion.py
-msgid "Para pegarla en otra aplicación."
-msgstr "To paste it into another application."
-
 #: guyrapu/ui/preferencias_camara.py
 msgid "Encuadre"
 msgstr "Framing"
@@ -23899,10 +23895,6 @@ msgstr "&Size (% of the video):"
 #: guyrapu/core/ajustes_categorias/reproductor.py
 msgid "Caché máxima de vídeo (MB)"
 msgstr "Maximum video cache (MB)"
-
-#: guyrapu/ui/preferencias_mcp_conexion.py
-msgid "Lo que pidieron las aplicaciones de IA."
-msgstr "What the AI applications asked for."
 
 #: guyrapu/ui/preferencias_reproductor.py
 msgid "Caché &máxima de vídeo (MB):"
@@ -24076,4 +24068,24 @@ msgstr "{numero}. {opcion}"
 #: guyrapu/ui/cuadro_tiktok.py
 msgid "Mensaje para TikTok"
 msgstr "Message for TikTok"
+
+#: guyrapu/ui/preferencias_mcp_conexion.py
+msgid "Pega la configuración en los ajustes de esa aplicación."
+msgstr "Paste the configuration into that application's settings."
+
+#: guyrapu/ui/preferencias_mcp_conexion.py
+msgid "Pedidos recibidos:"
+msgstr "Requests received:"
+
+#: guyrapu/ui/preferencias_mcp_conexion.py
+msgid "Lo que las aplicaciones de IA le pidieron a Guyrapu."
+msgstr "What the AI applications asked Guyrapu for."
+
+#: guyrapu/ui/preferencias_tiktok.py
+msgid "Sesión:"
+msgstr "Session:"
+
+#: guyrapu/ui/preferencias_mcp_conexion.py
+msgid "Otra aplicación:"
+msgstr "Other application:"
 

@@ -294,7 +294,7 @@ class TestPrepararIA(unittest.TestCase):
         estado = next(
             hijo for hijo in paso.panel.GetChildren()
             if isinstance(hijo, wx.StaticText)
-            and hijo.GetLabel() == "Guyrapu no está agregado.")
+            and " ".join(hijo.GetLabel().split()) == "Guyrapu no está agregado.")
         self.assertTrue(estado)
 
     def test_p3_siguiente_guarda_el_permiso_y_lo_activa_en_el_momento(self):
@@ -338,7 +338,7 @@ class TestPrepararIA(unittest.TestCase):
              "listo"))
         self.assertEqual(self._ini().get("mcp", "activo"), "false")
         estado = self._hijo_por_nombre(paso, "EstadoAplicacionIA")
-        self.assertEqual(estado.GetLabel(), "Guyrapu está agregado.")
+        self.assertEqual(" ".join(estado.GetLabel().split()), "Guyrapu está agregado.")
         self.assertEqual(
             self._hijo_por_nombre(paso, "Eliminar Guyrapu").GetLabel(),
             "Eliminar G&uyrapu")
@@ -405,7 +405,7 @@ class TestPrepararIA(unittest.TestCase):
         self.assertEqual(ventana.pasos[ventana._indice].id, "ia")
         paso = ventana.pasos[ventana._indice]
         estado = self._hijo_por_nombre(paso, "EstadoAplicacionIA")
-        self.assertEqual(estado.GetLabel(), "Guyrapu está agregado.")
+        self.assertEqual(" ".join(estado.GetLabel().split()), "Guyrapu está agregado.")
         self.assertEqual(
             self._hijo_por_nombre(paso, "Eliminar Guyrapu").GetName(),
             "Eliminar Guyrapu")

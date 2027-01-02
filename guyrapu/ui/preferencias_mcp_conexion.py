@@ -17,13 +17,13 @@ from guyrapu.core.idioma import _
 from guyrapu.mcp import clientes
 from guyrapu.mcp import clientes_equipo
 from guyrapu.ui import confirmar
-from guyrapu.ui import formulario
+from guyrapu.ui import explicacion, formulario
 from guyrapu.ui.accesibilidad import anunciar_con_sonido, nombre_accesible
 from guyrapu.ui.gui import copiar_al_portapapeles
 from guyrapu.ui.preferencias_comun import (
     fila_label, lista_con_nombre, nombre_de_etiqueta)
 from guyrapu.ui.skin import campos
-from guyrapu.ui.tema import _T, _pintar, _tc
+from guyrapu.ui.tema import _tc
 from guyrapu.voice import sound_player as _snd
 
 
@@ -50,28 +50,41 @@ class ConexionMCP:
         self._presentes = set(clientes_equipo.presentes())
         self.cho_mcp_cliente.SetSelection(self._indice_inicial())
         self.cho_mcp_cliente.Bind(wx.EVT_CHOICE, self._al_elegir_aplicacion)
-        formulario.agregar_fila(conexion, rotulo, self.cho_mcp_cliente)
-
-        self.lbl_estado = wx.StaticText(p, name="EstadoAplicacionIA", label="")
-        _pintar(self.lbl_estado, fg=_T.text)
+        self.lbl_estado = explicacion.ayuda(p, name="EstadoAplicacionIA")
         self.btn_accion = wx.Button(
             p, label=_("Agregar G&uyrapu"),
             name=nombre_de_etiqueta(_("Agregar G&uyrapu")))
         self.btn_accion.Bind(wx.EVT_BUTTON, self._on_accion)
-        formulario.agregar_fila(conexion, self.lbl_estado, self.btn_accion)
+        # El estado y el botón comparten renglón bajo el desplegable: así no
+        # hay raya entre ellos ni una fila más en la tarjeta.
+        estado_y_accion = wx.BoxSizer(wx.HORIZONTAL)
+        estado_y_accion.Add(self.lbl_estado, 1, wx.ALIGN_CENTER_VERTICAL)
+        estado_y_accion.Add(self.btn_accion, 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT,
+                            formulario.ENTRE_BOTONES_SUELTOS)
+        formulario.agregar_fila(conexion, rotulo, explicacion.columna_con_ayuda(
+            self.cho_mcp_cliente, estado_y_accion))
 
-        rotulo_copiar = fila_label(p, _("Para pegarla en otra aplicación."))
+        rotulo_copiar = fila_label(p, _("Otra aplicación:"))
         self.btn_mcp_copiar = wx.Button(
             p, label=_("Copiar con&figuración"),
             name=nombre_de_etiqueta(_("Copiar con&figuración")))
         self.btn_mcp_copiar.Bind(wx.EVT_BUTTON, self._on_copiar)
-        formulario.agregar_fila(conexion, rotulo_copiar, self.btn_mcp_copiar)
-
-        if crear_registro is not None:
-            rotulo_registro = fila_label(p, _(
-                "Lo que pidieron las aplicaciones de IA."))
-            formulario.agregar_fila(
-                conexion, rotulo_registro, crear_registro(p))
+        if crear_registro is None:
+            # El asistente no tiene alto para la explicación.
+            formulario.agregar_fila(conexion, rotulo_copiar, self.btn_mcp_copiar)
+        else:
+            ayuda_copiar = explicacion.ayuda(p, _(
+                "Pega la configuración en los ajustes de esa aplicación."))
+            formulario.agregar_fila(conexion, rotulo_copiar,
+                                    explicacion.columna_con_ayuda(
+                                        self.btn_mcp_copiar, ayuda_copiar))
+            rotulo_registro = fila_label(p, _("Pedidos recibidos:"))
+            registro = crear_registro(p)
+            ayuda_registro = explicacion.ayuda(p, _(
+                "Lo que las aplicaciones de IA le pidieron a Guyrapu."))
+            formulario.agregar_fila(conexion, rotulo_registro,
+                                    explicacion.columna_con_ayuda(
+                                        registro, ayuda_registro))
         self._refrescar()
 
     def _indice_inicial(self):
@@ -106,7 +119,7 @@ class ConexionMCP:
     def _refrescar(self, anunciar_estado=False):
         cliente = self.cliente_elegido()
         codigo, texto = self._leer_estado(cliente)
-        self.lbl_estado.SetLabel(texto)
+        explicacion.poner_ayuda(self.lbl_estado, texto)
         campos.medir_rotulo(self.lbl_estado)
         self._panel.Layout()
         base = nombre_de_etiqueta(_("&Aplicación de IA:"))
