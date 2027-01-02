@@ -20,8 +20,8 @@ from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_, _
 from guyrapu.music import anuncios, vista
 from guyrapu.ui import (ayuda_manual, botonera, menu_lista, musica_disposicion,
-                        musica_filtros, musica_regiones, musica_teclas,
-                        tecla_escape, temporizador)
+                        musica_filtros, musica_regiones, musica_soltar,
+                        musica_teclas, tecla_escape, temporizador)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.banda_musica import BandaMusica
 from guyrapu.ui.busqueda_teclado import instalar_busqueda_tipo
@@ -67,6 +67,7 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
         self._crear_controles()
         musica_disposicion.fijar_alto_de_listas(self)
         self.Bind(wx.EVT_CHAR_HOOK, self._tecla_atajo)
+        musica_soltar.instalar(self, self._control, lambda: self._biblioteca)
         self.Bind(wx.EVT_SIZE, lambda evento: (
             musica_disposicion.al_redimensionar(self, evento)))
         self._inicio()

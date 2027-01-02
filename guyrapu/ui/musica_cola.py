@@ -7,6 +7,7 @@ from __future__ import annotations
 from guyrapu.core import config as cfg
 from guyrapu.core.idioma import _
 from guyrapu.music import anuncios, anuncios_varios
+from guyrapu.music.biblioteca import Biblioteca
 from guyrapu.music.modelo import FIN_LISTA
 
 
@@ -211,6 +212,27 @@ class ColaMusica:
                 len(antes.cola) + 1, sonando))
         else:
             self._avisar(anuncios.aviso_agregados(len(temas), sonando))
+
+    def temas_de_archivos(self, rutas, biblioteca=None) -> tuple:
+        """Los temas de esos archivos, armados como los arma la biblioteca.
+
+        Con el índice de la ventana salen las etiquetas de su caché; sin él, el
+        tema no depende de la carpeta y el título es el nombre del archivo.
+        Un archivo que no se puede leer se saltea y los demás llegan igual.
+        """
+        if biblioteca is None:
+            biblioteca = Biblioteca(rutas[0].parent)
+        temas = []
+        for ruta in rutas:
+            try:
+                temas.append(biblioteca.tema_de(ruta))
+            except OSError:
+                continue
+        return tuple(temas)
+
+    def avisar_sin_audio(self) -> None:
+        """Avisa que lo soltado o pegado no trae audio; la cola no cambia."""
+        self._avisar(anuncios_varios.aviso_sin_audio())
 
     def _agregar_al_final(self, temas) -> None:
         if self._coordinador is None:

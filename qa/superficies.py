@@ -158,6 +158,7 @@ SUPERFICIES = {
     "musica_ventana.py": "musica",
     "musica_ventana_acciones.py": "musica",
     "musica_ventana_igualando.py": "musica",
+    "musica_soltar.py": "musica",
     "ia_ventana.py": "ia",
     "ia_lectura.py": "ia",
     "ia_agregar_captura.py": "ia",

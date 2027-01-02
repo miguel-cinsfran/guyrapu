@@ -8,7 +8,7 @@ responden a una acción de la ventana de música sobre varias filas a la vez.
 
 from __future__ import annotations
 
-from guyrapu.core.idioma import ngettext
+from guyrapu.core.idioma import N_, _, ngettext
 from guyrapu.music import anuncios
 
 
@@ -35,3 +35,12 @@ def aviso_agregados_a_lista(cantidad, nombre) -> anuncios.Aviso:
         "{n} canciones agregadas a la lista {nombre}", cantidad).format(
             n=cantidad, nombre=nombre)
     return anuncios.Aviso(texto, importante=True)
+
+
+# Traductores: aviso cuando lo soltado o pegado no trae ningún archivo de audio.
+TEXTO_SIN_AUDIO = N_("No hay archivos de audio.")
+
+
+def aviso_sin_audio() -> anuncios.Aviso:
+    """Lo soltado o pegado no trae audio: la cola no cambia."""
+    return anuncios.Aviso(_(TEXTO_SIN_AUDIO), anuncios.SONIDO_ERROR)

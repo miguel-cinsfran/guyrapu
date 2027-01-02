@@ -115,7 +115,7 @@ class Biblioteca:
                 if ruta.suffix.lower() not in EXTENSIONES:
                     continue
                 try:
-                    encontrados.append(self._tema(ruta))
+                    encontrados.append(self.tema_de(ruta))
                 except OSError:
                     continue
         encontrados.sort(key=lambda tema: tema.origen.lower())
@@ -163,7 +163,7 @@ class Biblioteca:
             try:
                 if not camino.is_file():
                     continue
-                tema = self._tema(camino)
+                tema = self.tema_de(camino)
             except OSError:
                 continue
             clave = os.path.normcase(tema.origen)
@@ -299,14 +299,19 @@ class Biblioteca:
         if not ruta.is_file() or ruta.suffix.lower() not in EXTENSIONES:
             return None
         try:
-            tema = self._tema(ruta)
+            tema = self.tema_de(ruta)
         except OSError:
             return None
         duracion = duracion_ms or tema.duracion_ms
         return Tema(tema.origen, titulo or tema.titulo, tema.artista,
                     tema.album, duracion)
 
-    def _tema(self, ruta: Path) -> Tema:
+    def tema_de(self, ruta: Path) -> Tema:
+        """El tema de ese archivo, con las etiquetas de la caché o del lector.
+
+        Sin etiquetas, el título es el nombre del archivo. Lo usan el índice y
+        también lo que se suelta en la ventana, para que sea el mismo tema.
+        """
         titulo = artista = album = ""
         duracion_ms = 0
         if self._cache is not None:

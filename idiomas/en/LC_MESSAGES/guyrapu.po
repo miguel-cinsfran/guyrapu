@@ -3768,7 +3768,6 @@ msgstr "Ask the AI about the picture"
 
 #. Traductores: acción del atajo que conecta el chat.
 #: guyrapu/core/registro_atajos.py guyrapu/ui/gui_construccion.py
-#: guyrapu/ui/restream_pagina_cuenta.py
 msgid "Conectar"
 msgstr "Connect"
 
@@ -7105,6 +7104,12 @@ msgid_plural "{n} canciones agregadas a la lista {nombre}"
 msgstr[0] "{n} song added to the {nombre} playlist"
 msgstr[1] "{n} songs added to the {nombre} playlist"
 
+#. Traductores: aviso cuando lo soltado o pegado no trae ningún archivo de
+#. audio.
+#: guyrapu/music/anuncios_varios.py
+msgid "No hay archivos de audio."
+msgstr "No audio files."
+
 #: guyrapu/music/atenuacion.py
 msgid "Bajar música mientras &habla la voz"
 msgstr "Lower music while the voice s&peaks"
@@ -8626,7 +8631,7 @@ msgstr "Microphone muted: Windows default"
 msgid "Micrófono silenciado: {corto}"
 msgstr "Microphone muted: {corto}"
 
-#: guyrapu/obs/estado_panel.py guyrapu/obs/obs_audio.py
+#: guyrapu/obs/estado_panel.py guyrapu/obs/obs_audio.py guyrapu/ui/obs_franja.py
 msgid "Micrófono silenciado"
 msgstr "Microphone muted"
 
@@ -11239,7 +11244,7 @@ msgstr "Voice: {nombre}, speed {velocidad}, volume {volumen} %"
 msgid "Cola: {n}, leídos: {leidos}"
 msgstr "Queue: {n}, read: {leidos}"
 
-#: guyrapu/ui/botonera.py
+#: guyrapu/ui/botonera.py guyrapu/ui/escena_pagina_fuentes.py
 msgid "Más accio&nes"
 msgstr "More &actions"
 
@@ -11955,8 +11960,8 @@ msgid "Mostrar en la l&ista de comandos"
 msgstr "Show in command &list"
 
 #: guyrapu/ui/cuadro_edicion.py guyrapu/ui/cuadro_mensaje.py
-#: guyrapu/ui/escena_disenos.py guyrapu/ui/escena_filtros.py
-#: guyrapu/ui/preferencias_general.py guyrapu/ui/preparar_voz_natural.py
+#: guyrapu/ui/escena_filtros.py guyrapu/ui/preferencias_general.py
+#: guyrapu/ui/preparar_voz_natural.py
 msgid "&Aceptar"
 msgstr "&Accept"
 
@@ -12462,11 +12467,11 @@ msgstr "Search or paste link"
 msgid "&Buscar"
 msgstr "&Search"
 
-#: guyrapu/ui/descargas_buscador.py
+#: guyrapu/ui/buscador_filtros.py
 msgid "Ca&ntidad:"
 msgstr "&Amount:"
 
-#: guyrapu/ui/descargas_buscador.py
+#: guyrapu/ui/buscador_filtros.py
 msgid "Cantidad"
 msgstr "Amount"
 
@@ -12486,11 +12491,11 @@ msgstr "&Details:"
 msgid "Detalles"
 msgstr "Details"
 
-#: guyrapu/ui/descargas_buscador.py
+#: guyrapu/ui/buscador_lista.py
 msgid "&Volver a los resultados"
 msgstr "&Back to results"
 
-#: guyrapu/ui/descargas_buscador.py
+#: guyrapu/ui/buscador_lista.py
 msgid "Agregar l&ista entera"
 msgstr "Add ent&ire playlist"
 
@@ -15078,7 +15083,7 @@ msgstr "&Disconnect"
 #. Traductores: nombre accesible del botón para conectar.
 #: guyrapu/ui/busqueda_comandos.py guyrapu/ui/gui.py
 #: guyrapu/ui/gui_construccion.py guyrapu/ui/gui_historial.py
-#: guyrapu/ui/gui_menu.py guyrapu/ui/restream_pagina_cuenta.py
+#: guyrapu/ui/gui_menu.py
 msgid "&Conectar"
 msgstr "&Connect"
 
@@ -15322,7 +15327,8 @@ msgstr "Copy all (author: comment)"
 msgid "Responder…"
 msgstr "Reply…"
 
-#: guyrapu/capture/redaccion.py guyrapu/ui/gui_comentarios.py
+#: guyrapu/capture/redaccion.py guyrapu/ui/comentarios_lista.py
+#: guyrapu/ui/gui_comentarios.py
 msgid "No hay comentarios para mostrar."
 msgstr "No comments to show."
 
@@ -16203,7 +16209,7 @@ msgstr "&Device:"
 msgid "Dispositivo"
 msgstr "Device"
 
-#: guyrapu/ui/gui_microfono.py
+#: guyrapu/ui/escena_disenos.py guyrapu/ui/gui_microfono.py
 msgid "&Aplicar"
 msgstr "&Apply"
 
@@ -21891,7 +21897,7 @@ msgstr "Retr&y"
 msgid "solo emojis"
 msgstr "emojis only"
 
-#: guyrapu/ui/obs_pagina_general.py
+#: guyrapu/ui/escena_pagina_escena.py guyrapu/ui/obs_pagina_general.py
 msgid "Conec&tar"
 msgstr "Connec&t"
 
@@ -23892,11 +23898,13 @@ msgstr ""
 "There is no Restream account. The channels connected to your account appear"
 " here. Use Connect account to see them."
 
-#: guyrapu/ui/restream_pagina_destinos.py guyrapu/ui/restream_pagina_eventos.py
+#: guyrapu/ui/restream_pagina_cuenta.py guyrapu/ui/restream_pagina_destinos.py
+#: guyrapu/ui/restream_pagina_eventos.py
 msgid "Co&nectar cuenta"
 msgstr "Co&nnect account"
 
-#: guyrapu/ui/restream_pagina_destinos.py guyrapu/ui/restream_pagina_eventos.py
+#: guyrapu/ui/restream_pagina_cuenta.py guyrapu/ui/restream_pagina_destinos.py
+#: guyrapu/ui/restream_pagina_eventos.py
 msgid "Conectar cuenta"
 msgstr "Connect account"
 
