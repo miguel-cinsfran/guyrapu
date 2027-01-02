@@ -9,6 +9,7 @@ import wx
 from guyrapu.capture import redaccion
 from guyrapu.obs import estado_panel
 from guyrapu.ui import boton_motivo
+from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.preferencias_comun import mostrar_control, nombre_de_etiqueta
 
 
@@ -74,10 +75,14 @@ def aplicar_conexion(ventana, conexion):
                 control._rotulo_visible = base if motivo else ""
                 control.SetToolTip(motivo)
                 control.Refresh(False)
-            nombre = nombre_de_etiqueta(etiqueta)
-            if not motivo and getattr(control, "_nombre_base", None):
-                nombre = control._nombre_base
-            control.SetName(nombre)
+            nombre_base = getattr(control, "_nombre_base", None)
+            if nombre_base:
+                # Dos botones dicen «Agregar…» a la vista: SetName no le llega
+                # a NVDA, que leería el rótulo y no qué agrega cada uno.
+                nombre_accesible(control, nombre_de_etiqueta(
+                    redaccion.etiqueta_con_motivo(nombre_base, motivo)))
+            else:
+                control.SetName(nombre_de_etiqueta(etiqueta))
     _mostrar_conectar(ventana._pagina_escena, conexion)
     if conexion == estado_panel.CONEXION_CONECTADO:
         ventana._pagina_general.fijar_conexion(True)

@@ -8,12 +8,16 @@ from unittest import mock
 
 import wx
 
+from guyrapu.capture import redaccion
+from guyrapu.obs import estado_panel
 from guyrapu.ui import (
-    escena_pagina_fuentes, gui_grabaciones, gui_transmision, obs_ventana, tema)
-from guyrapu.ui.preferencias_comun import letra_de_acceso
+    escena_pagina_fuentes, gui_grabaciones, gui_transmision, obs_conexion,
+    obs_ventana, tema)
+from guyrapu.ui.preferencias_comun import letra_de_acceso, nombre_de_etiqueta
 from guyrapu.ui.skin import filas, iconos_fila
 from guyrapu.ui.skin.filas import Fila
 from tests.test_gui_transmision import GestorFalso
+from tests.test_nombre_msaa import _accesible
 from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 
@@ -123,6 +127,24 @@ class TestColumnasDeEscena(unittest.TestCase):
         self.assertEqual(
             wx.Control.RemoveMnemonics(boton.GetLabel()), "Agregar…")
         self.assertEqual(boton.GetName(), "Agregar fuente…")
+
+    def test_el_lector_distingue_agregar_escena_de_agregar_fuente(self):
+        ventana = self._crear()
+        botones = {"Agregar escena…": ventana._pagina_escena.btn_agregar,
+                   "Agregar fuente…": ventana._pagina_fuentes.btn_agregar}
+        for conexion, con_motivo in (
+                (estado_panel.CONEXION_CONECTADO, False),
+                (estado_panel.CONEXION_SIN_CONEXION, True),
+                (estado_panel.CONEXION_CONECTADO, False)):
+            obs_conexion.aplicar_conexion(ventana, conexion)
+            for nombre, boton in botones.items():
+                with self.subTest(conexion=conexion, nombre=nombre):
+                    esperado = nombre_de_etiqueta(
+                        redaccion.etiqueta_con_motivo(
+                            nombre, estado_panel.titular_conexion(conexion))
+                        if con_motivo else nombre)
+                    self.assertEqual(
+                        _accesible(boton.GetHandle()).accName(0), esperado)
 
     def test_p1_el_orden_de_tab_con_navigate(self):
         ventana = self._crear()
