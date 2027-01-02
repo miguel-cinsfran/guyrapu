@@ -1,0 +1,250 @@
+{
+  "muestra": "texto_escena",
+  "clase": "DialogoTexto",
+  "variante": "con_datos",
+  "pagina": null,
+  "png": "102_texto_escena_base.png",
+  "tamano": [
+    456,
+    279
+  ],
+  "cliente": [
+    440,
+    240
+  ],
+  "tamano_minimo": [
+    440,
+    -1
+  ],
+  "pantalla": [
+    1360,
+    720
+  ],
+  "controles": [
+    {
+      "id": -31994,
+      "padre": null,
+      "clase": "wxDialog",
+      "nombre": "DialogoTexto",
+      "etiqueta": "Texto",
+      "rect": [
+        0,
+        0,
+        456,
+        279
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F1F5F5",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        33,
+        19
+      ]
+    },
+    {
+      "id": -31993,
+      "padre": null,
+      "clase": "wxPanel",
+      "nombre": "panel",
+      "etiqueta": "panel",
+      "rect": [
+        0,
+        0,
+        440,
+        240
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F1F5F5",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        33,
+        19
+      ]
+    },
+    {
+      "id": -31992,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Texto:",
+      "rect": [
+        24,
+        24,
+        44,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        43,
+        23
+      ]
+    },
+    {
+      "id": -31991,
+      "padre": -31993,
+      "clase": "wxTextCtrl",
+      "nombre": "Texto",
+      "etiqueta": "Bienvenido al directo",
+      "rect": [
+        34,
+        59,
+        372,
+        22
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        149,
+        23
+      ]
+    },
+    {
+      "id": -31990,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Tamaño de letra:",
+      "rect": [
+        24,
+        100,
+        119,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        118,
+        23
+      ]
+    },
+    {
+      "id": -31989,
+      "padre": -31993,
+      "clase": "wxSpinCtrl",
+      "nombre": "Tamaño de letra",
+      "etiqueta": "",
+      "rect": [
+        34,
+        131,
+        76,
+        30
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 5100,
+      "padre": -31993,
+      "clase": "wxButton",
+      "nombre": "Aceptar",
+      "etiqueta": "Aceptar",
+      "rect": [
+        216,
+        180,
+        96,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#FFFFFF",
+      "bg": "#0B6E63",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        55,
+        21
+      ]
+    },
+    {
+      "id": 5101,
+      "padre": -31993,
+      "clase": "wxButton",
+      "nombre": "Cancelar",
+      "etiqueta": "Cancelar",
+      "rect": [
+        320,
+        180,
+        96,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        62,
+        21
+      ]
+    }
+  ],
+  "apariencia": "clara"
+}

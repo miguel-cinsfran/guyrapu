@@ -1,0 +1,726 @@
+{
+  "muestra": "mensaje",
+  "clase": "DialogoMensaje",
+  "variante": "con_datos",
+  "pagina": null,
+  "png": "80_mensaje_base.png",
+  "tamano": [
+    592,
+    713
+  ],
+  "cliente": [
+    576,
+    674
+  ],
+  "tamano_minimo": [
+    576,
+    -1
+  ],
+  "pantalla": [
+    1360,
+    720
+  ],
+  "controles": [
+    {
+      "id": -31994,
+      "padre": null,
+      "clase": "wxDialog",
+      "nombre": "DialogoMensajeAutomatico",
+      "etiqueta": "Editar mensaje automático",
+      "rect": [
+        0,
+        0,
+        592,
+        713
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F1F5F5",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        162,
+        19
+      ]
+    },
+    {
+      "id": -31993,
+      "padre": null,
+      "clase": "wxPanel",
+      "nombre": "PanelMensajeAutomatico",
+      "etiqueta": "PanelMensajeAutomatico",
+      "rect": [
+        0,
+        0,
+        576,
+        674
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F1F5F5",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        155,
+        19
+      ]
+    },
+    {
+      "id": -31992,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Nombre:",
+      "rect": [
+        24,
+        24,
+        62,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        61,
+        23
+      ]
+    },
+    {
+      "id": -31991,
+      "padre": -31993,
+      "clase": "wxTextCtrl",
+      "nombre": "Nombre del mensaje",
+      "etiqueta": "",
+      "rect": [
+        34,
+        59,
+        508,
+        22
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31990,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "Contenido",
+      "etiqueta": "Contenido",
+      "rect": [
+        24,
+        116,
+        528,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#0B6E63",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 700
+      },
+      "texto_px": [
+        77,
+        23
+      ]
+    },
+    {
+      "id": -31989,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Texto:",
+      "rect": [
+        24,
+        144,
+        44,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        43,
+        23
+      ]
+    },
+    {
+      "id": -31988,
+      "padre": -31993,
+      "clase": "wxTextCtrl",
+      "nombre": "Texto",
+      "etiqueta": "",
+      "rect": [
+        34,
+        179,
+        508,
+        22
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31987,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Mostrar en:",
+      "rect": [
+        24,
+        220,
+        256,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        80,
+        23
+      ]
+    },
+    {
+      "id": -31986,
+      "padre": -31993,
+      "clase": "wxChoice",
+      "nombre": "Mostrar en",
+      "etiqueta": "",
+      "rect": [
+        24,
+        248,
+        256,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31985,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Medio:",
+      "rect": [
+        296,
+        220,
+        256,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        47,
+        23
+      ]
+    },
+    {
+      "id": -31984,
+      "padre": -31993,
+      "clase": "wxChoice",
+      "nombre": "Medio",
+      "etiqueta": "",
+      "rect": [
+        296,
+        248,
+        256,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31983,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Segundos en pantalla:",
+      "rect": [
+        24,
+        296,
+        256,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        155,
+        23
+      ]
+    },
+    {
+      "id": -31982,
+      "padre": -31993,
+      "clase": "wxSpinCtrl",
+      "nombre": "Segundos en pantalla",
+      "etiqueta": "",
+      "rect": [
+        34,
+        327,
+        76,
+        30
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31981,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Estilo:",
+      "rect": [
+        296,
+        296,
+        256,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        42,
+        23
+      ]
+    },
+    {
+      "id": -31980,
+      "padre": -31993,
+      "clase": "wxChoice",
+      "nombre": "Estilo",
+      "etiqueta": "",
+      "rect": [
+        296,
+        324,
+        256,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31979,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "Frecuencia",
+      "etiqueta": "Frecuencia",
+      "rect": [
+        24,
+        388,
+        528,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#0B6E63",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 700
+      },
+      "texto_px": [
+        81,
+        23
+      ]
+    },
+    {
+      "id": -31978,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Intervalo mínimo, en minutos:",
+      "rect": [
+        24,
+        416,
+        256,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        211,
+        23
+      ]
+    },
+    {
+      "id": -31977,
+      "padre": -31993,
+      "clase": "wxSpinCtrl",
+      "nombre": "Intervalo mínimo, en minutos",
+      "etiqueta": "",
+      "rect": [
+        34,
+        447,
+        76,
+        30
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31976,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Intervalo máximo, en minutos:",
+      "rect": [
+        296,
+        416,
+        256,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        214,
+        23
+      ]
+    },
+    {
+      "id": -31975,
+      "padre": -31993,
+      "clase": "wxSpinCtrl",
+      "nombre": "Intervalo máximo, en minutos",
+      "etiqueta": "",
+      "rect": [
+        306,
+        447,
+        76,
+        30
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31974,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Mensajes del chat entre uno y otro:",
+      "rect": [
+        24,
+        492,
+        249,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        248,
+        23
+      ]
+    },
+    {
+      "id": -31973,
+      "padre": -31993,
+      "clase": "wxSpinCtrl",
+      "nombre": "Mensajes del chat entre uno y otro",
+      "etiqueta": "",
+      "rect": [
+        34,
+        523,
+        76,
+        30
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31972,
+      "padre": -31993,
+      "clase": "wxCheckBox",
+      "nombre": "Activado",
+      "etiqueta": "Activado",
+      "rect": [
+        24,
+        568,
+        528,
+        30
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        60,
+        23
+      ]
+    },
+    {
+      "id": 5100,
+      "padre": -31993,
+      "clase": "wxButton",
+      "nombre": "Aceptar",
+      "etiqueta": "Aceptar",
+      "rect": [
+        352,
+        614,
+        96,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#FFFFFF",
+      "bg": "#0B6E63",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        55,
+        21
+      ]
+    },
+    {
+      "id": 5101,
+      "padre": -31993,
+      "clase": "wxButton",
+      "nombre": "Cancelar",
+      "etiqueta": "Cancelar",
+      "rect": [
+        456,
+        614,
+        96,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        62,
+        21
+      ]
+    }
+  ],
+  "apariencia": "clara"
+}

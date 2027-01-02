@@ -1,0 +1,278 @@
+{
+  "muestra": "participacion_vacia",
+  "clase": "VentanaParticipacion",
+  "variante": "vacia",
+  "pagina": null,
+  "png": "69_participacion_vacia_base.png",
+  "tamano": [
+    560,
+    560
+  ],
+  "cliente": [
+    544,
+    521
+  ],
+  "tamano_minimo": [
+    -1,
+    -1
+  ],
+  "pantalla": [
+    1360,
+    720
+  ],
+  "controles": [
+    {
+      "id": -31992,
+      "padre": null,
+      "clase": "wxDialog",
+      "nombre": "ParticipacionEnElChat",
+      "etiqueta": "Participación en el chat",
+      "rect": [
+        0,
+        0,
+        560,
+        560
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F1F5F5",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        140,
+        19
+      ]
+    },
+    {
+      "id": -31991,
+      "padre": null,
+      "clase": "wxPanel",
+      "nombre": "PanelParticipacion",
+      "etiqueta": "PanelParticipacion",
+      "rect": [
+        0,
+        0,
+        544,
+        521
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F1F5F5",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        110,
+        19
+      ]
+    },
+    {
+      "id": -31990,
+      "padre": -31991,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Participación:",
+      "rect": [
+        24,
+        24,
+        95,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        94,
+        23
+      ]
+    },
+    {
+      "id": -31989,
+      "padre": -31991,
+      "clase": "wxListBox",
+      "nombre": "Participación",
+      "etiqueta": "",
+      "rect": [
+        28,
+        56,
+        488,
+        341
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31988,
+      "padre": -31991,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Ordenar por:",
+      "rect": [
+        24,
+        415,
+        90,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        89,
+        23
+      ]
+    },
+    {
+      "id": -31987,
+      "padre": -31991,
+      "clase": "wxChoice",
+      "nombre": "Ordenar por",
+      "etiqueta": "",
+      "rect": [
+        122,
+        409,
+        120,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 5003,
+      "padre": -31991,
+      "clase": "wxButton",
+      "nombre": "Guardar",
+      "etiqueta": "Guardar…",
+      "rect": [
+        24,
+        461,
+        96,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        69,
+        21
+      ]
+    },
+    {
+      "id": -31986,
+      "padre": -31991,
+      "clase": "wxButton",
+      "nombre": "Abrir carpeta de resúmenes",
+      "etiqueta": "Abrir carpeta de resúmenes",
+      "rect": [
+        128,
+        461,
+        225,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        198,
+        21
+      ]
+    },
+    {
+      "id": 5101,
+      "padre": -31991,
+      "clase": "wxButton",
+      "nombre": "Cerrar",
+      "etiqueta": "Cerrar",
+      "rect": [
+        424,
+        461,
+        96,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        44,
+        21
+      ]
+    }
+  ],
+  "apariencia": "clara"
+}

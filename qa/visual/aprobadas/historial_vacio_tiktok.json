@@ -1,0 +1,334 @@
+{
+  "muestra": "historial_vacio",
+  "clase": "HistorialDialog",
+  "variante": "vacio",
+  "pagina": "TikTok",
+  "png": "230_historial_vacio_tiktok.png",
+  "tamano": [
+    760,
+    540
+  ],
+  "cliente": [
+    744,
+    501
+  ],
+  "tamano_minimo": [
+    760,
+    540
+  ],
+  "pantalla": [
+    1360,
+    720
+  ],
+  "controles": [
+    {
+      "id": -31994,
+      "padre": null,
+      "clase": "wxDialog",
+      "nombre": "DialogoHistorial",
+      "etiqueta": "Historial de directos",
+      "rect": [
+        0,
+        0,
+        760,
+        540
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F1F5F5",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        121,
+        19
+      ]
+    },
+    {
+      "id": -31993,
+      "padre": null,
+      "clase": "wxPanel",
+      "nombre": "PanelHistorial",
+      "etiqueta": "PanelHistorial",
+      "rect": [
+        0,
+        0,
+        744,
+        501
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F1F5F5",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        83,
+        19
+      ]
+    },
+    {
+      "id": -31992,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "NotaHistorial",
+      "etiqueta": "Un directo de YouTube terminado no se vuelve a abrir. Uno de TikTok, solo si la cuenta está en\ndirecto.",
+      "rect": [
+        24,
+        24,
+        696,
+        47
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#51625F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        667,
+        46
+      ]
+    },
+    {
+      "id": -31991,
+      "padre": -31993,
+      "clase": "wxNotebook",
+      "nombre": "PestanasHistorial",
+      "etiqueta": "",
+      "rect": [
+        20,
+        91,
+        704,
+        330
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#000000",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 700
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31990,
+      "padre": -31991,
+      "clase": "wxPanel",
+      "nombre": "PagHistorial_youtube",
+      "etiqueta": "PagHistorial_youtube",
+      "rect": [
+        24,
+        137,
+        696,
+        280
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F1F5F5",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        130,
+        19
+      ]
+    },
+    {
+      "id": -31989,
+      "padre": -31990,
+      "clase": "wxListBox",
+      "nombre": "Historial de YouTube",
+      "etiqueta": "",
+      "rect": [
+        28,
+        149,
+        688,
+        256
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31988,
+      "padre": -31991,
+      "clase": "wxPanel",
+      "nombre": "PagHistorial_tiktok",
+      "etiqueta": "PagHistorial_tiktok",
+      "rect": [
+        24,
+        137,
+        696,
+        280
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F1F5F5",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        114,
+        19
+      ]
+    },
+    {
+      "id": -31987,
+      "padre": -31988,
+      "clase": "wxListBox",
+      "nombre": "Historial de TikTok",
+      "etiqueta": "",
+      "rect": [
+        28,
+        149,
+        688,
+        256
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31986,
+      "padre": -31993,
+      "clase": "wxButton",
+      "nombre": "ConectarHistorial",
+      "etiqueta": "Conectar (el historial está vacío)",
+      "rect": [
+        545,
+        441,
+        92,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#FFFFFF",
+      "bg": "#0B6E63",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        64,
+        21
+      ]
+    },
+    {
+      "id": -31985,
+      "padre": -31993,
+      "clase": "wxButton",
+      "nombre": "QuitarHistorial",
+      "etiqueta": "Eliminar (el historial está vacío)",
+      "rect": [
+        24,
+        441,
+        88,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#B42318",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        60,
+        21
+      ]
+    },
+    {
+      "id": 5101,
+      "padre": -31993,
+      "clase": "wxButton",
+      "nombre": "CerrarHistorial",
+      "etiqueta": "Cerrar",
+      "rect": [
+        645,
+        441,
+        75,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        44,
+        21
+      ]
+    }
+  ],
+  "apariencia": "clara"
+}
