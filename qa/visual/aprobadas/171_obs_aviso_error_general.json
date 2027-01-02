@@ -725,7 +725,7 @@
       "id": -31969,
       "padre": -31974,
       "clase": "wxButton",
-      "nombre": "Agregar… (sin conexión con OBS)",
+      "nombre": "Agregar escena… (sin conexión con OBS)",
       "etiqueta": "Agregar… (sin conexión con OBS)",
       "rect": [
         123,
@@ -837,7 +837,7 @@
       "id": -31965,
       "padre": -31968,
       "clase": "wxButton",
-      "nombre": "Agregar… (sin conexión con OBS)",
+      "nombre": "Agregar fuente… (sin conexión con OBS)",
       "etiqueta": "Agregar… (sin conexión con OBS)",
       "rect": [
         308,
