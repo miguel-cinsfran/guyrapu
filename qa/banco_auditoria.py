@@ -255,6 +255,12 @@ def faltan_habilitados(controles: list[dict],
     return faltan
 
 
+def _alguno_esta(esperado: str, orden: list[str]) -> bool:
+    """Si alguna de las opciones de «uno|otro» está entre las paradas de Tab."""
+    paradas = " ".join(orden).replace("&", "").lower()
+    return any(opcion.lower() in paradas for opcion in esperado.split("|"))
+
+
 def auditar_dialogo(app: Aplicacion, res: Resultado, etiqueta_menu: str,
                     titulo: str, vueltas_tab: int = 16,
                     esperados: tuple[str, ...] = (),
@@ -341,7 +347,7 @@ def auditar_dialogo(app: Aplicacion, res: Resultado, etiqueta_menu: str,
         orden = recorrer_tab(app, res, titulo, vueltas=vueltas_tab,
                              ventana=titulo)
         faltan = [e for e in esperados_en_tab
-                  if e.lower() not in " ".join(orden).replace("&", "").lower()]
+                  if not _alguno_esta(e, orden)]
         if not faltan or time.monotonic() >= limite:
             break
         time.sleep(0.5)

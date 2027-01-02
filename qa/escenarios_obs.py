@@ -37,10 +37,12 @@ def escenario_restream(app: Aplicacion, args, res: Resultado):
     auditar_dialogo(app, res, "Transmisión > Restream…", "Restream",
                     vueltas_tab=12, esperados=cuenta,
                     esperados_en_tab=cuenta)
-    destinos = ("Destinos", "Agregar destino", "Actualizar", "Cerrar")
+    # Con la cuenta conectada se agregan destinos; sin ella, se la conecta.
+    destinos = ("Destinos", "Agregar destino|Conectar cuenta",
+                "Actualizar|Conectar cuenta", "Cerrar")
     auditar_dialogo(app, res, "Transmisión > Restream…", "Restream",
-                    vueltas_tab=12, esperados=destinos,
-                    esperados_en_tab=destinos, pestana="Destinos")
+                    vueltas_tab=12, esperados_en_tab=destinos,
+                    pestana="Destinos")
 
 
 def limpiar_sentinel_obs() -> int:

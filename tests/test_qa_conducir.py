@@ -479,8 +479,18 @@ class TestPestanaDeRestream(unittest.TestCase):
                          ("Estado de la cuenta", "Conectar", "Cerrar"))
         self.assertEqual(llamadas[1].get("pestana"), "Destinos")
         self.assertEqual(llamadas[1].get("esperados_en_tab"),
-                         ("Destinos", "Agregar destino", "Actualizar",
-                          "Cerrar"))
+                         ("Destinos", "Agregar destino|Conectar cuenta",
+                          "Actualizar|Conectar cuenta", "Cerrar"))
+
+    def test_una_parada_con_dos_opciones_vale_con_cualquiera(self):
+        import banco_auditoria
+        esperado = "Agregar destino|Conectar cuenta"
+        for orden, esta in ((["Button: Agregar destino"], True),
+                            (["Button: &Conectar cuenta"], True),
+                            (["Button: Cerrar"], False)):
+            with self.subTest(orden=orden):
+                self.assertIs(
+                    banco_auditoria._alguno_esta(esperado, orden), esta)
 
 
 class _DialogoNativo:
