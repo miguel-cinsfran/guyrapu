@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -42,15 +43,20 @@ def _cerca(antes, despues):
     return all(abs(un - dos) <= MARGEN_PX for un, dos in zip(antes, despues))
 
 
-def _nombres(carpeta):
-    return sorted(ruta.stem for ruta in carpeta.glob("*.json"))
+def _vistas(carpeta):
+    """Los `*.json` de una carpeta, por el nombre de su vista.
+
+    El número del archivo es el orden de la galería: una muestra nueva corre
+    el de todas las que siguen, así que no cuenta como parte del nombre.
+    """
+    return {re.sub(r"^\d+_", "", ruta.stem): ruta
+            for ruta in sorted(carpeta.glob("*.json"))}
 
 
 def leer(carpeta):
-    """Las vistas de los `*.json` de una carpeta, por nombre de archivo."""
-    return {nombre: json.loads(
-        (carpeta / (nombre + ".json")).read_text(encoding="utf-8"))
-        for nombre in _nombres(carpeta)}
+    """Las vistas de los `*.json` de una carpeta, por nombre."""
+    return {nombre: json.loads(ruta.read_text(encoding="utf-8"))
+            for nombre, ruta in _vistas(carpeta).items()}
 
 
 def _cambio(control, tipo, antes, despues):
@@ -148,19 +154,23 @@ def formatear(resultados):
 
 def aprobar(corrida, aprobadas, vistas=None):
     """Copia las vistas de la corrida a lo aprobado y devuelve sus nombres."""
-    encontradas = _nombres(corrida)
+    encontradas = _vistas(corrida)
+    vistas = [re.sub(r"^\d+_", "", nombre) for nombre in vistas or ()]
     if vistas:
         desconocidas = [nombre for nombre in vistas if nombre not in encontradas]
         if desconocidas:
             raise ValueError("No hay vista con este nombre: "
                              + ", ".join(desconocidas))
-        elegidas = list(vistas)
+        elegidas = vistas
     else:
-        elegidas = encontradas
+        elegidas = list(encontradas)
     aprobadas.mkdir(parents=True, exist_ok=True)
+    anteriores = _vistas(aprobadas)
     for nombre in elegidas:
-        shutil.copy2(corrida / (nombre + ".json"),
-                     aprobadas / (nombre + ".json"))
+        destino = aprobadas / (nombre + ".json")
+        shutil.copy2(encontradas[nombre], destino)
+        if anteriores.get(nombre, destino) != destino:
+            anteriores[nombre].unlink()
     return elegidas
 
 
@@ -183,7 +193,7 @@ def main(argv=None, aprobadas=None):
         for nombre in copiadas:
             print("aprobada " + nombre)
         return 0
-    if not _nombres(raiz):
+    if not _vistas(raiz):
         print("No hay aprobadas para comparar.")
         return 3
     resultados = comparar(corrida, raiz)

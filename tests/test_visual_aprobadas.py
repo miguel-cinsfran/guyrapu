@@ -90,12 +90,12 @@ class TestComparar(Base):
     def test_igual(self):
         self.escribir(self.aprobadas, {"01_principal": vista()})
         self.escribir(self.corrida, {"01_principal": vista()})
-        resultado = self.resultado("01_principal")
+        resultado = self.resultado("principal")
         self.assertEqual(resultado["estado"], "igual")
         self.assertEqual(resultado["cambios"], [])
         codigo, texto = self.correr("comparar", str(self.corrida))
         self.assertEqual(codigo, 0)
-        self.assertIn("igual 01_principal", texto)
+        self.assertIn("igual principal", texto)
 
     def test_cuatro_pixeles_da_igual(self):
         casos = (
@@ -109,7 +109,7 @@ class TestComparar(Base):
             with self.subTest(medida=nombre):
                 self.escribir(self.aprobadas, {"01_principal": vista()})
                 self.escribir(self.corrida, {"01_principal": corrida})
-                resultado = self.resultado("01_principal")
+                resultado = self.resultado("principal")
                 self.assertEqual(resultado["estado"], "igual")
                 self.assertEqual(resultado["cambios"], [])
 
@@ -130,7 +130,7 @@ class TestComparar(Base):
             with self.subTest(medida=nombre):
                 self.escribir(self.aprobadas, {"01_principal": vista()})
                 self.escribir(self.corrida, {"01_principal": corrida})
-                resultado = self.resultado("01_principal")
+                resultado = self.resultado("principal")
                 self.assertEqual(resultado["estado"], "distinta")
                 codigo, texto = self.correr("comparar", str(self.corrida))
                 self.assertEqual(codigo, 1)
@@ -140,7 +140,7 @@ class TestComparar(Base):
         nuevo = control(nombre="Boton", clase="wxButton")
         self.escribir(self.aprobadas, {"01_principal": vista([control()])})
         self.escribir(self.corrida, {"01_principal": vista([control(), nuevo])})
-        resultado = self.resultado("01_principal")
+        resultado = self.resultado("principal")
         self.assertEqual(resultado["estado"], "distinta")
         self.assertEqual(self.cambio(resultado, "apareció")["control"], "Boton")
 
@@ -148,7 +148,7 @@ class TestComparar(Base):
         self.escribir(self.aprobadas, {"01_principal": vista()})
         self.escribir(self.corrida, {"01_principal": vista([
             control(clase="wxButton")])})
-        resultado = self.resultado("01_principal")
+        resultado = self.resultado("principal")
         self.assertEqual(resultado["estado"], "distinta")
         self.assertIsNotNone(self.cambio(resultado, "apareció"))
         self.assertIsNotNone(self.cambio(resultado, "se fue"))
@@ -157,7 +157,7 @@ class TestComparar(Base):
         self.escribir(self.aprobadas, {"01_principal": vista()})
         self.escribir(self.corrida, {"01_principal": vista([
             control(etiqueta="Texto!")])})
-        cambio = self.cambio(self.resultado("01_principal"), "texto")
+        cambio = self.cambio(self.resultado("principal"), "texto")
         self.assertEqual(cambio["antes"], "Texto")
         self.assertEqual(cambio["despues"], "Texto!")
 
@@ -165,7 +165,7 @@ class TestComparar(Base):
         self.escribir(self.aprobadas, {"01_principal": vista()})
         self.escribir(self.corrida, {"01_principal": vista([
             control(fg="#1C262A")])})
-        cambio = self.cambio(self.resultado("01_principal"), "fg")
+        cambio = self.cambio(self.resultado("principal"), "fg")
         self.assertEqual(cambio["antes"], "#1C2629")
         self.assertEqual(cambio["despues"], "#1C262A")
 
@@ -173,33 +173,33 @@ class TestComparar(Base):
         self.escribir(self.aprobadas, {"01_principal": vista([
             control(), control(nombre="Boton", clase="wxButton")])})
         self.escribir(self.corrida, {"01_principal": vista([control()])})
-        cambio = self.cambio(self.resultado("01_principal"), "se fue")
+        cambio = self.cambio(self.resultado("principal"), "se fue")
         self.assertEqual(cambio["control"], "Boton")
 
     def test_vista_nueva(self):
         self.escribir(self.aprobadas, {"01_principal": vista()})
         self.escribir(self.corrida, {"01_principal": vista(),
                                      "02_nueva": vista()})
-        self.assertEqual(self.resultado("02_nueva")["estado"], "nueva")
+        self.assertEqual(self.resultado("nueva")["estado"], "nueva")
         codigo, texto = self.correr("comparar", str(self.corrida))
         self.assertEqual(codigo, 1)
-        self.assertIn("nueva 02_nueva", texto)
+        self.assertIn("nueva nueva", texto)
 
     def test_vista_falta(self):
         self.escribir(self.aprobadas, {"01_principal": vista(),
                                        "02_otra": vista()})
         self.escribir(self.corrida, {"01_principal": vista()})
-        self.assertEqual(self.resultado("02_otra")["estado"], "falta")
+        self.assertEqual(self.resultado("otra")["estado"], "falta")
         codigo, texto = self.correr("comparar", str(self.corrida))
         self.assertEqual(codigo, 1)
-        self.assertIn("falta 02_otra", texto)
+        self.assertIn("falta otra", texto)
 
     def test_empareja_por_nombre_y_clase_no_por_orden(self):
         primero = control(nombre="Uno", clase="wxStaticText")
         segundo = control(nombre="Dos", clase="wxButton", rect=[50, 60, 80, 24])
         self.escribir(self.aprobadas, {"01_principal": vista([primero, segundo])})
         self.escribir(self.corrida, {"01_principal": vista([segundo, primero])})
-        resultado = self.resultado("01_principal")
+        resultado = self.resultado("principal")
         self.assertEqual(resultado["estado"], "igual")
         self.assertEqual(resultado["cambios"], [])
 
@@ -208,7 +208,7 @@ class TestComparar(Base):
             control(id=7, padre=3)])})
         self.escribir(self.corrida, {"01_principal": vista([
             control(id=99, padre=42)])})
-        resultado = self.resultado("01_principal")
+        resultado = self.resultado("principal")
         self.assertEqual(resultado["estado"], "igual")
         self.assertEqual(resultado["cambios"], [])
 
@@ -238,7 +238,7 @@ class TestAprobar(Base):
         self.assertEqual(codigo, 0)
         self.assertEqual(
             sorted(ruta.stem for ruta in self.aprobadas.glob("*.json")),
-            ["01_principal", "02_comentarios"])
+            ["comentarios", "principal"])
 
     def test_copia_solo_la_vista_nombrada(self):
         self.escribir(self.corrida, {"01_principal": vista(),
@@ -248,7 +248,26 @@ class TestAprobar(Base):
         self.assertEqual(codigo, 0)
         self.assertEqual(
             [ruta.stem for ruta in self.aprobadas.glob("*.json")],
-            ["02_comentarios"])
+            ["comentarios"])
+
+    def test_una_muestra_nueva_no_cambia_el_nombre_de_las_demas(self):
+        self.escribir(self.aprobadas, {"01_principal": vista()})
+        self.escribir(self.corrida, {"01_nueva": vista(),
+                                     "02_principal": vista()})
+        self.assertEqual(
+            {r["vista"]: r["estado"] for r in self.comparar()},
+            {"nueva": "nueva", "principal": "igual"})
+
+    def test_aprobar_reemplaza_la_que_tenia_otro_numero(self):
+        self.escribir(self.aprobadas, {"01_principal": vista(),
+                                       "02_otra": vista()})
+        self.escribir(self.corrida, {"07_principal": vista(tamano=[900, 700])})
+        codigo, _ = self.correr("aprobar", str(self.corrida),
+                                "--vista", "principal")
+        self.assertEqual(codigo, 0)
+        self.assertEqual(
+            sorted(ruta.stem for ruta in self.aprobadas.glob("*.json")),
+            ["02_otra", "principal"])
 
     def test_guarda_la_medida_corrida_sin_redondear(self):
         corrida = vista(tamano=[863, 701],
@@ -258,7 +277,7 @@ class TestAprobar(Base):
         codigo, _ = self.correr("aprobar", str(self.corrida))
         self.assertEqual(codigo, 0)
         self.assertEqual(json.loads(
-            (self.aprobadas / "01_principal.json").read_text(encoding="utf-8")),
+            (self.aprobadas / "principal.json").read_text(encoding="utf-8")),
             corrida)
 
 
