@@ -44,6 +44,7 @@ class FranjaEstado(banda.Banda):
         self._microfono = ""
         self._silenciado = False
         self._sin_sonido = False
+        self._rotulo_a_la_vista = False
         self._medidor = None
         self._medidor_fuente = ""
         self._crear_cliente = crear_cliente
@@ -84,17 +85,21 @@ class FranjaEstado(banda.Banda):
             self._sin_sonido = False
         self._microfono = microfono
         self._silenciado = bool(getattr(estado, "silenciado", False))
-        self._poner_rotulo()
         if not self._conectado or not self._microfono or self._silenciado:
             self._sin_sonido = False
+        self._poner_rotulo()
         self._pintar_estado(estado)
         self._ajustar_timer()
         self._ajustar_medidor()
 
     def _poner_rotulo(self):
-        """El rótulo del medidor dice si el micrófono está silenciado."""
-        texto = (_("Micrófono silenciado") if self._silenciado
-                 else _("Micrófono"))
+        """El rótulo del medidor dice el estado del micrófono."""
+        if self._silenciado:
+            texto = _("Micrófono silenciado")
+        elif self._sin_sonido:
+            texto = _("Micrófono sin sonido")
+        else:
+            texto = _("Micrófono")
         if self._rotulo_medidor.GetLabel() != texto:
             self._rotulo_medidor.SetLabel(texto)
             self.ajustar_textos()
@@ -111,7 +116,8 @@ class FranjaEstado(banda.Banda):
     def _pintar_estado(self, estado):
         simbolo, titular, detalle = estado_panel.franja(
             estado, self._transmision, self._conexion,
-            sin_sonido=self._sin_sonido)
+            sin_sonido=self._sin_sonido,
+            rotulo_visible=self._rotulo_a_la_vista)
         if self._en_general and self._conectado:
             detalle = ""
         self._tono = _TONOS.get(simbolo, banda.NORMAL)
@@ -217,9 +223,20 @@ class FranjaEstado(banda.Banda):
                 + self.FromDIP(medidor_nivel.SEPARACION)
                 + self._hueco_rotulo(medidor))
 
+    def _fijar_rotulo_a_la_vista(self, visible):
+        """Si el rótulo se ve, el detalle deja de nombrar el micrófono."""
+        if visible == self._rotulo_a_la_vista:
+            return
+        self._rotulo_a_la_vista = visible
+        if not self._cerrada:
+            self._pintar_estado(self._estado)
+
     def _colocar_extra_titular(self, x, y, alto_titular, ancho_titular):
         medidor = getattr(self, "_medidor_nivel", None)
-        if medidor is None or not medidor.IsShown():
+        if medidor is None:
+            return
+        if not medidor.IsShown():
+            self._fijar_rotulo_a_la_vista(False)
             return
         separacion = self.FromDIP(medidor_nivel.SEPARACION)
         tamano = medidor.GetMinSize()
@@ -236,6 +253,7 @@ class FranjaEstado(banda.Banda):
             x_medidor += hueco_rotulo
         else:
             self._rotulo_medidor.Hide()
+        self._fijar_rotulo_a_la_vista(bool(hueco_rotulo))
         y_medidor = y + (alto_titular - tamano.height) // 2
         medidor.SetSize(x_medidor, y_medidor, tamano.width, tamano.height)
 
@@ -253,6 +271,7 @@ class FranjaEstado(banda.Banda):
             self._medidor_nivel.poner(lectura.pico_dbfs)
         if lectura.sin_sonido != self._sin_sonido:
             self._sin_sonido = lectura.sin_sonido
+            self._poner_rotulo()
             if self._microfono and not self._silenciado and self._conectado:
                 self._pintar_estado(self._estado)
 

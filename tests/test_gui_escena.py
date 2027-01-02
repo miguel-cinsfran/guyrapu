@@ -40,6 +40,7 @@ from guyrapu.ui import mover_con_flechas
 from guyrapu.ui import obs_pagina_perfiles
 from guyrapu.ui import operaciones_obs
 from guyrapu.ui import tema
+from guyrapu.ui.skin import vacio
 from tests.rutas_temporales import redirigir_rutas
 from tests.test_gui_transmision import (
     Evento, EventoTecla, GestorFalso, HiloInmediato)
@@ -635,7 +636,7 @@ class TestVentanaObs(unittest.TestCase):
     def test_sin_conexion_las_cuatro_listas_dicen_que_abra_obs(self):
         dialogo = self._crear(gestor=GestorReconecta())
         avisos = (
-            _("Sin conexión con OBS. Abre OBS y elige Conectar."),
+            _("No hay escenas. Abre OBS y elige Conectar."),
             _("No hay fuentes. Aparecen al conectar con OBS."),
             _("Sin conexión con OBS. Abre OBS y elige Conectar, en General."),
             _("Sin conexión con OBS. Abre OBS y elige Conectar, en General."),
@@ -1049,6 +1050,32 @@ class TestVentanaObs(unittest.TestCase):
         self._menu_de_escena(
             pagina, "Cambiar escena (sin conexión con OBS)")
         self.assertEqual(self.anuncios, ["Sin conexión con OBS."])
+
+    def test_p5_sin_motivo_la_lista_general_dice_que_no_hay_datos(self):
+        dialogo = self._crear(gestor=GestorReconecta())
+        dialogo._pagina_general.mostrar_aviso(None)
+        self.assertEqual(
+            dialogo._pagina_general.lista.GetStrings(),
+            [_("No hay datos de OBS. Abre OBS y elige Conectar.")])
+
+    def test_p6_sin_conexion_fuentes_no_dibuja_la_flor_y_las_otras_si(self):
+        dialogo = self._crear(gestor=GestorReconecta())
+        dc = wx.MemoryDC(wx.Bitmap(600, 400))
+        tamano = wx.Size(600, 400)
+        casos = ((dialogo._pagina_fuentes.lst_fuentes, False),
+                 (dialogo._pagina_audio.lst_audio, True))
+        for lista, con_flor in casos:
+            with self.subTest(lista=lista.GetName()), \
+                    mock.patch.object(vacio.laminas, "flor",
+                                      return_value=None) as flor:
+                vacio.pintar(lista, dc, tamano, lista.GetString(0))
+                self.assertEqual(flor.called, con_flor)
+        dialogo._pagina_fuentes.fijar_vacio(None)
+        with mock.patch.object(vacio.laminas, "flor",
+                               return_value=None) as flor:
+            vacio.pintar(dialogo._pagina_fuentes.lst_fuentes, dc, tamano,
+                         _("No hay fuentes. Aparecen al conectar con OBS."))
+        self.assertTrue(flor.called)
 
     def test_sin_escenas_la_lista_muestra_la_fila_de_vacio(self):
         self.gestor.escenas_por_nombre = {}

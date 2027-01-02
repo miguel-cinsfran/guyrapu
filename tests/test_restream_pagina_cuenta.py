@@ -15,12 +15,14 @@ import wx
 from guyrapu.capture import redaccion
 from guyrapu.restream.api import Canal
 from guyrapu.ui import paleta, restream_pagina_cuenta, tema
+from guyrapu.ui.skin import filas
 from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 
 BASES = ("Co&nectar cuenta", "&Volver a autorizar", "&Desconectar")
 MOTIVO = "Esperando a Restream"
 _DESTINO = Canal(1, 5, "TikTok", "uno", "", True)
+_DESTINO_APAGADO = Canal(2, 5, "TikTok", "dos", "", False)
 
 
 def _pulsar(boton):
@@ -118,44 +120,94 @@ class PruebaPaginaCuenta(unittest.TestCase):
         anunciar.assert_called_once_with("Esperando a Restream.")
         self.assertEqual([], desconectadas)
 
-    def test_p2_el_estado_mide_su_texto_entre_dos_y_ocho_renglones(self):
+    def test_p1_la_lista_da_una_fila_por_dato_con_nombre_y_valor(self):
         pagina = self._pagina_visible()
-        estado = pagina.txt_estado
-        alto_char = estado.GetCharHeight()
-        relleno = estado.FromDIP(4)
+        pagina.mostrar(True, "Ana", [_DESTINO, _DESTINO_APAGADO], 2,
+                       youtube="YouTube en Restream: uno.")
+        lista = pagina.lista
+        self.assertIsInstance(lista, wx.ListBox)
+        self.assertEqual("Estado de la cuenta", lista.GetName())
+        self.assertEqual(
+            ["Cuenta: Ana", "TikTok: uno, activo",
+             "TikTok: dos, desactivado", "Perfiles: 2",
+             "YouTube: YouTube en Restream: uno."],
+            lista.GetStrings())
+        fila = filas.funcion(lista)(0)
+        self.assertEqual(("Cuenta", "Ana"), (fila.principal, fila.detalle))
+        self.assertEqual(220, lista._fila_columna)
+
+    def test_p2_sin_destinos_ni_perfiles_la_lista_lo_dice(self):
+        pagina = self._pagina_visible()
+        pagina.mostrar(True, "Ana", [], 0)
+        self.assertEqual(
+            ["Cuenta: Ana",
+             "Destinos: Ninguno. Agrégalos en la pestaña Destinos.",
+             "Perfiles: Ninguno. Créalos en la pestaña Perfiles."],
+            pagina.lista.GetStrings())
+
+    def test_p3_sin_cuenta_la_lista_queda_vacia_con_el_paso(self):
+        pagina = self._pagina_visible()
         pagina.mostrar(False, "", [], 0)
-        wx.Yield()
-        sin_cuenta = estado.GetSize().height
-        self.assertGreaterEqual(sin_cuenta, 2 * alto_char)
-        self.assertLessEqual(sin_cuenta, 8 * alto_char + relleno)
+        self.assertTrue(pagina._lista_acciones.vacia())
+        self.assertEqual(
+            ["Conecta tu cuenta. Así puedes elegir los destinos y armar "
+             "perfiles."],
+            pagina.lista.GetStrings())
 
-        pagina.mostrar(True, "Canal", [_DESTINO], 1)
-        wx.Yield()
-        tres_lineas = estado.GetSize().height
-        self.assertGreaterEqual(tres_lineas, 2 * alto_char)
-        self.assertLess(tres_lineas, 4 * alto_char + relleno)
+    def test_p3_sin_cuenta_los_errores_siguen_como_filas_de_aviso(self):
+        pagina = self._pagina_visible()
+        pagina.mostrar(False, "", [], 0,
+                       errores=("Credenciales rechazadas",))
+        self.assertEqual(["Aviso: Credenciales rechazadas"],
+                         pagina.lista.GetStrings())
+        self.assertEqual("warning", filas.funcion(pagina.lista)(0).marca)
 
-        pagina.mostrar(True, "Canal", [_DESTINO], 1,
-                       errores=["Aviso uno.", "Aviso dos."])
+    def test_p4_la_lista_ocupa_el_alto_libre_y_los_botones_van_debajo(self):
+        pagina = self._pagina_visible()
+        pagina.mostrar(True, "Ana", [_DESTINO], 1)
         wx.Yield()
-        cuatro_lineas = estado.GetSize().height
-        self.assertGreater(cuatro_lineas, tres_lineas)
-
-        pagina.mostrar(True, "Canal", [_DESTINO], 1,
-                       errores=[f"Error {n}." for n in range(20)])
-        wx.Yield()
-        tope = estado.GetSize().height
-        self.assertLessEqual(tope, 8 * alto_char + relleno)
-        self.assertGreater(tope, cuatro_lineas)
-
-        pagina.mostrar(False, "", [], 0)
-        wx.Yield()
-        self.assertEqual(estado.GetSize().height, sin_cuenta)
+        lista = rect_visible(pagina.lista)
+        self.assertGreater(lista.height, 4 * pagina.lista.GetCharHeight())
         for boton in self._botones(pagina):
             if boton.IsShown():
-                self.assertGreaterEqual(
-                    rect_visible(boton).y,
-                    rect_visible(estado).y + rect_visible(estado).height)
+                self.assertGreaterEqual(rect_visible(boton).y,
+                                        lista.y + lista.height)
+
+    def test_p4_ctrl_c_copia_la_fila_como_en_general(self):
+        pagina = self._pagina_visible()
+        pagina.mostrar(True, "Ana", [_DESTINO], 1)
+        pagina.lista.SetSelection(1)
+        evento = wx.KeyEvent(wx.wxEVT_KEY_DOWN)
+        evento.SetKeyCode(ord("C"))
+        evento.SetControlDown(True)
+        with mock.patch("guyrapu.ui.gui.copiar_al_portapapeles") as copiar, \
+                mock.patch.object(restream_pagina_cuenta,
+                                  "anunciar") as anunciar, \
+                mock.patch("guyrapu.voice.sound_player.reproducir") as sonar:
+            pagina.lista.GetEventHandler().ProcessEvent(evento)
+        copiar.assert_called_once_with("TikTok: uno, activo")
+        anunciar.assert_called_once_with("Línea copiada")
+        sonar.assert_called_once_with("copiar")
+        self.assertEqual(1, pagina.lista.GetSelection())
+
+    def test_p4_aplicaciones_abre_un_menu_con_copiar(self):
+        pagina = self._pagina_visible()
+        pagina.mostrar(True, "Ana", [_DESTINO], 1)
+        etiquetas = []
+
+        def popup(menu, _posicion=None):
+            etiquetas.extend(
+                item.GetItemLabel() for item in menu.GetMenuItems())
+            return 0
+
+        evento = wx.KeyEvent(wx.wxEVT_KEY_DOWN)
+        evento.SetKeyCode(wx.WXK_WINDOWS_MENU)
+        with mock.patch.object(pagina.lista, "PopupMenu",
+                               side_effect=popup) as abrir:
+            pagina.lista.GetEventHandler().ProcessEvent(evento)
+        abrir.assert_called_once()
+        self.assertTrue(any("Copiar" in etiqueta for etiqueta in etiquetas),
+                        etiquetas)
 
     def test_p3_conectar_es_principal_sin_cuenta_y_ninguno_con_cuenta(self):
         pagina = self._pagina_visible()

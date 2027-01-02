@@ -814,7 +814,7 @@ class TestFranjaEnVentana(unittest.TestCase):
         self._cambiar_pestana(ventana, panel_obs.PESTANA_ESCENA)
         self.assertEqual(
             ventana._franja._detalle.GetName(),
-            "Micrófono activado. Grabación detenida. Escena: Principal")
+            "Grabación detenida. Escena: Principal")
         self.assertEqual(ventana._franja.GetSize().height, alto)
         self._cambiar_pestana(ventana, panel_obs.PESTANA_GENERAL)
         self.assertEqual(ventana._franja._detalle.GetName(), "")
@@ -1341,7 +1341,7 @@ class TestConexionPanel(unittest.TestCase):
         self.assertEqual(ventana._franja._titular.GetName(),
                          "Sin conexión con OBS")
         esperados = (
-            _("Sin conexión con OBS. Abre OBS y elige Conectar."),
+            _("No hay escenas. Abre OBS y elige Conectar."),
             _("No hay fuentes. Aparecen al conectar con OBS."),
             sin_conexion,
             sin_conexion,
@@ -1401,8 +1401,8 @@ class TestConexionPanel(unittest.TestCase):
             .startswith("Mic/Aux")))
         self.assertIn("Micrófono Mic/Aux: activado",
                       ventana._pagina_general.texto())
-        self.assertIn("Micrófono activado",
-                      ventana._franja._detalle.GetName())
+        self.assertEqual("Micrófono",
+                         ventana._franja._rotulo_medidor.GetLabel())
         casilla = ventana._pagina_audio.chk_silenciar
         casilla.SetFocus()
         wx.Yield()
@@ -1419,8 +1419,8 @@ class TestConexionPanel(unittest.TestCase):
                 lambda: not ventana._operaciones.en_vuelo
                 and "Micrófono Mic/Aux: silenciado"
                 in ventana._pagina_general.texto()
-                and ventana._franja._detalle.GetName().startswith(
-                    "Micrófono silenciado")))
+                and ventana._franja._rotulo_medidor.GetLabel()
+                == "Micrófono silenciado"))
         consulta.assert_not_called()
         self.assertEqual(vistos, ["Mic/Aux: silenciada."])
         self.assertEqual(self.anuncios, [])

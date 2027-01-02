@@ -8,32 +8,50 @@ perfiles ya leídos, y normaliza los destinos que le llegan a la ventana.
 
 from __future__ import annotations
 
-from guyrapu.core.idioma import _, ngettext
+from dataclasses import dataclass
+
+from guyrapu.core.idioma import N_, _, ngettext
 from guyrapu.restream.perfiles import texto_orientacion
 
 TONO_NORMAL = "normal"
 TONO_AVISO = "aviso"
 TONO_APAGADO = "apagado"
 
+# Traductores: la lista Estado de la cuenta sin cuenta conectada.
+TEXTO_SIN_CUENTA = N_(
+    "Conecta tu cuenta. Así puedes elegir los destinos y armar perfiles.")
+_NINGUNO_DESTINOS = N_("Ninguno. Agrégalos en la pestaña Destinos.")
+_NINGUNO_PERFILES = N_("Ninguno. Créalos en la pestaña Perfiles.")
 
-def resumen(conectada, nombre, destinos, perfiles, youtube="", errores=()):
-    """El texto de la pestaña Cuenta, con los pasos que faltan."""
-    if not conectada:
-        lineas = [
-            _("Sin cuenta de Restream conectada."),
-            _("Restream transmite a varias plataformas a la vez. Conecta la "
-              "cuenta para elegir los destinos y armar perfiles."),
-        ]
-    else:
-        lineas = [_cuenta(nombre), *_nombres_de_destinos(destinos),
-                  _linea_perfiles(perfiles)]
-        paso = _paso(destinos, perfiles)
-        if paso:
-            lineas.append(paso)
+
+@dataclass(frozen=True)
+class FilaCuenta:
+    """Un dato de la cuenta: lo que se lee y lo que se dibuja."""
+
+    nombre: str
+    valor: str
+    texto: str
+    atencion: bool = False
+
+
+def filas(conectada, nombre, destinos, perfiles, youtube="", errores=()):
+    """Una fila por dato de la cuenta; los avisos van al final."""
+    resultado = []
+    if conectada:
+        resultado.append(_fila(_("Cuenta"), nombre or _("Conectada")))
+        activos = [destino for destino in destinos if destino.activo]
+        apagados = [destino for destino in destinos if not destino.activo]
+        resultado.extend(_fila_de_destino(destino)
+                         for destino in activos + apagados)
+        if not destinos:
+            resultado.append(_fila(_("Destinos"), _(_NINGUNO_DESTINOS)))
+        resultado.append(_fila(
+            _("Perfiles"), str(perfiles) if perfiles else _(_NINGUNO_PERFILES)))
         if youtube:
-            lineas.append(youtube)
-    lineas.extend(error for error in errores if error)
-    return "\n".join(lineas)
+            resultado.append(_fila(_("YouTube"), youtube))
+    resultado.extend(_fila(_("Aviso"), error, atencion=True)
+                     for error in errores if error)
+    return tuple(resultado)
 
 
 def franja(conectada, nombre, destinos, perfiles, youtube="", errores=(),
@@ -61,31 +79,17 @@ def franja(conectada, nombre, destinos, perfiles, youtube="", errores=(),
     return titular, detalle, tono
 
 
-def _cuenta(nombre):
-    if nombre:
-        return _("Cuenta conectada: {nombre}.").format(nombre=nombre)
-    return _("Cuenta de Restream conectada.")
+def _fila(nombre, valor, atencion=False):
+    return FilaCuenta(nombre, valor, f"{nombre}: {valor}", atencion)
 
 
-def _nombres_de_destinos(destinos):
-    """Los destinos activos y los desactivados, cada grupo en su línea."""
-    activos = [destino.texto for destino in destinos if destino.activo]
-    desactivados = [destino.texto for destino in destinos
-                    if not destino.activo]
-    if activos:
-        lineas = [_("Destinos activos: {nombres}.").format(
-            nombres=", ".join(activos))]
+def _fila_de_destino(destino):
+    if destino.activo:
+        valor, texto = _("Activo"), _("{destino}, activo")
     else:
-        lineas = [_("No hay destinos activos.")]
-    if desactivados:
-        lineas.append(_("Destinos desactivados: {nombres}.").format(
-            nombres=", ".join(desactivados)))
-    return lineas
-
-
-def _linea_perfiles(perfiles):
-    return ngettext("{n} perfil", "{n} perfiles", perfiles).format(
-        n=perfiles) + "."
+        valor, texto = _("Desactivado"), _("{destino}, desactivado")
+    return FilaCuenta(destino.texto, valor,
+                      texto.format(destino=destino.texto))
 
 
 def _cantidades(destinos, perfiles):
@@ -98,14 +102,6 @@ def _cantidades(destinos, perfiles):
             n=activos),
         perfiles=ngettext("{n} perfil", "{n} perfiles", perfiles).format(
             n=perfiles))
-
-
-def _paso(destinos, perfiles):
-    if not destinos:
-        return _("Todavía no hay destinos. Agrégalos en la pestaña Destinos.")
-    if not perfiles:
-        return _("Todavía no hay perfiles. Créalos en la pestaña Perfiles.")
-    return ""
 
 
 def conocidos_y_faltantes(perfil, nombres=None):

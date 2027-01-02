@@ -31,10 +31,10 @@ from guyrapu.voice import sound_player as _snd
 
 abrir_navegador = webbrowser.open
 
-# Traductores: fila sin cuenta de Restream; «Conectar cuenta» es el botón.
+# Traductores: fila sin cuenta de Restream.
 SIN_CUENTA = N_(
-    "No hay eventos. Aquí aparecen los directos programados en tu cuenta de "
-    "Restream. Usa Conectar cuenta para verlos.")
+    "Conecta la cuenta para ver los eventos. Aquí aparecen los directos "
+    "programados en Restream.")
 # Traductores: motivo del botón de conectar mientras Restream espera.
 _MOTIVO_ESPERANDO = N_("Esperando a Restream")
 # Traductores: fila de eventos vacía de verdad.

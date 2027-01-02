@@ -66,6 +66,10 @@ def _canales():
             Canal(2, 0, "YouTube", "dos", "", True)]
 
 
+def _filas_cuenta(dialogo):
+    return dialogo._pagina_cuenta.lista.GetStrings()
+
+
 def _pares_de_canales():
     """Lo que recibe el cuadro del perfil: un par por destino."""
     return [(canal.id, canal.texto) for canal in _canales()]
@@ -253,10 +257,9 @@ class PruebaVentanaRestream(unittest.TestCase):
     def test_p2_desconectada_muestra_conectar(self):
         dialogo = self._ventana(cuenta=CuentaFalsa(False))
         self.assertEqual(
-            "Sin cuenta de Restream conectada.\n"
-            "Restream transmite a varias plataformas a la vez. Conecta la "
-            "cuenta para elegir los destinos y armar perfiles.",
-            dialogo._pagina_cuenta.txt_estado.GetValue())
+            ["Conecta tu cuenta. Así puedes elegir los destinos y armar "
+             "perfiles."],
+            _filas_cuenta(dialogo))
         self.assertTrue(dialogo._pagina_cuenta.btn_conectar.IsShown())
         self.assertFalse(dialogo._pagina_cuenta.btn_reautorizar.IsShown())
         self.assertFalse(dialogo._pagina_cuenta.btn_desconectar.IsShown())
@@ -323,17 +326,15 @@ class PruebaVentanaRestream(unittest.TestCase):
         self.assertTrue(_esperar(lambda: lecturas))
         self.assertFalse(lecturas[0])
         self.assertTrue(_esperar(
-            lambda: "Destinos activos: TikTok: uno, YouTube: dos."
-            in dialogo._pagina_cuenta.txt_estado.GetValue()))
-        texto_estado = dialogo._pagina_cuenta.txt_estado.GetValue()
-        self.assertTrue(texto_estado.startswith(
-            "Cuenta de Restream conectada."))
+            lambda: "YouTube: dos, activo" in _filas_cuenta(dialogo)))
+        filas_cuenta = _filas_cuenta(dialogo)
+        self.assertEqual("Cuenta: Conectada", filas_cuenta[0])
+        self.assertEqual(
+            ["TikTok: uno, activo", "YouTube: dos, activo"],
+            filas_cuenta[1:3])
         self.assertIn(
-            "Destinos activos: TikTok: uno, YouTube: dos.", texto_estado)
-        self.assertIn("0 perfiles.", texto_estado)
-        self.assertIn(
-            "Todavía no hay perfiles. Créalos en la pestaña Perfiles.",
-            texto_estado)
+            "Perfiles: Ninguno. Créalos en la pestaña Perfiles.",
+            _filas_cuenta(dialogo))
         self.assertFalse(dialogo._pagina_cuenta.btn_conectar.IsShown())
         self.assertTrue(dialogo._pagina_cuenta.btn_reautorizar.IsShown())
         self.assertTrue(dialogo._pagina_cuenta.btn_desconectar.IsShown())
@@ -366,8 +367,8 @@ class PruebaVentanaRestream(unittest.TestCase):
 
         sonar.assert_called_once_with("error")
         anunciar.assert_any_call("Credenciales rechazadas")
-        self.assertIn("Credenciales rechazadas",
-                      dialogo._pagina_cuenta.txt_estado.GetValue())
+        self.assertIn("Aviso: Credenciales rechazadas",
+                      _filas_cuenta(dialogo))
         self.assertFalse(cuenta.conectada())
         self.assertTrue(dialogo._pagina_cuenta.btn_conectar.IsShown())
         for boton, base in zip(
@@ -391,8 +392,8 @@ class PruebaVentanaRestream(unittest.TestCase):
 
         sonar.assert_called_once_with("error")
         anunciar.assert_any_call("No se pudo conectar con Restream.")
-        self.assertIn("No se pudo conectar con Restream.",
-                      dialogo._pagina_cuenta.txt_estado.GetValue())
+        self.assertIn("Aviso: No se pudo conectar con Restream.",
+                      _filas_cuenta(dialogo))
 
     def test_p2_reautorizar_y_desconectar(self):
         cuenta = CuentaFalsa(True)
@@ -466,13 +467,14 @@ class PruebaVentanaRestream(unittest.TestCase):
                 mock.patch.object(restream_ventana, "avisar",
                                   _avisar_de(anunciar, sonar)):
             self.assertTrue(_esperar(
-                lambda: "No se pudieron leer los destinos."
-                in dialogo._pagina_cuenta.txt_estado.GetValue()))
+                lambda: "Aviso: No se pudieron leer los destinos."
+                in _filas_cuenta(dialogo)))
             wx.Yield()
 
-        lineas = dialogo._pagina_cuenta.txt_estado.GetValue().splitlines()
-        self.assertEqual("Cuenta de Restream conectada.", lineas[0])
-        self.assertIn("No se pudieron leer los destinos.", lineas)
+        filas_cuenta = _filas_cuenta(dialogo)
+        self.assertEqual("Cuenta: Conectada", filas_cuenta[0])
+        self.assertEqual("Aviso: No se pudieron leer los destinos.",
+                         filas_cuenta[-1])
         sonar.assert_not_called()
         anunciar.assert_not_called()
 
@@ -485,12 +487,11 @@ class PruebaVentanaRestream(unittest.TestCase):
         dialogo = self._ventana(
             cuenta=CuentaFalsa(True), canales=canales)
         self.assertTrue(_esperar(
-            lambda: str(error)
-            in dialogo._pagina_cuenta.txt_estado.GetValue()))
+            lambda: f"Aviso: {error}" in _filas_cuenta(dialogo)))
 
-        lineas = dialogo._pagina_cuenta.txt_estado.GetValue().splitlines()
-        self.assertEqual("Cuenta de Restream conectada.", lineas[0])
-        self.assertIn(str(error), lineas)
+        filas_cuenta = _filas_cuenta(dialogo)
+        self.assertEqual("Cuenta: Conectada", filas_cuenta[0])
+        self.assertEqual(f"Aviso: {error}", filas_cuenta[-1])
 
     def test_p6_el_editor_recibe_los_destinos_leidos_y_no_consulta_la_red(
             self):
@@ -859,13 +860,23 @@ class PruebaVentanaRestream(unittest.TestCase):
         self.assertFalse(hasattr(pagina, "btn_activar"))
         self.assertFalse(hasattr(pagina, "btn_titulo"))
 
+    def test_p11_las_pestanas_quedan_a_la_distancia_del_panel_de_obs(self):
+        dialogo = self._ventana(cuenta=CuentaFalsa(False))
+        dialogo.Show()
+        wx.Yield()
+        self.addCleanup(dialogo.Hide)
+        franja = dialogo._franja
+        franja_abajo = franja.GetPosition().y + franja.GetSize().height
+        # Panel de OBS: la página arranca 12 debajo de su franja.
+        self.assertEqual(12, dialogo.nb.GetPosition().y - franja_abajo)
+
     def test_destinos_sin_cuenta_muestran_el_motivo(self):
         dialogo = self._ventana(cuenta=CuentaFalsa(False))
         pagina = dialogo._pagina_destinos
         self.assertEqual(1, pagina.lista.GetCount())
         self.assertEqual(
-            "No hay cuenta de Restream. Aquí aparecen los canales conectados "
-            "a tu cuenta. Usa Conectar cuenta para verlos.",
+            "Conecta la cuenta para ver los destinos. Aquí aparecen los "
+            "canales de Restream.",
             pagina.lista.GetString(0))
 
     def test_destinos_con_cuenta_y_vacios_muestran_el_motivo(self):
@@ -1142,10 +1153,11 @@ class PruebaVentanaRestream(unittest.TestCase):
         sonar.assert_called_once_with("error")
         anunciar.assert_called_once_with(
             "No se pudo eliminar el destino. Vuelve a intentarlo.")
-        lineas = dialogo._pagina_cuenta.txt_estado.GetValue().splitlines()
-        self.assertEqual("Cuenta de Restream conectada.", lineas[0])
+        filas_cuenta = _filas_cuenta(dialogo)
+        self.assertEqual("Cuenta: Conectada", filas_cuenta[0])
         self.assertIn(
-            "No se pudo eliminar el destino. Vuelve a intentarlo.", lineas)
+            "Aviso: No se pudo eliminar el destino. Vuelve a intentarlo.",
+            filas_cuenta)
         self.assertEqual([1], [destino.id for destino in dialogo._destinos])
 
     def test_p3_la_cuenta_dice_correo_cantidades_y_el_paso_que_falta(self):
@@ -1155,20 +1167,12 @@ class PruebaVentanaRestream(unittest.TestCase):
             cuenta=CuentaFalsa(True), destinos=_destinos,
             perfil=lambda: datos)
         self.assertTrue(_esperar(
-            lambda: "manu@example.com"
-            in dialogo._pagina_cuenta.txt_estado.GetValue()))
-        self.assertTrue(_esperar(
-            lambda: "Destinos activos: TikTok: uno, YouTube: dos."
-            in dialogo._pagina_cuenta.txt_estado.GetValue()))
-
-        lineas = dialogo._pagina_cuenta.txt_estado.GetValue().splitlines()
-        self.assertEqual("Cuenta conectada: manu@example.com.", lineas[0])
+            lambda: "YouTube: dos, activo" in _filas_cuenta(dialogo)))
         self.assertEqual(
-            "Destinos activos: TikTok: uno, YouTube: dos.", lineas[1])
-        self.assertEqual("0 perfiles.", lineas[2])
-        self.assertEqual(
-            "Todavía no hay perfiles. Créalos en la pestaña Perfiles.",
-            lineas[3])
+            ["Cuenta: manu@example.com", "TikTok: uno, activo",
+             "YouTube: dos, activo",
+             "Perfiles: Ninguno. Créalos en la pestaña Perfiles."],
+            _filas_cuenta(dialogo))
 
     def test_p3_sin_correo_usa_el_nombre_de_usuario(self):
         datos = SimpleNamespace(correo="", usuario="manolopez643")
@@ -1176,11 +1180,8 @@ class PruebaVentanaRestream(unittest.TestCase):
             cuenta=CuentaFalsa(True), destinos=lambda: [],
             perfil=lambda: datos)
         self.assertTrue(_esperar(
-            lambda: "manolopez643"
-            in dialogo._pagina_cuenta.txt_estado.GetValue()))
-        self.assertEqual(
-            "Cuenta conectada: manolopez643.",
-            dialogo._pagina_cuenta.txt_estado.GetValue().splitlines()[0])
+            lambda: "Cuenta: manolopez643" in _filas_cuenta(dialogo)))
+        self.assertEqual("Cuenta: manolopez643", _filas_cuenta(dialogo)[0])
 
     def test_p3_dice_que_el_youtube_de_restream_es_el_de_la_sesion(self):
         destinos = [Canal(1, 5, "YouTube", "uno", "", True, "UCsesion")]
@@ -1189,12 +1190,12 @@ class PruebaVentanaRestream(unittest.TestCase):
             id_canal=lambda: "UCsesion")
 
         self.assertTrue(_esperar(
-            lambda: "YouTube en Restream" in
-            dialogo._pagina_cuenta.txt_estado.GetValue()))
+            lambda: any("YouTube en Restream" in fila
+                        for fila in _filas_cuenta(dialogo))))
         self.assertIn(
-            "YouTube en Restream: uno, el mismo canal de la sesión de "
-            "Guyrapu.",
-            dialogo._pagina_cuenta.txt_estado.GetValue().splitlines())
+            "YouTube: YouTube en Restream: uno, el mismo canal de la sesión "
+            "de Guyrapu.",
+            _filas_cuenta(dialogo))
 
     def test_p3_dice_que_el_youtube_de_restream_no_es_el_de_la_sesion(self):
         destinos = [Canal(1, 5, "YouTube", "uno", "", True, "UCotro")]
@@ -1203,12 +1204,12 @@ class PruebaVentanaRestream(unittest.TestCase):
             id_canal=lambda: "UCsesion")
 
         self.assertTrue(_esperar(
-            lambda: "YouTube en Restream" in
-            dialogo._pagina_cuenta.txt_estado.GetValue()))
+            lambda: any("YouTube en Restream" in fila
+                        for fila in _filas_cuenta(dialogo))))
         self.assertIn(
-            "YouTube en Restream: uno, que no es el canal de la sesión de "
-            "Guyrapu.",
-            dialogo._pagina_cuenta.txt_estado.GetValue().splitlines())
+            "YouTube: YouTube en Restream: uno, que no es el canal de la "
+            "sesión de Guyrapu.",
+            _filas_cuenta(dialogo))
 
     def test_p4_sin_identificador_de_la_sesion_no_hay_linea(self):
         destinos = [Canal(1, 5, "YouTube", "uno", "", True, "UCsesion")]
@@ -1218,9 +1219,8 @@ class PruebaVentanaRestream(unittest.TestCase):
 
         self.assertTrue(_esperar(lambda: dialogo._destinos))
         wx.Yield()
-        self.assertNotIn(
-            "YouTube en Restream",
-            dialogo._pagina_cuenta.txt_estado.GetValue())
+        self.assertFalse(any("YouTube en Restream" in fila
+                             for fila in _filas_cuenta(dialogo)))
 
     def test_p4_un_fallo_al_pedir_el_identificador_no_deja_linea_ni_avisa(
             self):
@@ -1239,13 +1239,12 @@ class PruebaVentanaRestream(unittest.TestCase):
             self.assertTrue(_esperar(lambda: dialogo._destinos))
             wx.Yield()
 
-        self.assertNotIn(
-            "YouTube en Restream",
-            dialogo._pagina_cuenta.txt_estado.GetValue())
-        self.assertIn("Destinos activos: YouTube: uno.",
-                      dialogo._pagina_cuenta.txt_estado.GetValue())
-        self.assertIn("0 perfiles.",
-                      dialogo._pagina_cuenta.txt_estado.GetValue())
+        self.assertFalse(any("YouTube en Restream" in fila
+                             for fila in _filas_cuenta(dialogo)))
+        self.assertIn("YouTube: uno, activo", _filas_cuenta(dialogo))
+        self.assertIn(
+            "Perfiles: Ninguno. Créalos en la pestaña Perfiles.",
+            _filas_cuenta(dialogo))
         anunciar.assert_not_called()
         sonar.assert_not_called()
 
@@ -1449,8 +1448,8 @@ class PruebaVentanaRestream(unittest.TestCase):
         pagina = dialogo._pagina_eventos
         self.assertTrue(pagina.lista.IsShown())
         self.assertEqual(
-            "No hay eventos. Aquí aparecen los directos programados en tu "
-            "cuenta de Restream. Usa Conectar cuenta para verlos.",
+            "Conecta la cuenta para ver los eventos. Aquí aparecen los "
+            "directos programados en Restream.",
             pagina.lista.GetString(0))
         self.assertTrue(pagina.btn_conectar.IsShown())
         self.assertFalse(pagina.btn_actualizar.IsShown())
@@ -1642,8 +1641,7 @@ class PruebaVentanaRestream(unittest.TestCase):
             dialogo._pagina_cuenta.btn_desconectar.IsShown())
         self.assertFalse(
             dialogo._pagina_cuenta.btn_conectar.IsShown())
-        self.assertTrue(dialogo._pagina_cuenta.txt_estado.GetValue()
-                        .startswith("Cuenta de Restream conectada."))
+        self.assertTrue(_filas_cuenta(dialogo)[0].startswith("Cuenta: "))
         self.assertTrue(dialogo._pagina_destinos.btn_agregar.IsShown())
         self.assertTrue(
             dialogo._pagina_destinos.btn_actualizar.IsShown())
@@ -1673,12 +1671,12 @@ class PruebaVentanaRestream(unittest.TestCase):
         self.assertFalse(eventos.cho_mostrar.IsShown())
         self.assertEqual(
             eventos.lista.GetString(0),
-            "No hay eventos. Aquí aparecen los directos programados en tu "
-            "cuenta de Restream. Usa Conectar cuenta para verlos.")
+            "Conecta la cuenta para ver los eventos. Aquí aparecen los "
+            "directos programados en Restream.")
         self.assertEqual(
             dialogo._pagina_destinos.lista.GetString(0),
-            "No hay cuenta de Restream. Aquí aparecen los canales conectados "
-            "a tu cuenta. Usa Conectar cuenta para verlos.")
+            "Conecta la cuenta para ver los destinos. Aquí aparecen los "
+            "canales de Restream.")
         self.assertTrue(dialogo._pagina_cuenta.btn_conectar.IsShown())
         self.assertEqual(dialogo._franja._titular.GetName(),
                          "Sin cuenta de Restream")
@@ -2124,8 +2122,8 @@ class PruebaPaginaEventos(unittest.TestCase):
 
         self.assertEqual(1, pagina.lista.GetCount())
         self.assertEqual(
-            "No hay eventos. Aquí aparecen los directos programados en tu "
-            "cuenta de Restream. Usa Conectar cuenta para verlos.",
+            "Conecta la cuenta para ver los eventos. Aquí aparecen los "
+            "directos programados en Restream.",
             pagina.lista.GetString(0))
         self.assertEqual(
             "Conecta una cuenta de Restream en la pestaña Cuenta.",

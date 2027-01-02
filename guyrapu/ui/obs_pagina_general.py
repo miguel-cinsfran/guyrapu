@@ -14,8 +14,6 @@ from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
 from guyrapu.ui.preferencias_comun import boton, nombre_de_etiqueta
 from guyrapu.ui.skin import filas
 
-TEXTO_SIN_CONEXION = estado_panel.TEXTO_SIN_CONEXION
-
 
 class PaginaGeneral(wx.Panel):
 
@@ -25,7 +23,7 @@ class PaginaGeneral(wx.Panel):
         self._al_mostrar = al_mostrar
         self._al_cerrar = al_cerrar
         self._filas = ()
-        self._texto_vacio = _(estado_panel.TEXTO_SIN_CONEXION)
+        self._texto_vacio = _(estado_panel.TEXTO_GENERAL_SIN_CONEXION)
         self._crear_controles()
         self._enlazar_eventos()
         self.acciones = (self.lista, self.btn_actualizar,
@@ -120,7 +118,7 @@ class PaginaGeneral(wx.Panel):
 
     def mostrar_aviso(self, texto):
         """Deja la lista vacía con ese texto."""
-        texto = texto or _(estado_panel.TEXTO_SIN_CONEXION)
+        texto = texto or _(estado_panel.TEXTO_GENERAL_SIN_CONEXION)
         self._filas = ()
         self._texto_vacio = texto
         self._lista_acciones.fijar([], vacio=texto)

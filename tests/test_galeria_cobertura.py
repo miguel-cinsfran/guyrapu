@@ -165,7 +165,7 @@ class TestMuestraConChatDeLaGaleria(unittest.TestCase):
             "Sin conexión con OBS")
         self.assertEqual(
             sin_conexion._pagina_escena.lst_escenas.GetStrings(),
-            [_("Sin conexión con OBS. Abre OBS y elige Conectar.")])
+            [_("No hay escenas. Abre OBS y elige Conectar.")])
 
     def test_p1_la_muestra_con_chat_deja_la_zona_visible_en_las_tres_paginas(self):
         con_chat = self._armar("principal_con_chat")

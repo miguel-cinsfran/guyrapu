@@ -276,7 +276,7 @@ class TestTextoDeAviso(unittest.TestCase):
         sin = estado_panel.CONEXION_SIN_CONEXION
         self.assertEqual(
             estado_panel.texto_lista(sin, estado_panel.LUGAR_ESCENAS),
-            "Sin conexión con OBS. Abre OBS y elige Conectar.")
+            "No hay escenas. Abre OBS y elige Conectar.")
         self.assertEqual(
             estado_panel.texto_lista(sin, estado_panel.LUGAR_FUENTES),
             "No hay fuentes. Aparecen al conectar con OBS.")
@@ -286,6 +286,38 @@ class TestTextoDeAviso(unittest.TestCase):
             "Conectando con OBS. Si estaba cerrado, puede tardar un poco.")
         self.assertIsNone(estado_panel.texto_lista(
             estado_panel.CONEXION_CONECTADO, estado_panel.LUGAR_ESCENAS))
+
+    def test_p5_general_sin_conexion_dice_que_no_hay_datos_de_obs(self):
+        self.assertEqual(
+            estado_panel.TEXTO_GENERAL_SIN_CONEXION,
+            "No hay datos de OBS. Abre OBS y elige Conectar.")
+
+
+class TestRotuloMicrofono(unittest.TestCase):
+
+    def test_p7_con_el_rotulo_a_la_vista_el_detalle_no_nombra_el_microfono(
+            self):
+        estado = _resumir()
+        self.assertEqual(
+            estado_panel.franja(
+                estado, {"outputActive": False}, True, rotulo_visible=True),
+            (estado_panel.SIMBOLO_SIN_TRANSMITIR, "Sin transmitir",
+             "Grabación detenida. Escena: Principal"))
+
+    def test_p7_sin_el_rotulo_el_detalle_sigue_nombrando_el_microfono(self):
+        estado = _resumir()
+        self.assertEqual(
+            estado_panel.franja(
+                estado, {"outputActive": False}, True, rotulo_visible=False)[2],
+            "Micrófono activado. Grabación detenida. Escena: Principal")
+
+    def test_p7_el_rotulo_a_la_vista_tampoco_repite_el_silencio(self):
+        estado = _resumir(silenciado=True)
+        self.assertEqual(
+            estado_panel.franja(
+                estado, {"outputActive": False}, True,
+                sin_sonido=True, rotulo_visible=True)[2],
+            "Grabación detenida. Escena: Principal")
 
 
 if __name__ == "__main__":

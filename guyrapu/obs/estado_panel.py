@@ -29,6 +29,9 @@ TEXTO_CONECTANDO = N_(
     "Conectando con OBS. Si estaba cerrado, puede tardar un poco.")
 TEXTO_FUENTES_SIN_CONEXION = N_(
     "No hay fuentes. Aparecen al conectar con OBS.")
+TEXTO_ESCENAS_SIN_CONEXION = N_("No hay escenas. Abre OBS y elige Conectar.")
+TEXTO_GENERAL_SIN_CONEXION = N_(
+    "No hay datos de OBS. Abre OBS y elige Conectar.")
 
 # Las listas de la pestaña Escena dicen cómo conectar sin nombrar a General.
 LUGAR_ESCENAS = "escenas"
@@ -43,7 +46,7 @@ _TEXTO_LISTA = {
     CONEXION_SIN_CONEXION: TEXTO_SIN_CONEXION_FUERA,
 }
 _TEXTO_LISTA_POR_LUGAR = {
-    LUGAR_ESCENAS: {CONEXION_SIN_CONEXION: TEXTO_SIN_CONEXION},
+    LUGAR_ESCENAS: {CONEXION_SIN_CONEXION: TEXTO_ESCENAS_SIN_CONEXION},
     LUGAR_FUENTES: {CONEXION_SIN_CONEXION: TEXTO_FUENTES_SIN_CONEXION},
 }
 
@@ -162,13 +165,14 @@ def resumir(destino, transmision, grabacion, escena, microfono, silenciado,
         en_directo=en_directo)
 
 
-def _detalle(estado, sin_sonido=False) -> str:
+def _detalle(estado, sin_sonido=False, rotulo_visible=False) -> str:
     if estado is None:
         return ""
     if not (estado.microfono or estado.grabacion or estado.escena):
         return ". ".join(linea for linea in estado.lineas if linea)
     partes = []
-    if estado.microfono:
+    # Con el rótulo del medidor a la vista, él dice el micrófono.
+    if estado.microfono and not rotulo_visible:
         if estado.silenciado:
             partes.append(_("Micrófono silenciado"))
         elif sin_sonido:
@@ -182,7 +186,8 @@ def _detalle(estado, sin_sonido=False) -> str:
     return ". ".join(partes)
 
 
-def franja(estado, transmision, conectado, sin_sonido=False) -> tuple:
+def franja(estado, transmision, conectado, sin_sonido=False,
+           rotulo_visible=False) -> tuple:
     """Devuelve el símbolo, el titular y el detalle de la franja superior."""
     conexion = normalizar_conexion(conectado)
     if conexion != CONEXION_CONECTADO:
@@ -193,15 +198,16 @@ def franja(estado, transmision, conectado, sin_sonido=False) -> tuple:
     activa = bool(transmision.get("outputActive", False))
     if estado is not None and estado.tono == "aviso" and not activa:
         return (SIMBOLO_AVISO, estado.titular,
-                _detalle(estado, sin_sonido))
+                _detalle(estado, sin_sonido, rotulo_visible))
     if activa or (estado is not None and estado.tono == "activo"):
         if estado is not None:
             titular = estado.en_directo or estado.titular
         else:
             titular = titular_conexion(CONEXION_SIN_CONEXION)
-        return SIMBOLO_TRANSMITIENDO, titular, _detalle(estado, sin_sonido)
+        return SIMBOLO_TRANSMITIENDO, titular, _detalle(
+            estado, sin_sonido, rotulo_visible)
     return (SIMBOLO_SIN_TRANSMITIR, _("Sin transmitir"),
-            _detalle(estado, sin_sonido))
+            _detalle(estado, sin_sonido, rotulo_visible))
 
 
 def titular_con_duracion(estado, transmision, segundos):

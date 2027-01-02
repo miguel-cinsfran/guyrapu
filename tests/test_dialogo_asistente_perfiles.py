@@ -13,6 +13,7 @@ from guyrapu.obs import ajustes_perfil, asistente_perfiles
 from guyrapu.ui import dialogo_asistente_perfiles as modulo
 from guyrapu.ui import (formulario, paleta, tema, texto_vestido,
                         usos_de_perfiles)
+from guyrapu.ui import filas_ajuste
 from guyrapu.ui.skin import desplazamiento, letra
 
 
@@ -58,6 +59,12 @@ class TestDialogoAsistentePerfiles(unittest.TestCase):
         self.assertLess(prueba.GetPosition().y,
                         self.dialogo.chk_probar.GetPosition().y)
         self.dialogo.Hide()
+
+    def test_p9_las_casillas_van_en_tarjetas_como_aplicar_diseno(self):
+        panel = self.dialogo.FindWindowByName("PanelAsistentePerfiles")
+        self.assertTrue(filas_ajuste.activa(panel))
+        for casilla in self.dialogo.casillas.values():
+            self.assertIs(filas_ajuste.panel_de(casilla), panel)
 
     def test_las_casillas_tienen_su_nombre_accesible_sin_la_letra(self):
         self.assertEqual(
@@ -583,6 +590,25 @@ class TestGeometria(unittest.TestCase):
                            rect_visible(cuadro.txt_resumen).y)
         self.assertEqual(rect_visible(cuadro.txt_resumen).width,
                          panel.GetClientSize().width - 2 * formulario.MARGEN)
+
+    def test_p10_los_rotulos_del_resumen_van_en_el_color_secundario(self):
+        resultado = asistente_perfiles.ResultadoAsistente((
+            _perfil("Guyrapu horizontal", "perfil_horizontal"),))
+        dialogo = modulo.DialogoResumenAsistente(
+            None, "\n".join(asistente_perfiles.lineas_resumen(resultado).lineas))
+        self.addCleanup(destruir, dialogo)
+        control = dialogo.txt_resumen
+        if tema.ALTO_CONTRASTE:
+            self.skipTest("con alto contraste no se pinta nada propio")
+        for rotulo in (_("Vídeo:"), _("Codificador:")):
+            with self.subTest(rotulo=rotulo):
+                inicio = control.GetValue().index(rotulo)
+                atributo = wx.TextAttr()
+                self.assertTrue(control.GetStyle(inicio, atributo))
+                self.assertEqual(atributo.GetTextColour(), tema._T.dim)
+                dato = inicio + len(rotulo) + 1
+                self.assertTrue(control.GetStyle(dato, atributo))
+                self.assertEqual(atributo.GetTextColour(), tema._T.text)
 
     def _resumen(self):
         resultado = asistente_perfiles.ResultadoAsistente((

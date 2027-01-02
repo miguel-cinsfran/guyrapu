@@ -23,70 +23,69 @@ def _perfil(nombre="Canal", canales=(1,), orientacion="horizontal",
                   youtube=youtube)
 
 
-class TestResumenCuenta(unittest.TestCase):
+class TestFilasCuenta(unittest.TestCase):
 
-    def test_sin_cuenta_dice_el_texto_largo(self):
+    def test_p1_con_cuenta_una_fila_por_dato_con_nombre_y_valor(self):
+        destinos = [_canal(1, "TikTok: uno"),
+                    _canal(2, "YouTube: dos", activo=False)]
+        filas = resumen_cuenta.filas(
+            True, "Ana", destinos, 3, youtube="YouTube en Restream: uno.")
         self.assertEqual(
-            "Sin cuenta de Restream conectada.\n"
-            "Restream transmite a varias plataformas a la vez. Conecta la "
-            "cuenta para elegir los destinos y armar perfiles.",
-            resumen_cuenta.resumen(False, "", [], 0))
+            ["Cuenta: Ana", "TikTok: uno, activo",
+             "YouTube: dos, desactivado", "Perfiles: 3",
+             "YouTube: YouTube en Restream: uno."],
+            [fila.texto for fila in filas])
+        self.assertEqual(("Cuenta", "Ana"),
+                         (filas[0].nombre, filas[0].valor))
+        self.assertEqual(("TikTok: uno", "Activo"),
+                         (filas[1].nombre, filas[1].valor))
+        self.assertEqual(("YouTube: dos", "Desactivado"),
+                         (filas[2].nombre, filas[2].valor))
+        self.assertEqual(("Perfiles", "3"),
+                         (filas[3].nombre, filas[3].valor))
 
-    def test_con_cuenta_dice_nombre_cantidades_y_plurales(self):
-        destinos = [_canal(1, "TikTok: uno"), _canal(2, "YouTube: dos",
-                                                     activo=False)]
+    def test_p1_sin_nombre_la_cuenta_dice_conectada(self):
         self.assertEqual(
-            "Cuenta conectada: Ana.\nDestinos activos: TikTok: uno.\n"
-            "Destinos desactivados: YouTube: dos.\n3 perfiles.",
-            resumen_cuenta.resumen(True, "Ana", destinos, 3))
+            "Cuenta: Conectada",
+            resumen_cuenta.filas(True, "", [], 1)[0].texto)
 
-    def test_con_cuenta_singulares(self):
+    def test_p1_los_destinos_activos_van_antes_que_los_desactivados(self):
+        destinos = [_canal(1, "YouTube: dos", activo=False),
+                    _canal(2, "TikTok: uno")]
+        filas = resumen_cuenta.filas(True, "Ana", destinos, 1)
         self.assertEqual(
-            "Cuenta conectada: Ana.\nDestinos activos: TikTok: uno.\n1 perfil.",
-            resumen_cuenta.resumen(
-                True, "Ana", [_canal(1, "TikTok: uno")], 1))
+            ["TikTok: uno, activo", "YouTube: dos, desactivado"],
+            [fila.texto for fila in filas[1:3]])
 
-    def test_sin_nombre_no_inventa_uno(self):
-        self.assertEqual(
-            "Cuenta de Restream conectada.\nDestinos activos: TikTok: uno.\n1 perfil.",
-            resumen_cuenta.resumen(
-                True, "", [_canal(1, "TikTok: uno")], 1))
-
-    def test_sin_destinos_dice_el_paso_que_falta(self):
-        self.assertEqual(
-            "Cuenta conectada: Ana.\nNo hay destinos activos.\n0 perfiles.\n"
-            "Todavía no hay destinos. Agrégalos en la pestaña Destinos.",
-            resumen_cuenta.resumen(True, "Ana", [], 0))
-
-    def test_con_destinos_y_sin_perfiles_dice_el_paso_que_falta(self):
-        self.assertEqual(
-            "Cuenta conectada: Ana.\nDestinos activos: TikTok: uno.\n0 perfiles.\n"
-            "Todavía no hay perfiles. Créalos en la pestaña Perfiles.",
-            resumen_cuenta.resumen(
-                True, "Ana", [_canal(1, "TikTok: uno")], 0))
-
-    def test_p6_sin_destinos_activos_lo_dice_y_lista_los_desactivados(self):
-        self.assertEqual(
-            "Cuenta conectada: Ana.\nNo hay destinos activos.\n"
-            "Destinos desactivados: YouTube: dos.\n1 perfil.",
-            resumen_cuenta.resumen(
-                True, "Ana", [_canal(2, "YouTube: dos", activo=False)], 1))
-
-    def test_con_destinos_y_perfiles_no_dice_ningun_paso(self):
-        texto = resumen_cuenta.resumen(
-            True, "Ana", [_canal(1, "TikTok: uno")], 1)
-        self.assertNotIn("Todavía no hay", texto)
-
-    def test_suma_la_linea_de_youtube_y_los_errores(self):
-        texto = resumen_cuenta.resumen(
+    def test_p1_los_errores_van_al_final_como_aviso_y_los_vacios_se_quitan(
+            self):
+        filas = resumen_cuenta.filas(
             True, "Ana", [_canal(1, "TikTok: uno")], 1,
-            youtube="YouTube en Restream: uno.",
             errores=("No se pudieron leer los destinos.", ""))
         self.assertEqual(
-            "Cuenta conectada: Ana.\nDestinos activos: TikTok: uno.\n1 perfil.\n"
-            "YouTube en Restream: uno.\n"
-            "No se pudieron leer los destinos.",
-            texto)
+            ["Cuenta: Ana", "TikTok: uno, activo", "Perfiles: 1",
+             "Aviso: No se pudieron leer los destinos."],
+            [fila.texto for fila in filas])
+        self.assertTrue(filas[-1].atencion)
+        self.assertFalse(any(fila.atencion for fila in filas[:-1]))
+
+    def test_p2_sin_destinos_la_fila_destinos_lo_dice(self):
+        self.assertEqual(
+            "Destinos: Ninguno. Agrégalos en la pestaña Destinos.",
+            resumen_cuenta.filas(True, "Ana", [], 1)[1].texto)
+
+    def test_p2_sin_perfiles_la_fila_perfiles_lo_dice(self):
+        self.assertEqual(
+            "Perfiles: Ninguno. Créalos en la pestaña Perfiles.",
+            resumen_cuenta.filas(
+                True, "Ana", [_canal(1, "TikTok: uno")], 0)[-1].texto)
+
+    def test_p3_sin_cuenta_no_hay_filas_y_los_errores_siguen(self):
+        self.assertEqual((), resumen_cuenta.filas(False, "", [], 0))
+        self.assertEqual(
+            ["Aviso: Credenciales rechazadas"],
+            [fila.texto for fila in resumen_cuenta.filas(
+                False, "", [], 0, errores=("Credenciales rechazadas",))])
 
 
 class TestFranjaCuenta(unittest.TestCase):

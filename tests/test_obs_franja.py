@@ -307,11 +307,11 @@ class TestFranjaEstado(unittest.TestCase):
         wx.SafeYield()
         self.assertFalse(franja._timer.IsRunning())
 
-    def _abrir_con_guion(self):
+    def _abrir_con_guion(self, ancho=700):
         tiempo = TiempoDoble()
         cliente = ClienteControlado(tiempo)
         marco, franja = self._crear(
-            crear_cliente=lambda: cliente, tiempo=tiempo, ancho=700)
+            crear_cliente=lambda: cliente, tiempo=tiempo, ancho=ancho)
         marco.Show()
         wx.Yield()
         franja.mostrar(_estado(), {"outputActive": False}, True)
@@ -327,24 +327,24 @@ class TestFranjaEstado(unittest.TestCase):
         self.assertGreater(franja._medidor_nivel.ancho_relleno(), 0)
         self.assertEqual(
             franja._detalle.GetName(),
-            "Micrófono activado. Grabación detenida. Escena: Principal")
+            "Grabación detenida. Escena: Principal")
         for _ in range(50):
             cliente.alimentar()
         self.assertTrue(self._procesar(lambda: cliente.consumidas >= 51))
         wx.SafeYield()
         self.assertEqual(
             franja._detalle.GetName(),
-            "Micrófono activado. Grabación detenida. Escena: Principal")
+            "Grabación detenida. Escena: Principal")
         cliente.alimentar()
         self.assertTrue(self._procesar(lambda: cliente.consumidas >= 52))
         self.assertTrue(self._procesar(
             lambda: franja._detalle.GetName() ==
-            "Micrófono sin sonido. Grabación detenida. Escena: Principal"))
+            "Grabación detenida. Escena: Principal"))
         cliente.alimentar([_evento(0.5)])
         self.assertTrue(self._procesar(lambda: cliente.consumidas >= 53))
         self.assertTrue(self._procesar(
             lambda: franja._detalle.GetName() ==
-            "Micrófono activado. Grabación detenida. Escena: Principal"))
+            "Grabación detenida. Escena: Principal"))
         franja.detener()
 
     def test_microfono_silenciado_deja_el_medidor_vacio_y_lo_dice(self):
@@ -362,9 +362,53 @@ class TestFranjaEstado(unittest.TestCase):
         wx.SafeYield()
         self.assertEqual(
             franja._detalle.GetName(),
-            "Micrófono silenciado. Grabación detenida. Escena: Principal")
+            "Grabación detenida. Escena: Principal")
+        self.assertEqual(franja._rotulo_medidor.GetLabel(),
+                         "Micrófono silenciado")
         self.assertEqual(franja._medidor_nivel.ancho_relleno(), 0)
         self.assertTrue(franja._medidor_nivel.IsShown())
+        franja.detener()
+
+    def test_p7_con_el_rotulo_a_la_vista_el_detalle_no_nombra_el_microfono(
+            self):
+        marco, franja = self._crear(ancho=1200)
+        marco.Show()
+        wx.Yield()
+        franja.mostrar(_estado(), {"outputActive": False}, True)
+        franja.SetSize((1200, 76))
+        franja.ajustar_textos()
+        self.assertTrue(franja._rotulo_medidor.IsShown())
+        self.assertEqual(franja._rotulo_medidor.GetLabel(), "Micrófono")
+        self.assertEqual(franja._detalle.GetName(),
+                         "Grabación detenida. Escena: Principal")
+        franja.detener()
+
+    def test_p7_si_el_rotulo_no_entra_el_detalle_sigue_nombrando_el_microfono(
+            self):
+        marco, franja = self._crear(ancho=400)
+        marco.Show()
+        wx.Yield()
+        franja.mostrar(_estado(), {"outputActive": False}, True)
+        self.assertFalse(franja._rotulo_medidor.IsShown())
+        self.assertEqual(
+            franja._detalle.GetName(),
+            "Micrófono activado. Grabación detenida. Escena: Principal")
+        franja.detener()
+
+    def test_p7_sin_sonido_el_rotulo_lo_dice_y_el_detalle_no_lo_repite(self):
+        marco, franja, _tiempo, cliente = self._abrir_con_guion(ancho=1200)
+        cliente.alimentar([_evento(0.5)])
+        self.assertTrue(self._procesar(
+            lambda: franja._medidor_nivel.ancho_relleno() > 0))
+        for _ in range(50):
+            cliente.alimentar()
+        self.assertTrue(self._procesar(lambda: cliente.consumidas >= 51))
+        cliente.alimentar()
+        self.assertTrue(self._procesar(
+            lambda: franja._rotulo_medidor.GetLabel() ==
+            "Micrófono sin sonido"))
+        self.assertEqual(franja._detalle.GetName(),
+                         "Grabación detenida. Escena: Principal")
         franja.detener()
 
     def test_sin_microfono_no_hay_medidor(self):

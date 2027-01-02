@@ -119,6 +119,21 @@ def aplicar_estilos(control, lineas, negritas=(), titulo=None) -> None:
         pos += len(linea) + 1
 
 
+def aplicar_rotulos(control, lineas, rotulos) -> None:
+    """Pinta en el color secundario el rótulo que abre cada línea, y el dato
+    queda en el color normal. Con alto contraste no se pinta nada propio."""
+    if tema.ALTO_CONTRASTE:
+        return
+    fuente = control.GetFont()
+    pos = 0
+    for linea in lineas:
+        rotulo = next((r for r in rotulos if r and linea.startswith(r)), "")
+        if rotulo:
+            control.SetStyle(
+                pos, pos + len(rotulo), _atributo(fuente, _color("dim")))
+        pos += len(linea) + 1
+
+
 def recortar_a_renglones(control, alto, renglones) -> None:
     """Deja visible un número entero de renglones del texto."""
     rect = desplazamiento._rect(control)

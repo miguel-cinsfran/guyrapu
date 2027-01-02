@@ -189,7 +189,8 @@ def pintar(w, dc, tamano, texto, arriba=0) -> bool:
     if detalle:
         dc.SetFont(fuente_detalle)
         lineas_detalle, medidas_detalle = _medir(dc, detalle, ancho)
-    con_flor = alto >= w.FromDIP(ALTO_MINIMO_FLOR)
+    con_flor = (alto >= w.FromDIP(ALTO_MINIMO_FLOR)
+                and not getattr(w, "_vacio_sin_flor", False))
     reparto = repartir((tamano.x, alto), medidas_titulo,
                        medidas_detalle, medidas, con_flor=con_flor)
     if reparto is None:

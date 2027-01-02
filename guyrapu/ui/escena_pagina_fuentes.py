@@ -12,7 +12,7 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.obs import (
     aplicar_diseno, catalogo_disenos, chat_en_video, consultas_transmision,
     disenos_fabrica, disenos_guardados, disposiciones_propias,
-    obs_disposicion, orden_unica, ultimo_diseno)
+    estado_panel, obs_disposicion, orden_unica, ultimo_diseno)
 from guyrapu.ui import (
     botonera, confirmar, disenos_nombres, escena_acciones_fuente,
     escena_agregar_fuente, escena_disenos, escena_menu_fuente,
@@ -155,6 +155,9 @@ class PaginaFuentes(wx.Panel):
             [fila.texto for fila in self._filas], indice)
 
     def fijar_vacio(self, vacio):
+        # Sin conexión, la lista no dibuja la flor: el texto dice cómo conectar.
+        self.lst_fuentes._vacio_sin_flor = vacio == estado_panel.texto_lista(
+            estado_panel.CONEXION_SIN_CONEXION, estado_panel.LUGAR_FUENTES)
         if not self._filas:
             self.lista_vacia.fijar([], vacio=vacio)
 

@@ -83,7 +83,7 @@ class VentanaRestream(wx.Dialog):
         if self._cuenta.conectada():
             self._leer_canales()
             self._leer_perfil()
-        wx.CallAfter(self._pagina_cuenta.txt_estado.SetFocus)
+        wx.CallAfter(self._pagina_cuenta.lista.SetFocus)
 
     @property
     def _canales_leidos(self):
@@ -97,7 +97,10 @@ class VentanaRestream(wx.Dialog):
         vs.Add(self._franja, 0, wx.EXPAND)
         self.nb = wx.Notebook(panel, name="PestanasRestream")
         self._crear_paginas()
-        vs.Add(self.nb, 1, wx.EXPAND | wx.ALL, formulario.BORDE_NOTEBOOK)
+        caja = wx.BoxSizer(wx.VERTICAL)
+        caja.Add(self.nb, 1, wx.EXPAND | wx.LEFT | wx.RIGHT,
+                 formulario.BORDE_NOTEBOOK)
+        vs.Add(caja, 1, wx.EXPAND | wx.TOP, formulario.HUECO_TRAS_SUPERFICIE)
         self._crear_cerrar(panel, vs)
         panel.SetSizer(vs)
         self._enlazar_ventana()

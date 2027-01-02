@@ -236,7 +236,7 @@ PENDIENTES_BORDES: dict[str, tuple[int, str]] = {
     "guyrapu/ui/gui_redactar.py": (2, MOTIVO),
     "guyrapu/ui/ia_agregar_captura.py": (2, MOTIVO),
     "guyrapu/ui/obs_pagina_perfiles.py": (1, MOTIVO),
-    "guyrapu/ui/restream_pagina_cuenta.py": (2, MOTIVO),
+    "guyrapu/ui/restream_pagina_cuenta.py": (1, MOTIVO),
     "guyrapu/ui/restream_pagina_destinos.py": (2, MOTIVO),
     "guyrapu/ui/gui_grabaciones.py": (1, MOTIVO),
 }

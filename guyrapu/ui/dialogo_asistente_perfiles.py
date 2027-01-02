@@ -16,7 +16,7 @@ import wx
 from guyrapu.core.idioma import N_, _
 from guyrapu.obs import asistente_perfiles
 from guyrapu.restream import transmitir
-from guyrapu.ui import (agregar_equipo, formulario, paleta,
+from guyrapu.ui import (agregar_equipo, filas_ajuste, formulario, paleta,
                         tecla_escape, tema, texto_a_medida, texto_vestido)
 from guyrapu.ui import usos_de_perfiles
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
@@ -65,6 +65,7 @@ class DialogoAsistentePerfiles(wx.Dialog):
 
     def _crear_controles(self):
         panel = wx.Panel(self, name="PanelAsistentePerfiles")
+        filas_ajuste.declarar(panel, margen=formulario.MARGEN)
         caja = wx.BoxSizer(wx.VERTICAL)
         self.txt_explicacion = wx.TextCtrl(
             panel, style=_PROPIEDADES_TEXTO,
@@ -145,6 +146,8 @@ class DialogoResumenAsistente(wx.Dialog):
             asistente_perfiles.PREPARADO)) else None
         texto_vestido.aplicar_estilos(
             self.txt_resumen, self._lineas, negritas, titulo=titulo)
+        texto_vestido.aplicar_rotulos(self.txt_resumen, self._lineas, (
+            _("Vídeo:"), _("Codificador:"), _("Grabación:")))
         if titulo == 0:
             texto_vestido._espacio_tras_primera(
                 self.txt_resumen, len(self._lineas[0]))

@@ -179,10 +179,10 @@ class TestFocoAlAbrir(unittest.TestCase):
                 ventana = self._abrir(restream_ventana.VentanaRestream(
                     None, CuentaFalsa(conectada), lambda: [], ruta,
                     id_canal=lambda: ""))
-                estado = ventana._pagina_cuenta.txt_estado
+                lista = ventana._pagina_cuenta.lista
 
-                self.assertIs(control_principal(ventana), estado)
-                self.assertTrue(_tiene_foco(estado))
+                self.assertIs(control_principal(ventana), lista)
+                self.assertTrue(_tiene_foco(lista))
 
     def test_la_franja_de_restream_queda_fuera_del_tab(self):
         ruta = Path(self.temporal.name) / "perfiles_restream.json"

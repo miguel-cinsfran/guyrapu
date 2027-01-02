@@ -24,10 +24,10 @@ from guyrapu.ui.lista_acciones import ListaConVacio
 from guyrapu.ui.preferencias_comun import mostrar_control
 from guyrapu.ui.skin import filas
 
-# Traductores: fila sin cuenta de Restream; «Conectar cuenta» es el botón.
+# Traductores: fila sin cuenta de Restream.
 SIN_CUENTA = N_(
-    "No hay cuenta de Restream. Aquí aparecen los canales conectados a tu "
-    "cuenta. Usa Conectar cuenta para verlos.")
+    "Conecta la cuenta para ver los destinos. Aquí aparecen los canales de "
+    "Restream.")
 # Traductores: fila sin destinos; «Agregar destino…» es el botón de la página.
 VACIO = N_(
     "No hay destinos. Aquí aparecen los canales de tu cuenta de Restream. "
