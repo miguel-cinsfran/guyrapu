@@ -3,7 +3,7 @@ tecla=tab fase=ida dijo='Texto edición Alt+ t en blanco' foco={nombre='Texto', 
 tecla=tab fase=ida dijo='Mostrar en cuadro combinado Chat contraído Alt+ m' foco={nombre='Mostrar en', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Chat', atajo='Alt+m'}
 tecla=tab fase=ida dijo='Medio cuadro combinado Ninguno contraído Alt+ d' foco={nombre='Medio', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Ninguno', atajo='Alt+d'}
 tecla=tab fase=ida dijo='Segundos en pantalla: edición Alt+ s seleccionado 10' foco={nombre='Segundos en pantalla:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='10', atajo='Alt+s'}
-tecla=tab fase=ida dijo='Estilo cuadro combinado Predeterminado (Banda) contraído Alt+ e' foco={nombre='Estilo', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Predeterminado (Banda)', atajo='Alt+e'}
+tecla=tab fase=ida dijo='Estilo cuadro combinado Predeterminado (Guyrapu) contraído Alt+ e' foco={nombre='Estilo', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Predeterminado (Guyrapu)', atajo='Alt+e'}
 tecla=tab fase=ida dijo='Intervalo mínimo, en minutos: edición Alt+ í seleccionado 10' foco={nombre='Intervalo mínimo, en minutos:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='10', atajo='Alt+í'}
 tecla=tab fase=ida dijo='Intervalo máximo, en minutos: edición Alt+ x seleccionado 10' foco={nombre='Intervalo máximo, en minutos:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='10', atajo='Alt+x'}
 tecla=tab fase=ida dijo='Mensajes del chat entre uno y otro: edición Alt+ h seleccionado 0' foco={nombre='Mensajes del chat entre uno y otro:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='0', atajo='Alt+h'}
@@ -17,7 +17,7 @@ tecla=shift+tab fase=vuelta dijo='Activado casilla de verificación marcado Alt+
 tecla=shift+tab fase=vuelta dijo='Mensajes del chat entre uno y otro: edición Alt+ h seleccionado 0' foco={nombre='Mensajes del chat entre uno y otro:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='0', atajo='Alt+h'}
 tecla=shift+tab fase=vuelta dijo='Intervalo máximo, en minutos: edición Alt+ x seleccionado 10' foco={nombre='Intervalo máximo, en minutos:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='10', atajo='Alt+x'}
 tecla=shift+tab fase=vuelta dijo='Intervalo mínimo, en minutos: edición Alt+ í seleccionado 10' foco={nombre='Intervalo mínimo, en minutos:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='10', atajo='Alt+í'}
-tecla=shift+tab fase=vuelta dijo='Estilo cuadro combinado Predeterminado (Banda) contraído Alt+ e' foco={nombre='Estilo', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Predeterminado (Banda)', atajo='Alt+e'}
+tecla=shift+tab fase=vuelta dijo='Estilo cuadro combinado Predeterminado (Guyrapu) contraído Alt+ e' foco={nombre='Estilo', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Predeterminado (Guyrapu)', atajo='Alt+e'}
 tecla=shift+tab fase=vuelta dijo='Segundos en pantalla: edición Alt+ s seleccionado 10' foco={nombre='Segundos en pantalla:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='10', atajo='Alt+s'}
 tecla=shift+tab fase=vuelta dijo='Medio cuadro combinado Ninguno contraído Alt+ d' foco={nombre='Medio', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Ninguno', atajo='Alt+d'}
 tecla=shift+tab fase=vuelta dijo='Mostrar en cuadro combinado Chat contraído Alt+ m' foco={nombre='Mostrar en', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Chat', atajo='Alt+m'}

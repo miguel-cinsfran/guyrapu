@@ -1,22 +1,18 @@
 tecla=tab fase=ida dijo='Buscar botón Alt+ b' foco={nombre='Buscar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+b'}
 tecla=tab fase=ida dijo='Mostrar filtros casilla de verificación sin marcar Alt+ l' foco={nombre='Mostrar filtros', rol='CHECKBOX', estados=['FOCUSABLE'], valor='', atajo='Alt+l'}
-tecla=tab fase=ida dijo='Cantidad cuadro combinado 20 contraído Alt+ n' foco={nombre='Cantidad', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='20', atajo='Alt+n'}
 tecla=tab fase=ida dijo='Resultados de la búsqueda lista No hay resultados. Aquí aparecen los vídeos de YouTube que coinciden con tu búsqueda. Escribe un texto y usa Buscar. 1 de 1' foco={nombre='No hay resultados. Aquí aparecen los vídeos de YouTube que coinciden con tu búsqueda. Escribe un texto y usa Buscar.', rol='LISTITEM', estados=['FOCUSABLE', 'MULTISELECTABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Formato cuadro combinado Vídeo MP4 contraído Alt+ f' foco={nombre='Formato', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Vídeo MP4', atajo='Alt+f'}
 tecla=tab fase=ida dijo='Calidad cuadro combinado Máxima contraído Alt+ d' foco={nombre='Calidad', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Máxima', atajo='Alt+d'}
 tecla=tab fase=ida dijo='Descargar botón Alt+ a' foco={nombre='Descargar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+a'}
-tecla=tab fase=ida dijo='Mostrar más (todavía no hay resultados) botón Alt+ m' foco={nombre='Mostrar más (todavía no hay resultados)', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+m'}
 tecla=tab fase=ida dijo='Cerrar botón Alt+ c' foco={nombre='Cerrar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
 tecla=tab fase=ida dijo='lista de pestañas Buscar en YouTube pestaña seleccionado' foco={nombre='Buscar en YouTube', rol='TAB', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Buscar o pegar enlace: cuadro combinado contraído edición Alt+ u en blanco' foco={nombre='', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+u'}
 tecla=shift+tab fase=vuelta dijo='Buscar en YouTube pestaña seleccionado' foco={nombre='Buscar en YouTube', rol='TAB', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Cerrar botón Alt+ c' foco={nombre='Cerrar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
-tecla=shift+tab fase=vuelta dijo='lista de pestañas Mostrar más (todavía no hay resultados) botón Alt+ m' foco={nombre='Mostrar más (todavía no hay resultados)', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+m'}
-tecla=shift+tab fase=vuelta dijo='Descargar botón Alt+ a' foco={nombre='Descargar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+a'}
+tecla=shift+tab fase=vuelta dijo='lista de pestañas Descargar botón Alt+ a' foco={nombre='Descargar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+a'}
 tecla=shift+tab fase=vuelta dijo='Calidad cuadro combinado Máxima contraído Alt+ d' foco={nombre='Calidad', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Máxima', atajo='Alt+d'}
 tecla=shift+tab fase=vuelta dijo='Formato cuadro combinado Vídeo MP4 contraído Alt+ f' foco={nombre='Formato', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Vídeo MP4', atajo='Alt+f'}
 tecla=shift+tab fase=vuelta dijo='Resultados de la búsqueda lista No hay resultados. Aquí aparecen los vídeos de YouTube que coinciden con tu búsqueda. Escribe un texto y usa Buscar. 1 de 1' foco={nombre='No hay resultados. Aquí aparecen los vídeos de YouTube que coinciden con tu búsqueda. Escribe un texto y usa Buscar.', rol='LISTITEM', estados=['FOCUSABLE', 'MULTISELECTABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
-tecla=shift+tab fase=vuelta dijo='Cantidad cuadro combinado 20 contraído Alt+ n' foco={nombre='Cantidad', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='20', atajo='Alt+n'}
 tecla=shift+tab fase=vuelta dijo='Mostrar filtros casilla de verificación sin marcar Alt+ l' foco={nombre='Mostrar filtros', rol='CHECKBOX', estados=['FOCUSABLE'], valor='', atajo='Alt+l'}
 tecla=shift+tab fase=vuelta dijo='Buscar botón Alt+ b' foco={nombre='Buscar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+b'}
 tecla=shift+tab fase=vuelta dijo='Buscar o pegar enlace: cuadro combinado contraído edición Alt+ u en blanco' foco={nombre='', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+u'}

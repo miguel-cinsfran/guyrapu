@@ -1,7 +1,7 @@
 tecla=space fase=pulsar dijo='Agregar meta diálogo Nombre edición Alt+ n en blanco' foco={nombre='Nombre', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+n'}
 tecla=tab fase=ida dijo='Tipo cuadro combinado Me gusta contraído Alt+ t' foco={nombre='Tipo', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Me gusta', atajo='Alt+t'}
 tecla=tab fase=ida dijo='Objetivo: edición Alt+ o seleccionado 1' foco={nombre='Objetivo:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='1', atajo='Alt+o'}
-tecla=tab fase=ida dijo='Estilo cuadro combinado Predeterminado (Banda) contraído Alt+ l' foco={nombre='Estilo', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Predeterminado (Banda)', atajo='Alt+l'}
+tecla=tab fase=ida dijo='Estilo cuadro combinado Predeterminado (Guyrapu) contraído Alt+ l' foco={nombre='Estilo', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Predeterminado (Guyrapu)', atajo='Alt+l'}
 tecla=tab fase=ida dijo='Festejo cuadro combinado Ninguno contraído Alt+ f' foco={nombre='Festejo', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Ninguno', atajo='Alt+f'}
 tecla=tab fase=ida dijo='Mostrar avance en el vídeo casilla de verificación sin marcar Alt+ v' foco={nombre='Mostrar avance en el vídeo', rol='CHECKBOX', estados=['FOCUSABLE'], valor='', atajo='Alt+v'}
 tecla=tab fase=ida dijo='Avisar a la mitad y cerca del objetivo casilla de verificación marcado Alt+ b' foco={nombre='Avisar a la mitad y cerca del objetivo', rol='CHECKBOX', estados=['CHECKED', 'FOCUSABLE'], valor='', atajo='Alt+b'}
@@ -13,7 +13,7 @@ tecla=shift+tab fase=vuelta dijo='Aceptar botón Alt+ a' foco={nombre='Aceptar',
 tecla=shift+tab fase=vuelta dijo='Avisar a la mitad y cerca del objetivo casilla de verificación marcado Alt+ b' foco={nombre='Avisar a la mitad y cerca del objetivo', rol='CHECKBOX', estados=['CHECKED', 'FOCUSABLE'], valor='', atajo='Alt+b'}
 tecla=shift+tab fase=vuelta dijo='Mostrar avance en el vídeo casilla de verificación sin marcar Alt+ v' foco={nombre='Mostrar avance en el vídeo', rol='CHECKBOX', estados=['FOCUSABLE'], valor='', atajo='Alt+v'}
 tecla=shift+tab fase=vuelta dijo='Festejo cuadro combinado Ninguno contraído Alt+ f' foco={nombre='Festejo', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Ninguno', atajo='Alt+f'}
-tecla=shift+tab fase=vuelta dijo='Estilo cuadro combinado Predeterminado (Banda) contraído Alt+ l' foco={nombre='Estilo', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Predeterminado (Banda)', atajo='Alt+l'}
+tecla=shift+tab fase=vuelta dijo='Estilo cuadro combinado Predeterminado (Guyrapu) contraído Alt+ l' foco={nombre='Estilo', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Predeterminado (Guyrapu)', atajo='Alt+l'}
 tecla=shift+tab fase=vuelta dijo='Objetivo: edición Alt+ o seleccionado 1' foco={nombre='Objetivo:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='1', atajo='Alt+o'}
 tecla=shift+tab fase=vuelta dijo='Tipo cuadro combinado Me gusta contraído Alt+ t' foco={nombre='Tipo', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Me gusta', atajo='Alt+t'}
 tecla=shift+tab fase=vuelta dijo='Nombre edición Alt+ n en blanco' foco={nombre='Nombre', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+n'}
