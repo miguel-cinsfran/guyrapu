@@ -101,6 +101,9 @@ def recorrer_tab(app: Aplicacion, res: Resultado, donde: str,
                 nombre = (ctrl.get("nombre") or "").strip()
                 etiqueta = (ctrl.get("etiqueta") or "").strip().replace("&", "")
                 legible = etiqueta or nombre
+                # Un nombre interno («MostrarMas») va sin espacios.
+                if etiqueta and " " in nombre and nombre != etiqueta:
+                    legible = f"{etiqueta} ({nombre})"
                 if nombre.lower() in NOMBRES_POR_DEFECTO and not etiqueta:
                     legible = "(SIN NOMBRE)"
                 etiq = f"{ctrl['clase']}: {legible}"

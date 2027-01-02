@@ -363,6 +363,27 @@ class TestTiemposDeLasOrdenes(unittest.TestCase):
         self.assertIn("inicio", anotacion)
         self.assertGreaterEqual(anotacion["segundos"], 0.0)
 
+    def test_recorrer_tab_dice_el_nombre_del_lector_si_no_es_el_rotulo(self):
+        paradas = iter((
+            {"nombre": "Agregar escena…", "etiqueta": "Agregar…"},
+            {"nombre": "Agregar fuente…", "etiqueta": "Agregar…"},
+            {"nombre": "MostrarMas", "etiqueta": "Mostrar más"}))
+
+        class _AppDoble:
+
+            def foco(self):
+                return {**next(paradas), "clase": "Button"}
+
+            def navegar(self, ventana=None):
+                pass
+
+        self.assertEqual(
+            conducir.recorrer_tab(_AppDoble(), conducir.Resultado(),
+                                  "Escena", vueltas=3),
+            ["Button: Agregar… (Agregar escena…)",
+             "Button: Agregar… (Agregar fuente…)",
+             "Button: Mostrar más"])
+
 
 class TestInformeDelBanco(unittest.TestCase):
 
